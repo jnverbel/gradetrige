@@ -1,0 +1,155 @@
+# gradetrige
+
+<!-- badges: start -->
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+<!-- badges: end -->
+
+`gradetrige` implements **dual-phase evidence surveillance** for systematic
+reviews and clinical practice guidelines, uniting pre-extraction statistical
+projection under restricted maximum likelihood (REML) and Cochrane's
+Hartung-Knapp-Sidik-Jonkman (HKSJ) decision tree with a deterministic rule
+engine grounded in official GRADE Working Group guidance.
+
+## Why `gradetrige` exists
+
+Prior empirical evaluations across Cochrane systematic review updates
+established two findings:
+
+1. **Statistical significance flips can be predicted before data extraction**
+   from an existing forest plot and the participant sample sizes of candidate
+   studies, using deterministic quadrature over REML and HKSJ without Monte
+   Carlo simulation (`revtriage`).
+2. **Statistical significance flips alone do not predict whether clinical
+   conclusions change** (`staleness` and `revtriage`), because modern systematic
+   review conclusions combine **effect magnitude** relative to a minimal
+   important difference (MID) with **GRADE certainty of evidence** (`high`,
+   `moderate`, `low`, `very_low`). Large new trials frequently upgrade GRADE
+   certainty by resolving imprecision without crossing the null, whereas
+   discordant trials can trigger inconsistency downgrades via widened prediction
+   intervals while the pooled confidence interval still excludes zero.
+
+`gradetrige` bridges both worlds with zero reliance on large language models,
+guaranteeing deterministic reproducibility and a cryptographic SHA-256 audit
+trail:
+
+- **Phase 1 (C++ / Rcpp quadrature core with pure-R fallback for WebR):**
+  finds the global maximiser of the restricted log-likelihood via scale-free
+  bracketing and Illinois regula falsi at every quadrature node, propagating
+  updated pooled estimates, HKSJ / Cochrane decision-tree confidence intervals,
+  prediction intervals, $I^2$, and random-effects study weight shares.
+- **Phase 2 (Deterministic GRADE & Santesso rule engine):** evaluates
+  Core GRADE 2 & 3 (Guyatt et al., 2025), GRADE Guidance 34 & 35 (Zeng et al.,
+  2022; Schünemann et al., 2022), CINeMA-style Risk-of-Bias weight bounds, and
+  GRADE Guidelines 26 informative statements (Santesso et al., 2020) either on
+  observed updates (`audit_grade_update()`) or across every quadrature node
+  before data extraction (`surveil_outcome()`).
+
+## Installation
+
+### Requirements
+
+- R (>= 4.2) and a standard C++17/C++20 toolchain (`Xcode Command Line Tools`
+  on macOS, `Rtools` on Windows, or `g++`/`clang++` on Linux).
+- Runtime package imports: `Rcpp`, `rlang`, `stats`, and `yaml`.
+- Optional packages (`Suggests`): `xml2` (for legacy `.rm5` XML files),
+  `jsonlite` (for JSON Summary-of-Findings imports), `metafor`, and `meta`.
+
+```r
+# Local development installation from the repository root:
+# R CMD INSTALL .
+```
+
+## Usage
+
+### 1. Pre-extraction surveillance (only sample sizes `n_new` known)
+
+```r
+library(gradetrige)
+
+base <- analyse_meta(
+  yi  = c(-0.42, -0.10, -0.35, 0.05, -0.28),
+  sei = c(0.21, 0.18, 0.30, 0.25, 0.16),
+  ni  = c(180, 240, 90, 130, 310),
+  measure = "RR"
+)
+
+prof <- grade_profile(
+  certainty = "low",
+  risk_of_bias = -1L,
+  imprecision = -1L,
+  baseline_risk = 0.15,
+  mid_lower = -0.01,
+  mid_upper = 0.01
+)
+
+surveil_outcome(
+  baseline = base,
+  n_new = c(600, 750),
+  profile = prof,
+  rules = load_grade_rules("default"),
+  lang = "en"
+)
+```
+
+### 2. Post-extraction GRADE audit (new study effects extracted)
+
+```r
+upd <- analyse_meta(
+  yi  = c(-0.42, -0.10, -0.35, 0.05, -0.28, -0.36, -0.31),
+  sei = c(0.21, 0.18, 0.30, 0.25, 0.16, 0.09, 0.10),
+  ni  = c(180, 240, 90, 130, 310, 600, 750),
+  measure = "RR"
+)
+
+audit_grade_update(base, upd, profile = prof, lang = "en")
+```
+
+### 3. Native RevMan, GRADEpro, `metafor`, and portfolio workflows
+
+- `validate_inputs()`: pre-flight clinical validation catching zero cells,
+  double-zero studies, missing standard errors, mixed effect measures, and
+  small study counts (`K < 3`) in English or Spanish.
+- `read_revman_data()`: imports RevMan Web `.zip` data packages, RevMan CSV
+  exports, and legacy RevMan 5 `.rm5` XML files with SHA-256 fingerprinting.
+- `read_grade_sof()` and `write_grade_sof_template()`: imports GRADEpro GDT or
+  MAGICapp Summary-of-Findings profiles (CSV or JSON).
+- `as_gradetrige()`: adapts `metafor` (`rma.uni`) and `meta` (`metagen`,
+  `metabin`, `metacont`) fits directly.
+- `triage_portfolio()`: batch surveillance across multi-outcome portfolios with
+  per-outcome error isolation.
+- `log_human_decision()` and `evaluate_shadow_mode()`: prospective shadow-mode
+  calibration against human editorial committees.
+
+## Verification and Testing
+
+Run the full verification suite from the repository root:
+
+```bash
+Rscript -e 'roxygen2::roxygenise(); sp <- spelling::spell_check_package(); stopifnot(nrow(sp) == 0)'
+Rscript -e 'testthat::test_local(".", reporter = "summary", stop_on_failure = TRUE)'
+R CMD build . && R CMD check --as-cran --no-manual gradetrige_*.tar.gz
+```
+
+## Repository Structure
+
+- `R/`: R interface, deterministic Core GRADE rule engine, RevMan/GRADEpro
+  importers, pure-R WebR fallback, validation, portfolio, and shadow-mode tools.
+- `src/`: C++ global REML solver, deterministic quadrature kernel, and native
+  FIPS 180-4 SHA-256 implementation.
+- `inst/rules/`: institutional YAML GRADE threshold profiles (`default`, `who`,
+  `oncology`, `cardiology`).
+- `man/`: `roxygen2` reference documentation.
+- `tests/testthat/`: numerical parity against `metafor`, algebraic property
+  tests, adversarial edge cases, and mutation tests.
+- `docs/`: architectural specifications and non-technical clinical guides.
+
+## Further Documentation
+
+- [`docs/2026-12-02-especificacion-transicion-y-blindaje.md`](docs/2026-12-02-especificacion-transicion-y-blindaje.md):
+  clinical transition specification and methodological quality protocol.
+- [`docs/2026-12-02-guia-editores-3-minutos.md`](docs/2026-12-02-guia-editores-3-minutos.md):
+  non-technical clinical and editorial quick-start guide (in Spanish).
+
+## License
+
+MIT. See `LICENSE`.

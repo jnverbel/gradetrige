@@ -1,0 +1,10 @@
+^\.github$
+^\.claude$
+^REVIEW\.md$
+^\.gitignore$
+^\.DS_Store$
+^docs$
+^analysis$
+^referencias$
+^\.salidas$
+^gemini-code-.*\.md$

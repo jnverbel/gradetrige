@@ -1,0 +1,34 @@
+# Oncology clinical surveillance profile
+profile_id: "oncology"
+schema_version: "1.0.0"
+description: "Oncology surveillance profile with sensitive survival/toxicity thresholds and conservative update triggers."
+imprecision:
+  max_downgrade: 3
+  large_effect_rr: 0.70
+  large_effect_smd: 0.80
+  or_ci_ratio_two_levels: 2.5
+  rr_ci_ratio_two_levels: 3.0
+  continuous_default_ois: 800
+  continuous_ois_two_levels_fraction: 0.40
+  ois_alpha: 0.05
+  ois_power: 0.80
+  ois_rrr: 0.20
+inconsistency:
+  i2_floor: 0.30
+  i2_serious: 0.50
+  i2_very_serious: 0.75
+  max_downgrade: 2
+  require_pi_cross_threshold: true
+  max_combined_stat_downgrade: 3
+magnitude_smd:
+  small: 0.20
+  moderate: 0.50
+  large: 0.80
+magnitude_rd:
+  small: 0.010
+  moderate: 0.030
+  large: 0.060
+surveillance:
+  p_critical: 0.40
+  p_prioritize: 0.15
+  p_monitor: 0.05

@@ -1,0 +1,26 @@
+Package: gradetrige
+Type: Package
+Title: Dual-Phase GRADE Surveillance for Systematic Reviews
+Version: 0.1.0
+Authors@R: person("Javier", "Núñez", email = "jnverbel@gmail.com", role = c("aut", "cre"),
+                  comment = c(ORCID = "0009-0003-9770-4986"))
+Description: Combines pre-extraction deterministic numerical quadrature under
+    restricted maximum likelihood (REML) and the Hartung-Knapp-Sidik-Jonkman
+    (HKSJ) interval with a rule-based GRADE certainty engine to evaluate
+    whether candidate studies warrant updating a systematic review. Evaluates
+    the global maximiser of the restricted likelihood via scale-free bracketing
+    and Illinois regula falsi across quadrature nodes, propagating updated
+    confidence intervals, prediction intervals, heterogeneity statistics, and
+    random-effects study weight shares without Monte Carlo simulation.
+URL: https://github.com/jnverbel/gradetrige
+BugReports: https://github.com/jnverbel/gradetrige/issues
+License: MIT + file LICENSE
+Encoding: UTF-8
+Language: en-GB
+Depends: R (>= 4.2)
+Imports: Rcpp, rlang, stats, yaml
+LinkingTo: Rcpp
+Suggests: jsonlite, meta, metafor, spelling, testthat (>= 3.0.0), withr, xml2
+Config/testthat/edition: 3
+Config/roxygen2/version: 8.1.1
+Roxygen: list(markdown = TRUE)

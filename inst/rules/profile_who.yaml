@@ -1,0 +1,34 @@
+# Contextualized public-health / HTA profile (GRADE Guidance 35, up to 3-level imprecision downgrade)
+profile_id: "who"
+schema_version: "1.0.0"
+description: "Partially contextualized HTA and public-health guideline profile (Schunemann et al., GRADE Guidance 35, 2022)."
+imprecision:
+  max_downgrade: 3
+  large_effect_rr: 0.70
+  large_effect_smd: 0.80
+  or_ci_ratio_two_levels: 2.5
+  rr_ci_ratio_two_levels: 3.0
+  continuous_default_ois: 800
+  continuous_ois_two_levels_fraction: 0.30
+  ois_alpha: 0.05
+  ois_power: 0.80
+  ois_rrr: 0.25
+inconsistency:
+  i2_floor: 0.30
+  i2_serious: 0.50
+  i2_very_serious: 0.75
+  max_downgrade: 2
+  require_pi_cross_threshold: true
+  max_combined_stat_downgrade: 3
+magnitude_smd:
+  small: 0.20
+  moderate: 0.50
+  large: 0.80
+magnitude_rd:
+  small: 0.010
+  moderate: 0.025
+  large: 0.050
+surveillance:
+  p_critical: 0.45
+  p_prioritize: 0.15
+  p_monitor: 0.05
