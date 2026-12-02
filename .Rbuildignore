@@ -10,3 +10,5 @@
 ^gemini-code-.*\.md$
 ^Dockerfile$
 ^\.dockerignore$
+^firebase\.json$
+^\.firebaserc$
