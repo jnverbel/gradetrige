@@ -12,3 +12,4 @@
 ^\.dockerignore$
 ^firebase\.json$
 ^\.firebaserc$
+^\.firebase$

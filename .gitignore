@@ -14,5 +14,6 @@ REVIEW.md
 CLAUDE.local.md
 referencias/
 .salidas/
+.firebase/
 analysis/data/
 gemini-code-*.md

@@ -179,10 +179,11 @@ build_audit_trail <- function(input_object, rules, input_file = NULL) {
       input_data_sha256 = sha256_digest(input_object, file = FALSE),
       rules_profile = if (!is.null(rules$profile_id)) rules$profile_id else "custom",
       rules_schema_version = rules$schema_version,
-      rules_sha256 = if (!is.null(rules$source_sha256) && !is.na(rules$source_sha256)) {
+      rules_sha256 = sha256_digest(rules_clean, file = FALSE),
+      rules_source_file_sha256 = if (!is.null(rules$source_sha256) && !is.na(rules$source_sha256)) {
         rules$source_sha256
       } else {
-        sha256_digest(rules_clean, file = FALSE)
+        NA_character_
       }
     ),
     class = "gradetrige_audit_trail"
