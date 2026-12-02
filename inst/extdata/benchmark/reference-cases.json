@@ -1,0 +1,261 @@
+{
+  "schema": "gradetrige-reference-benchmark-v1",
+  "description": "Public anonymised reference cases for deterministic regression testing of GRADE certainty transitions, Core GRADE 2/3 gates, Santesso statements, qualitative overrides, and applicability boundaries.",
+  "cases": [
+    {
+      "case_id": "REF-01",
+      "title": "Precision upgrade from narrow large-sample addition",
+      "mode": "observed_audit",
+      "measure": "RR",
+      "baseline": {
+        "yi": [-0.30, -0.18, -0.45, -0.05],
+        "sei": [0.28, 0.24, 0.35, 0.26],
+        "ni": [120, 150, 90, 140]
+      },
+      "updated": {
+        "yi": [-0.30, -0.18, -0.45, -0.05, -0.34, -0.31],
+        "sei": [0.28, 0.24, 0.35, 0.26, 0.08, 0.07],
+        "ni": [120, 150, 90, 140, 1800, 2200]
+      },
+      "profile": {
+        "certainty": "low",
+        "start_certainty": "high",
+        "risk_of_bias": 0,
+        "inconsistency": 0,
+        "indirectness": 0,
+        "imprecision": -2,
+        "publication_bias": 0,
+        "baseline_risk": 0.20,
+        "desirable_direction": "lower"
+      },
+      "expected": {
+        "grade_transition": "[UPGRADE]",
+        "applicability_status": "applicable",
+        "editorial_verdict_in": ["[PRIORITIZE_UPDATE]", "[CRITICAL_SHIFT]"]
+      }
+    },
+    {
+      "case_id": "REF-02",
+      "title": "Core GRADE 3 high I2 with consistent beneficial direction",
+      "mode": "observed_audit",
+      "measure": "SMD",
+      "baseline": {
+        "yi": [-0.55, -0.78, -0.48, -0.92, -0.62, -0.70],
+        "sei": [0.06, 0.07, 0.06, 0.08, 0.06, 0.07],
+        "ni": [600, 500, 650, 450, 620, 520]
+      },
+      "updated": {
+        "yi": [-0.55, -0.78, -0.48, -0.92, -0.62, -0.70, -0.64],
+        "sei": [0.06, 0.07, 0.06, 0.08, 0.06, 0.07, 0.06],
+        "ni": [600, 500, 650, 450, 620, 520, 600]
+      },
+      "profile": {
+        "certainty": "high",
+        "start_certainty": "high",
+        "risk_of_bias": 0,
+        "inconsistency": 0,
+        "indirectness": 0,
+        "imprecision": 0,
+        "publication_bias": 0,
+        "mid_lower": -0.20,
+        "mid_upper": 0.20,
+        "desirable_direction": "lower"
+      },
+      "expected": {
+        "inconsistency_updated": 0,
+        "certainty_updated": "high",
+        "applicability_status": "applicable",
+        "editorial_verdict_in": ["[RETAIN]"]
+      }
+    },
+    {
+      "case_id": "REF-03",
+      "title": "Discordant new trials triggering inconsistency downgrade",
+      "mode": "observed_audit",
+      "measure": "SMD",
+      "baseline": {
+        "yi": [-0.40, -0.38, -0.44, -0.35, -0.42],
+        "sei": [0.09, 0.10, 0.09, 0.10, 0.09],
+        "ni": [400, 350, 420, 380, 410]
+      },
+      "updated": {
+        "yi": [-0.40, -0.38, -0.44, -0.35, -0.42, 0.55, 0.60],
+        "sei": [0.09, 0.10, 0.09, 0.10, 0.09, 0.09, 0.09],
+        "ni": [400, 350, 420, 380, 410, 450, 450]
+      },
+      "profile": {
+        "certainty": "high",
+        "start_certainty": "high",
+        "risk_of_bias": 0,
+        "inconsistency": 0,
+        "indirectness": 0,
+        "imprecision": 0,
+        "publication_bias": 0,
+        "mid_lower": -0.20,
+        "mid_upper": 0.20,
+        "desirable_direction": "lower"
+      },
+      "expected": {
+        "grade_transition": "[DOWNGRADE]",
+        "applicability_status": "applicable_with_caveats",
+        "editorial_verdict_in": ["[PRIORITIZE_UPDATE]", "[CRITICAL_SHIFT]"]
+      }
+    },
+    {
+      "case_id": "REF-04",
+      "title": "Trivial effect tightly inside MID retained without change",
+      "mode": "observed_audit",
+      "measure": "SMD",
+      "baseline": {
+        "yi": [-0.03, 0.02, -0.01, 0.04, -0.02],
+        "sei": [0.05, 0.05, 0.05, 0.06, 0.05],
+        "ni": [800, 820, 790, 700, 810]
+      },
+      "updated": {
+        "yi": [-0.03, 0.02, -0.01, 0.04, -0.02, 0.00],
+        "sei": [0.05, 0.05, 0.05, 0.06, 0.05, 0.05],
+        "ni": [800, 820, 790, 700, 810, 800]
+      },
+      "profile": {
+        "certainty": "high",
+        "start_certainty": "high",
+        "risk_of_bias": 0,
+        "inconsistency": 0,
+        "indirectness": 0,
+        "imprecision": 0,
+        "publication_bias": 0,
+        "mid_lower": -0.20,
+        "mid_upper": 0.20,
+        "desirable_direction": "lower"
+      },
+      "expected": {
+        "grade_transition": "[RETAIN]",
+        "statement_changed": false,
+        "applicability_status": "applicable",
+        "editorial_verdict_in": ["[RETAIN]"]
+      }
+    },
+    {
+      "case_id": "REF-05",
+      "title": "Large RR benefit failing OIS triggers Core GRADE 2 imprecision penalty",
+      "mode": "observed_audit",
+      "measure": "RR",
+      "baseline": {
+        "yi": [-0.60, -0.55, -0.70, -0.50],
+        "sei": [0.22, 0.24, 0.25, 0.21],
+        "ni": [40, 35, 30, 45]
+      },
+      "updated": {
+        "yi": [-0.60, -0.55, -0.70, -0.50, -0.58],
+        "sei": [0.22, 0.24, 0.25, 0.21, 0.22],
+        "ni": [40, 35, 30, 45, 40]
+      },
+      "profile": {
+        "certainty": "moderate",
+        "start_certainty": "high",
+        "risk_of_bias": 0,
+        "inconsistency": 0,
+        "indirectness": 0,
+        "imprecision": -1,
+        "publication_bias": 0,
+        "baseline_risk": 0.15,
+        "ois": 1000,
+        "desirable_direction": "lower"
+      },
+      "expected": {
+        "imprecision_lt_zero": true,
+        "applicability_status": "applicable"
+      }
+    },
+    {
+      "case_id": "REF-06",
+      "title": "Very low certainty floor remains inconclusive",
+      "mode": "observed_audit",
+      "measure": "OR",
+      "baseline": {
+        "yi": [-0.15, 0.10, -0.25, 0.05],
+        "sei": [0.40, 0.38, 0.45, 0.42],
+        "ni": [60, 70, 50, 55]
+      },
+      "updated": {
+        "yi": [-0.15, 0.10, -0.25, 0.05, -0.10],
+        "sei": [0.40, 0.38, 0.45, 0.42, 0.39],
+        "ni": [60, 70, 50, 55, 65]
+      },
+      "profile": {
+        "certainty": "very_low",
+        "start_certainty": "high",
+        "risk_of_bias": -2,
+        "inconsistency": 0,
+        "indirectness": -1,
+        "imprecision": -1,
+        "publication_bias": 0,
+        "baseline_risk": 0.20,
+        "desirable_direction": "lower"
+      },
+      "expected": {
+        "grade_transition": "[INCONCLUSIVE]",
+        "certainty_updated": "very_low",
+        "applicability_status": "applicable_with_caveats"
+      }
+    },
+    {
+      "case_id": "REF-07",
+      "title": "Qualitative safety signal overrides stable statistical surveillance",
+      "mode": "pre_extraction_surveillance",
+      "measure": "SMD",
+      "baseline": {
+        "yi": [-0.02, 0.01, -0.01, 0.02, 0.00],
+        "sei": [0.05, 0.05, 0.05, 0.05, 0.05],
+        "ni": [700, 720, 710, 690, 700]
+      },
+      "n_new": [200],
+      "profile": {
+        "certainty": "high",
+        "start_certainty": "high",
+        "risk_of_bias": 0,
+        "inconsistency": 0,
+        "indirectness": 0,
+        "imprecision": 0,
+        "publication_bias": 0,
+        "mid_lower": -0.20,
+        "mid_upper": 0.20,
+        "desirable_direction": "lower"
+      },
+      "qualitative": {
+        "new_harm": true
+      },
+      "expected": {
+        "editorial_verdict_in": ["[CRITICAL_SHIFT]"],
+        "applicability_status": "applicable"
+      }
+    },
+    {
+      "case_id": "REF-08",
+      "title": "Applicability guard flags K < 3 baseline as limited applicability",
+      "mode": "pre_extraction_surveillance",
+      "measure": "OR",
+      "baseline": {
+        "yi": [-0.40, -0.25],
+        "sei": [0.22, 0.25],
+        "ni": [160, 140]
+      },
+      "n_new": [200],
+      "profile": {
+        "certainty": "moderate",
+        "start_certainty": "high",
+        "risk_of_bias": 0,
+        "inconsistency": 0,
+        "indirectness": 0,
+        "imprecision": -1,
+        "publication_bias": 0,
+        "baseline_risk": 0.20,
+        "desirable_direction": "lower"
+      },
+      "expected": {
+        "editorial_verdict_in": ["[LIMITED_APPLICABILITY]"],
+        "applicability_status": "limited"
+      }
+    }
+  ]
+}

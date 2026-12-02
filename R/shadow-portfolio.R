@@ -67,10 +67,11 @@ triage_portfolio <- function(items,
   }
 
   verdict_rank <- c(
-    `[CRITICAL_SHIFT]` = 4L,
-    `[PRIORITIZE_UPDATE]` = 3L,
-    `[MONITOR]` = 2L,
-    `[RETAIN]` = 1L,
+    `[CRITICAL_SHIFT]` = 5L,
+    `[PRIORITIZE_UPDATE]` = 4L,
+    `[MONITOR]` = 3L,
+    `[RETAIN]` = 2L,
+    `[LIMITED_APPLICABILITY]` = 1L,
     `[ERROR_ISOLATED]` = 0L
   )
 

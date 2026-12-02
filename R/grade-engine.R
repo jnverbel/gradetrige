@@ -580,8 +580,18 @@ audit_grade_update <- function(baseline,
     "[RETAIN]"
   }
 
-  editorial_verdict <- if (length(qualitative$fired) > 0L || stmt_changed || upd_idx != base_idx) {
-    if (length(qualitative$fired) > 0L || abs(upd_idx - base_idx) >= 2L ||
+  app <- assess_applicability(
+    meta = baseline, profile = profile, target_used_mid = u_eval$used_mid,
+    n_new = numeric(0), p_very_low = as.numeric(upd_cert == "very_low"),
+    tail_mass_trimmed = 0, lang = lang
+  )
+
+  editorial_verdict <- if (length(qualitative$fired) > 0L) {
+    "[CRITICAL_SHIFT]"
+  } else if (!app$is_conclusive_allowed) {
+    "[LIMITED_APPLICABILITY]"
+  } else if (stmt_changed || upd_idx != base_idx) {
+    if (abs(upd_idx - base_idx) >= 2L ||
         (b_eval$target_zone != u_eval$target_zone && upd_cert != "very_low")) {
       "[CRITICAL_SHIFT]"
     } else {
@@ -635,9 +645,48 @@ audit_grade_update <- function(baseline,
     rules = rules, input_file = input_file
   )
 
+  prediction_block <- list(
+    certainty_baseline = base_cert,
+    certainty_updated = upd_cert,
+    grade_transition = grade_transition,
+    statement_baseline = base_stmt,
+    statement_updated = upd_stmt,
+    statement_changed = stmt_changed,
+    domains_updated = list(
+      risk_of_bias = u_eval$risk_of_bias,
+      inconsistency = u_eval$inconsistency,
+      indirectness = profile$domains$indirectness,
+      imprecision = u_eval$imprecision,
+      publication_bias = profile$domains$publication_bias
+    ),
+    assumptions = list(
+      estimator = updated$estimator,
+      interval = updated$interval,
+      target = target,
+      used_mid = u_eval$used_mid,
+      baseline_risk = profile$baseline_risk,
+      mid_lower = profile$mid_lower,
+      mid_upper = profile$mid_upper,
+      ois = u_eval$ois
+    )
+  )
+
+  recommendation_block <- list(
+    editorial_verdict = editorial_verdict,
+    is_conclusive = app$is_conclusive_allowed || length(qualitative$fired) > 0L,
+    automated_clinical_decision = FALSE,
+    requires_human_confirmation = TRUE,
+    qualitative_fired = qualitative$fired,
+    qualitative_unchecked = qualitative$unchecked,
+    applicability = app
+  )
+
   structure(
     list(
       mode = "observed_audit",
+      prediction = prediction_block,
+      recommendation = recommendation_block,
+      applicability = app,
       grade_transition = grade_transition,
       editorial_verdict = editorial_verdict,
       certainty_baseline = base_cert,
@@ -645,17 +694,13 @@ audit_grade_update <- function(baseline,
       statement_baseline = base_stmt,
       statement_updated = upd_stmt,
       statement_changed = stmt_changed,
-      domains_updated = list(
-        risk_of_bias = u_eval$risk_of_bias,
-        inconsistency = u_eval$inconsistency,
-        indirectness = profile$domains$indirectness,
-        imprecision = u_eval$imprecision,
-        publication_bias = profile$domains$publication_bias
-      ),
+      domains_updated = prediction_block$domains_updated,
       rule_trace = trace,
       qualitative = qualitative,
       baseline = baseline,
       updated = updated,
+      profile = profile,
+      rules = rules,
       audit_trail = audit_stamp,
       lang = lang
     ),
@@ -824,14 +869,27 @@ surveil_outcome <- function(baseline,
   ceil_idx <- max(1L, min(4L, profile$start_index + profile$fixed_penalty))
   ceil_cert <- GRADE_TIERS[ceil_idx]
 
+  app <- assess_applicability(
+    meta = baseline, profile = profile, target_used_mid = b_eval$used_mid,
+    n_new = if (length(n_new) > 0L) as.double(n_new) else numeric(0),
+    p_very_low = unname(primary_res$p_certainty["very_low"]),
+    tail_mass_trimmed = proj$tail_mass_trimmed, lang = lang
+  )
+
   modal_trans <- paste0("[", names(which.max(primary_res$p_transition)), "]")
   p_down_inc <- unname(primary_res$p_transition["DOWNGRADE"] + primary_res$p_transition["INCONCLUSIVE"])
-  ed_verdict <- classify_editorial_verdict(
-    p_shift = primary_res$p_statement_change,
-    p_down_or_inc = p_down_inc,
-    qual_fired = qualitative$fired,
-    rules = rules
-  )
+  ed_verdict <- if (length(qualitative$fired) > 0L) {
+    "[CRITICAL_SHIFT]"
+  } else if (!app$is_conclusive_allowed) {
+    "[LIMITED_APPLICABILITY]"
+  } else {
+    classify_editorial_verdict(
+      p_shift = primary_res$p_statement_change,
+      p_down_or_inc = p_down_inc,
+      qual_fired = qualitative$fired,
+      rules = rules
+    )
+  }
 
   es <- (lang == "es")
   mean_w_new <- sum(nd$weight * nd$new_weight_share)
@@ -894,9 +952,61 @@ surveil_outcome <- function(baseline,
     rules = rules, input_file = input_file
   )
 
+  prediction_block <- list(
+    p_certainty = primary_res$p_certainty,
+    p_transition = primary_res$p_transition,
+    p_statement_change = primary_res$p_statement_change,
+    p_zone_change = primary_res$p_zone_change,
+    p_any_grade_shift = primary_res$p_any_grade_shift,
+    p_statistical_ci_change = proj$p_ci_change,
+    p_statistical_pi_change = proj$p_pi_change,
+    certainty_baseline = base_cert,
+    statement_baseline = base_stmt,
+    modal_statement_updated = primary_res$modal_statement,
+    modal_statement_share = primary_res$modal_share,
+    rob_bounds = list(
+      ceiling_certainty = ceil_cert,
+      mean_new_weight_share = mean_w_new,
+      p_upgrade_status_quo = unname(sq_res$p_transition["UPGRADE"]),
+      p_upgrade_optimistic_rob = unname(opt_res$p_transition["UPGRADE"]),
+      p_statement_change_optimistic_rob = opt_res$p_statement_change
+    ),
+    assumptions = list(
+      estimator = baseline$estimator,
+      interval = baseline$interval,
+      outcome_priors = proj$outcome,
+      target = target,
+      used_mid = b_eval$used_mid,
+      rob_mode = rob_mode,
+      baseline_risk = profile$baseline_risk,
+      mid_lower = profile$mid_lower,
+      mid_upper = profile$mid_upper,
+      ois = b_eval$ois
+    ),
+    uncertainty = list(
+      tail_mass_trimmed = proj$tail_mass_trimmed,
+      candidate_size_ratio = app$candidate_size_ratio,
+      n_quadrature_nodes = nrow(nd)
+    )
+  )
+
+  recommendation_block <- list(
+    editorial_verdict = ed_verdict,
+    is_conclusive = app$is_conclusive_allowed || length(qualitative$fired) > 0L,
+    automated_clinical_decision = FALSE,
+    requires_human_confirmation = TRUE,
+    thresholds_used = rules$surveillance,
+    qualitative_fired = qualitative$fired,
+    qualitative_unchecked = qualitative$unchecked,
+    applicability = app
+  )
+
   structure(
     list(
       mode = "pre_extraction_surveillance",
+      prediction = prediction_block,
+      recommendation = recommendation_block,
+      applicability = app,
       editorial_verdict = ed_verdict,
       modal_grade_transition = modal_trans,
       certainty_baseline = base_cert,
@@ -910,13 +1020,7 @@ surveil_outcome <- function(baseline,
       p_any_grade_shift = primary_res$p_any_grade_shift,
       p_statistical_ci_change = proj$p_ci_change,
       p_statistical_pi_change = proj$p_pi_change,
-      rob_bounds = list(
-        ceiling_certainty = ceil_cert,
-        mean_new_weight_share = mean_w_new,
-        p_upgrade_status_quo = unname(sq_res$p_transition["UPGRADE"]),
-        p_upgrade_optimistic_rob = unname(opt_res$p_transition["UPGRADE"]),
-        p_statement_change_optimistic_rob = opt_res$p_statement_change
-      ),
+      rob_bounds = prediction_block$rob_bounds,
       rule_trace = trace,
       qualitative = qualitative,
       projection = proj,
@@ -934,11 +1038,23 @@ print.gradetrige_audit <- function(x, ...) {
   cat(sprintf("<gradetrige_audit: %s | GRADE %s -> %s %s>\n",
               x$editorial_verdict, x$certainty_baseline,
               x$certainty_updated, x$grade_transition))
-  cat("  baseline :", x$statement_baseline, "\n")
-  cat("  updated  :", x$statement_updated, "\n")
-  cat("  trace    :\n")
-  for (ln in x$rule_trace) cat("   ", ln, "\n")
-  cat(sprintf("  sha256   : data=%s... | rules=%s...\n",
+  cat("  [Prediction / Assumptions]\n")
+  cat("    baseline  :", x$statement_baseline, "\n")
+  cat("    updated   :", x$statement_updated, "\n")
+  cat("    rule trace:\n")
+  for (ln in x$rule_trace) cat("     ", ln, "\n")
+  cat("  [Editorial Recommendation - Non-Automatic]\n")
+  cat(sprintf("    verdict   : %s | applicability: %s | human confirmation required: %s\n",
+              x$recommendation$editorial_verdict,
+              x$applicability$status,
+              x$recommendation$requires_human_confirmation))
+  if (length(x$applicability$messages) > 0L) {
+    for (msg in x$applicability$messages) cat("    ! ", msg, "\n", sep = "")
+  }
+  if (length(x$applicability$caveats) > 0L) {
+    for (cv in x$applicability$caveats) cat("    * ", cv, "\n", sep = "")
+  }
+  cat(sprintf("  [Audit] sha256: data=%s... | rules=%s...\n",
               substr(x$audit_trail$input_data_sha256, 1L, 12L),
               substr(x$audit_trail$rules_sha256, 1L, 12L)))
   invisible(x)
@@ -948,15 +1064,27 @@ print.gradetrige_audit <- function(x, ...) {
 print.gradetrige_surveillance <- function(x, ...) {
   cat(sprintf("<gradetrige_surveillance: %s | baseline GRADE: %s>\n",
               x$editorial_verdict, x$certainty_baseline))
-  cat(sprintf("  P(Santesso statement shift) : %.3f  [vs. P(CI null flip) = %.3f]\n",
+  cat("  [Prediction / Assumptions]\n")
+  cat(sprintf("    P(Santesso statement shift) : %.3f  [vs. P(CI null flip) = %.3f]\n",
               x$p_statement_change, x$p_statistical_ci_change))
-  cat(sprintf("  P(GRADE transition)         : RETAIN=%.3f | UPGRADE=%.3f | DOWNGRADE=%.3f | INCONCLUSIVE=%.3f\n",
+  cat(sprintf("    P(GRADE transition)         : RETAIN=%.3f | UPGRADE=%.3f | DOWNGRADE=%.3f | INCONCLUSIVE=%.3f\n",
               x$p_transition["RETAIN"], x$p_transition["UPGRADE"],
               x$p_transition["DOWNGRADE"], x$p_transition["INCONCLUSIVE"]))
-  cat("  baseline statement          :", x$statement_baseline, "\n")
-  cat(sprintf("  modal projected statement   : %s (%.1f%%)\n",
+  cat("    baseline statement          :", x$statement_baseline, "\n")
+  cat(sprintf("    modal projected statement   : %s (%.1f%%)\n",
               x$modal_statement_updated, 100 * x$modal_statement_share))
-  cat(sprintf("  audit sha256                : data=%s... | rules=%s...\n",
+  cat("  [Editorial Recommendation - Non-Automatic]\n")
+  cat(sprintf("    verdict   : %s | applicability: %s | human confirmation required: %s\n",
+              x$recommendation$editorial_verdict,
+              x$applicability$status,
+              x$recommendation$requires_human_confirmation))
+  if (length(x$applicability$messages) > 0L) {
+    for (msg in x$applicability$messages) cat("    ! ", msg, "\n", sep = "")
+  }
+  if (length(x$applicability$caveats) > 0L) {
+    for (cv in x$applicability$caveats) cat("    * ", cv, "\n", sep = "")
+  }
+  cat(sprintf("  [Audit] sha256: data=%s... | rules=%s...\n",
               substr(x$audit_trail$input_data_sha256, 1L, 12L),
               substr(x$audit_trail$rules_sha256, 1L, 12L)))
   invisible(x)

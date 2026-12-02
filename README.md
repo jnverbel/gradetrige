@@ -109,10 +109,22 @@ audit_grade_update(base, upd, profile = prof, lang = "en")
 - `validate_inputs()`: pre-flight clinical validation catching zero cells,
   double-zero studies, missing standard errors, mixed effect measures, and
   small study counts (`K < 3`) in English or Spanish.
-- `read_revman_data()`: imports RevMan Web `.zip` data packages, RevMan CSV
-  exports, and legacy RevMan 5 `.rm5` XML files with SHA-256 fingerprinting.
-- `read_grade_sof()` and `write_grade_sof_template()`: imports GRADEpro GDT or
-  MAGICapp Summary-of-Findings profiles (CSV or JSON).
+- `read_revman_data()` and `export_revman_data()`: bidirectional RevMan Web
+  (`.zip`, `.csv`) and RevMan 5 (`.rm5` XML) import/export with SHA-256
+  fingerprinting and explicit field-loss guards (`on_loss = "error"` or
+  `"declare"`).
+- `read_grade_sof()`, `export_grade_sof()`, and `write_grade_sof_template()`:
+  bidirectional GRADEpro GDT (CSV) and MAGICapp (JSON) Summary-of-Findings
+  import/export.
+- `export_editorial_bundle()`: writes a portable editorial dossier
+  (`editorial-report.md`, `gradepro-sof.csv`, `magicapp-sof.json`, and a
+  SHA-256 `manifest.json`) separating statistical predictions and assumptions
+  from non-automatic editorial recommendations and the human qualitative
+  checklist.
+- `reference_benchmark_cases()` and `evaluate_reference_benchmark()`: public
+  anonymised reference benchmark verifying Core GRADE 2/3 gates, qualitative
+  overrides, and `[LIMITED_APPLICABILITY]` domain guards across both C++ and
+  pure-R engines.
 - `as_gradetrige()`: adapts `metafor` (`rma.uni`) and `meta` (`metagen`,
   `metabin`, `metacont`) fits directly.
 - `triage_portfolio()`: batch surveillance across multi-outcome portfolios with
