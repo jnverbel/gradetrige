@@ -141,8 +141,9 @@ audit_grade_update(base, upd, profile = prof, lang = "en")
 - `watch_evidence()`: decoupled satellite connector querying open registries
   (OpenAlex, Crossref, ClinicalTrials.gov) by DOI or PICO to surface newly
   registered or published trials and enrolment sizes.
-- `log_human_decision()` and `evaluate_shadow_mode()`: prospective shadow-mode
-  calibration against human editorial committees.
+- `log_human_decision()`, `evaluate_shadow_mode()`, and
+  `calibrate_shadow_thresholds()`: prospective shadow-mode logging, calibration
+  curves, and threshold tuning against human editorial committees.
 
 ## Verification and Testing
 
@@ -173,6 +174,8 @@ R CMD build . && R CMD check --as-cran --no-manual gradetrige_*.tar.gz
   clinical transition specification and methodological quality protocol.
 - [`docs/2026-12-02-guia-editores-3-minutos.md`](docs/2026-12-02-guia-editores-3-minutos.md):
   non-technical clinical and editorial quick-start guide (in Spanish).
+- [`docs/2026-12-02-protocolo-piloto-clinico.md`](docs/2026-12-02-protocolo-piloto-clinico.md):
+  prospective and retrospective shadow-mode clinical pilot protocol (in Spanish).
 
 ## License
 

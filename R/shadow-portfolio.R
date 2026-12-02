@@ -429,3 +429,111 @@ triage_portfolio_manifest <- function(path,
   port$manifest_sha256 <- manifest_sha
   port
 }
+
+#' Calibrate Institutional Triage Thresholds From Shadow-Mode Logs
+#'
+#' Evaluates a grid of probability thresholds against paired human editorial
+#' decisions recorded by [log_human_decision()], producing a sensitivity /
+#' specificity curve, calibration bins (mean predicted vs. observed update
+#' rate), and a recommended institutional `prioritize` threshold that achieves
+#' at least `min_sensitivity` while maximising specificity.
+#'
+#' @param shadow_log Data frame of records produced by [log_human_decision()]
+#'   (or path to its CSV file).
+#' @param min_sensitivity Minimum required sensitivity for detecting human
+#'   `"update"` decisions (default `0.90`).
+#' @param grid Numeric vector of candidate probability thresholds in `(0, 1)`.
+#' @param n_bins Number of quantile/equal-width bins for calibration summary
+#'   (default `5L`).
+#'
+#' @return An object of class `"gradetrige_calibration"` containing
+#'   `recommended_threshold`, `curve` (data frame), `calibration_bins`
+#'   (data frame), `brier_score`, and `n`.
+#' @export
+calibrate_shadow_thresholds <- function(shadow_log,
+                                        min_sensitivity = 0.90,
+                                        grid = seq(0.05, 0.90, by = 0.05),
+                                        n_bins = 5L) {
+  if (is.character(shadow_log) && length(shadow_log) == 1L && file.exists(shadow_log)) {
+    shadow_log <- utils::read.csv(shadow_log, stringsAsFactors = FALSE)
+  }
+  req <- c("human_decision", "p_statement_change")
+  if (!is.data.frame(shadow_log) || nrow(shadow_log) == 0L || !all(req %in% names(shadow_log))) {
+    stop("`shadow_log` must contain `human_decision` and `p_statement_change`.",
+         call. = FALSE)
+  }
+  if (!is.numeric(min_sensitivity) || length(min_sensitivity) != 1L ||
+      is.na(min_sensitivity) || min_sensitivity <= 0 || min_sensitivity > 1) {
+    stop("`min_sensitivity` must be a numeric scalar in (0, 1].", call. = FALSE)
+  }
+
+  ok_rows <- !is.na(shadow_log$p_statement_change) & shadow_log$human_decision %in% c("update", "defer")
+  df <- shadow_log[ok_rows, , drop = FALSE]
+  if (nrow(df) == 0L) {
+    stop("No valid rows with finite `p_statement_change` and `human_decision` in {'update', 'defer'}.",
+         call. = FALSE)
+  }
+
+  p <- as.numeric(df$p_statement_change)
+  y <- as.numeric(df$human_decision == "update")
+
+  curve_rows <- lapply(grid, function(th) {
+    pred <- as.numeric(p >= th)
+    tp <- sum(pred == 1 & y == 1)
+    fp <- sum(pred == 1 & y == 0)
+    fn <- sum(pred == 0 & y == 1)
+    tn <- sum(pred == 0 & y == 0)
+    sens <- if (tp + fn > 0L) tp / (tp + fn) else NA_real_
+    spec <- if (tn + fp > 0L) tn / (tn + fp) else NA_real_
+    fpr  <- if (tn + fp > 0L) fp / (tn + fp) else NA_real_
+    ppv  <- if (tp + fp > 0L) tp / (tp + fp) else NA_real_
+    data.frame(
+      threshold = th,
+      tp = tp, fp = fp, fn = fn, tn = tn,
+      sensitivity = sens,
+      specificity = spec,
+      false_positive_rate = fpr,
+      ppv = ppv,
+      stringsAsFactors = FALSE
+    )
+  })
+  curve <- do.call(rbind, curve_rows)
+
+  meets <- which(!is.na(curve$sensitivity) & curve$sensitivity >= min_sensitivity)
+  best_idx <- if (length(meets) > 0L) {
+    meets[which.max(ifelse(is.na(curve$specificity[meets]), -1, curve$specificity[meets]))]
+  } else {
+    which.max(ifelse(is.na(curve$sensitivity), -1, curve$sensitivity))
+  }
+  rec_th <- curve$threshold[best_idx]
+
+  brks <- seq(0, 1, length.out = max(2L, as.integer(n_bins)) + 1L)
+  bin_id <- cut(p, breaks = brks, include.lowest = TRUE)
+  bin_levels <- levels(bin_id)
+  cal_rows <- lapply(bin_levels, function(lv) {
+    idx <- which(bin_id == lv)
+    data.frame(
+      bin = lv,
+      n = length(idx),
+      mean_predicted = if (length(idx) > 0L) mean(p[idx]) else NA_real_,
+      observed_rate = if (length(idx) > 0L) mean(y[idx]) else NA_real_,
+      stringsAsFactors = FALSE
+    )
+  })
+  cal_bins <- do.call(rbind, cal_rows)
+  brier <- mean((p - y)^2)
+
+  structure(
+    list(
+      n = nrow(df),
+      n_updates = sum(y == 1),
+      min_sensitivity = min_sensitivity,
+      recommended_threshold = rec_th,
+      recommended_metrics = curve[best_idx, , drop = FALSE],
+      brier_score = brier,
+      curve = curve,
+      calibration_bins = cal_bins
+    ),
+    class = "gradetrige_calibration"
+  )
+}
