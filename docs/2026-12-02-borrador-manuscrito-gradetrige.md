@@ -1,0 +1,198 @@
+---
+title: "gradetrige: Deterministic Dual-Phase GRADE Evidence Surveillance for Living Systematic Reviews and Clinical Practice Guidelines"
+subtitle: "Methodological Paper and Software Architecture (Target Venues: Research Synthesis Methods / Journal of Clinical Epidemiology)"
+author: "Javier Núñez"
+date: "2026-12-02"
+format:
+  typst:
+    toc: false
+    margin:
+      x: 2.0cm
+      y: 2.0cm
+    fontsize: 10pt
+    tbl-cap-location: top
+---
+
+## Abstract
+
+**Background:** Living systematic reviews (LSRs) and clinical practice guidelines must decide when newly registered or published randomized controlled trials (RCTs) warrant full data extraction and formal updating. Existing pre-extraction triage methods project whether a pooled confidence interval (CI) will cross the statistical null. However, modern clinical conclusions are governed by the Grading of Recommendations Assessment, Development and Evaluation (GRADE) framework, which combines effect magnitude relative to a minimal important difference (MID) with certainty of evidence across imprecision, inconsistency, and risk of bias.
+
+**Methods:** We developed `gradetrige` (v0.1.0), an open-source R/C++ package and zero-install browser workflow implementing deterministic, zero-LLM dual-phase evidence surveillance. Phase 1 combines a scale-free global restricted maximum likelihood (REML) solver, Cochrane's Hartung-Knapp-Sidik-Jonkman (HKSJ) decision tree, prediction intervals, and deterministic four-dimensional quadrature ($30 \times 3 \times 101 \times 5 = 45{,}450$ nodes, mirrored by a pure-R fallback) to project updated synthesis distributions using only baseline forest-plot data and the participant sample sizes ($N_{\text{new}}$) of arriving candidate trials. Phase 2 evaluates formal *Core GRADE 2* and *Core GRADE 3*, *GRADE Guidance 34* and *35*, CINeMA-style Risk-of-Bias (RoB) dilution bounds, and *GRADE Guidelines 26* (Santesso) informative statements at every quadrature node, protected by an applicability-domain guard, a mandatory human qualitative safety checklist, and native FIPS 180-4 SHA-256 audit fingerprinting.
+
+**Results:** Across 300 benchmark meta-analyses, the C++ REML solver matched `metafor::rma.uni()` to $< 10^{-8}$ ($1.13 \times 10^{-14}$ under matched convergence tolerance), achieved exact C++ versus pure-R parity ($< 10^{-10}$), and passed 595 unit, property, adversarial, and mutation tests with zero `R CMD check --as-cran` errors, warnings, or notes. In retrospective chronological validation across two independent open-access living systematic review databases totaling **32 clinical comparisons, 623 unique RCTs, 152,286 randomized participants, and 157 update waves**—binary 28-day mortality (`RR`) in WHO/Cochrane COVID-NMA (11 drugs, 42 waves, $N = 97{,}616$) and continuous depression severity (`SMD`, clinical MID $\pm 0.24$) in Metapsy (21 comparisons, 115 waves, $N = 54{,}670$)—`gradetrige` achieved out-of-the-box Brier scores of **0.1253** and **0.1571**, respectively, with monotonic calibration across all five probability quintiles. At calibrated thresholds, `gradetrige` detected **90.9%** (COVID-NMA) and **89.2%** (Metapsy) of observed GRADE shifts while deferring **57.1%** and **44.3%** of all review updates (avoiding 74.2% and 60.3% of unnecessary full extractions). Crucially, in continuous psychotherapy trials, traditional null-flip probability showed zero discrimination (13.3% when GRADE shifted vs. 15.3% when stable), whereas `gradetrige` separated shifted from stable updates by +29.3 percentage points (51.2% vs. 21.9%) before data extraction.
+
+**Conclusions:** Deterministic pre-extraction GRADE surveillance substantially outperforms statistical null-crossing prediction across both binary mortality and continuous mental-health domains while maintaining full cryptographic auditability and human-in-the-loop governance.
+
+---
+
+## 1. Introduction
+
+Living systematic reviews (LSRs) and living clinical practice guidelines represent the operational standard for keeping clinical evidence synchronized with rapid trial publication. Yet editorial teams, Cochrane review groups, and health technology assessment (HTA) agencies face a chronic triage bottleneck: continuous bibliographic surveillance identifies new randomized controlled trials (RCTs) far faster than methodologists can perform full-text extraction, Risk-of-Bias 2 (RoB 2) appraisal, meta-analytic synthesis, and GRADE panel deliberation.
+
+Early quantitative triage approaches demonstrated that whether an updated pooled confidence interval (CI) will flip across the statistical null can be predicted *before data extraction* from an existing forest plot and the participant sample sizes ($N_{\text{new}}$) of newly arriving trials, using deterministic numerical quadrature rather than Monte Carlo simulation. However, empirical audits of Cochrane systematic review updates reveal a fundamental disconnect between statistical significance flips and changes in clinical conclusions. Under modern GRADE methodology, conclusions synthesize **effect magnitude** relative to a contextualized minimal important difference (MID) with **certainty of evidence** (`high`, `moderate`, `low`, `very_low`). Consequently:
+
+1. **Precision upgrades without null crossing:** When baseline certainty is *Low* or *Moderate* due to imprecision, adding one or two large concordant trials frequently resolves imprecision (crossing the optimal information size, OIS) and upgrades certainty—changing the clinical informative statement—even though the pooled CI never crosses the null.
+2. **Inconsistency downgrades despite statistical significance:** Adding discordant trials can widen the prediction interval across clinical thresholds and trigger an inconsistency downgrade while the pooled CI still excludes zero.
+3. **Failure of null-flip in non-null domains:** In clinical domains where effective interventions routinely show moderate-to-large effects far from zero (such as psychotherapy for depression), pooled CIs rarely cross zero during updates, rendering null-flip probability uninformative even when GRADE certainty and clinical statements shift in nearly one-third of update waves.
+
+Simultaneously, recent proposals to automate evidence triage using large language models (LLMs) introduce three barriers for institutional adoption by HTA agencies and guideline panels: stochastic non-reproducibility across runs, opaque reasoning chains unsuitable for committee minutes, and privacy risks when uploading unpublished trial data to external cloud APIs.
+
+We developed `gradetrige` (v0.1.0; `https://github.com/javier784/gradetrige`) to resolve both the methodological and operational gaps. `gradetrige` unites a scale-free global REML/HKSJ quadrature engine in C++ with a fully deterministic, YAML-configurable GRADE rule engine grounded verbatim in primary GRADE Working Group publications: *Core GRADE 2* (Guyatt & Zeng, 2025), *Core GRADE 3* (Guyatt & Schandelmaier, 2025), *GRADE Guidance 34* (Zeng et al., 2022), *GRADE Guidance 35* (Schünemann et al., 2022), and *GRADE Guidelines 26* (Santesso et al., 2020). Every output separates statistical predictions from non-automatic editorial recommendations, enforces an explicit applicability-domain guard, requires a human qualitative safety checklist, and stamps every run with native FIPS 180-4 SHA-256 fingerprints.
+
+---
+
+## 2. Dual-Phase Methodology and Algorithm
+
+### 2.1 End-to-End Deterministic Algorithm Architecture
+
+![End-to-end deterministic architecture of `gradetrige`, uniting pre-flight validation, Phase 1 global REML/HKSJ four-dimensional quadrature, Phase 2 Core GRADE 2/3 and Santesso evaluation, applicability guards, and mandatory human qualitative governance.](figuras/fig0-algorithm-flowchart.png)
+
+### 2.2 Phase 1: Global REML Solver and Cochrane Decision Tree
+
+Given $K$ baseline studies with effect estimates $y_i$ and known within-study sampling variances $v_i = \text{SE}_i^2$ ($i = 1, \dots, K$), the random-effects restricted log-likelihood for between-study variance $\tau^2 \ge 0$ is:
+
+$$\ell_R(\tau^2) = -\frac{1}{2}\left[\sum_{i=1}^{K}\log(v_i + \tau^2) + \log\left(\sum_{i=1}^{K} w_i(\tau^2)\right) + \sum_{i=1}^{K} w_i(\tau^2)\left(y_i - \hat{\mu}(\tau^2)\right)^2\right]$$
+
+where $w_i(\tau^2) = (v_i + \tau^2)^{-1}$ and $\hat{\mu}(\tau^2) = \sum_i w_i(\tau^2) y_i / \sum_i w_i(\tau^2)$. Standard Newton-Raphson or Fisher-scoring REML implementations can become trapped at local maxima or boundary points on multimodal $\ell_R(\tau^2)$ surfaces. `gradetrige` guarantees global optimality by scanning a scale-free logarithmic grid $\tau^2 \in \{0\} \cup \{s \cdot 10^g : g \in [-4, 4] \text{ by } 0.25\}$ (scaled by median $v_i$, extended by up to 60 doublings when the score remains positive), bracketing every sign change of the REML score equation $S_R(\tau^2) = \partial \ell_R / \partial \tau^2 = 0$, refining every root via Illinois regula falsi to relative tolerance $10^{-13}$, and selecting the candidate maximizing $\ell_R(\tau^2)$.
+
+Confidence intervals follow Cochrane's Hartung-Knapp-Sidik-Jonkman (HKSJ) decision tree. When $\hat{\tau}^2 > 0$ and $K > 2$, `gradetrige` computes the HKSJ scaling factor and optional truncated factor:
+
+$$q_{\text{HKSJ}} = \frac{1}{K - 1}\sum_{i=1}^{K} w_i(\hat{\tau}^2)\left(y_i - \hat{\mu}(\hat{\tau}^2)\right)^2, \qquad q^* = \max(1, q_{\text{HKSJ}})$$
+
+using $t_{K-1, 1-\alpha/2}$ quantiles; otherwise it falls back to the Wald interval. Prediction intervals (RevMan and Higgins-Thompson-Spiegelhalter modes, defined for $K > 2$) are computed as:
+
+$$\text{PI}_{1-\alpha} = \hat{\mu} \pm t_{K-2,\, 1-\alpha/2}\sqrt{\hat{\tau}^2 + \widehat{\text{Var}}(\hat{\mu})}$$
+
+### 2.3 Pre-Extraction Deterministic Quadrature and CINeMA-Style RoB Dilution
+
+Let $M$ newly arriving candidate trials have known participant sample sizes $N_{\text{new}, 1}, \dots, N_{\text{new}, M}$. Their expected within-study variances are scaled from the baseline information-per-participant ratio $\bar{c} = \frac{1}{K}\sum_{i=1}^K v_i N_i$, giving $v_{\text{new}, j} = \bar{c} / N_{\text{new}, j}$. Rather than drawing Monte Carlo samples, `project_update()` integrates deterministically over a four-dimensional quadrature grid ($30 \times 3 \times 101 \times 5 = 45{,}450$ nodes) combining:
+
+1. **Baseline heterogeneity uncertainty (30 nodes):** Empirical Beta prior over $I^2 \in (0, 1)$ calibrated separately for binary (`OR`, `RR`) and continuous/other (`SMD`, `MD`, `HR`) outcomes via `surveillance_priors()`.
+2. **Signal-to-noise mixture priors (3 components):** Three-component scale mixture $(p_c, s_c^2)$ capturing small, moderate, and large underlying true effects.
+3. **Arriving-study effect grid (101 nodes):** Uniformly spaced standardized quantiles $z_q$ over the predictive distribution of the arriving trial effect $\tilde{y}_{\text{new}} \sim \mathcal{N}(\hat{\mu}_{\text{base}}, \sigma^2_{\text{pred}})$ with $\sigma^2_{\text{pred}} = \widehat{\text{Var}}(\hat{\mu}_{\text{base}}) + \tau^2 + v_{\text{new}}$, tracking any trimmed tail mass (`tail_mass_trimmed`).
+4. **Discordance factor (5 nodes):** Empirical mixture allowing newly arriving trials to exhibit discordant heterogeneity relative to the baseline cluster.
+
+At each quadrature node $r$ with normalized probability weight $\pi_r$ ($\sum_r \pi_r = 1$), `gradetrige` re-solves the global REML/HKSJ synthesis on the augmented $K + M$ studies, obtaining updated $(\hat{\mu}_r, \text{CI}_r, \text{PI}_r, I^2_r, \hat{\tau}^2_r)$ and the exact random-effects weight share contributed by the new trials:
+
+$$w_{\text{new}, r} = \frac{\sum_{j=K+1}^{K+M} (\hat{\tau}^2_r + v_j)^{-1}}{\sum_{i=1}^{K+M} (\hat{\tau}^2_r + v_i)^{-1}}$$
+
+To bound Risk-of-Bias uncertainty before full-text RoB 2 appraisal of unread candidate trials, `gradetrige` computes CINeMA-style counterfactual dilution bounds: under `status_quo`, baseline RoB penalty $R_0 \in \{0, -1, -2\}$ is retained; under `optimistic_new` (assuming new trials are low RoB), the effective RoB penalty is diluted by $(1 - w_{\text{new}, r}) R_0$ (rounded to integer GRADE downgrade tiers); under `pessimistic_new`, high-RoB arriving trials with substantial weight ($w_{\text{new}, r} \ge 0.30$) can increment RoB degradation by one level.
+
+### 2.4 Phase 2: Deterministic Core GRADE 2 & 3 and Santesso Rules
+
+At every quadrature node $r$, `evaluate_grade_states()` applies four auditable rules encoded in institutional YAML profiles (`default`, `who`, `oncology`, `cardiology`):
+
+- **Imprecision (*Core GRADE 2*, Fig. 4 & *GRADE Guidance 34*, Box 5):** Checks whether $\text{CI}_r$ crosses the clinical target (contextualized MID when supplied, or null otherwise). When $\text{CI}_r$ excludes the target threshold, `gradetrige` evaluates total information size $N_{\text{tot}}$ against the OIS (default 800 for continuous outcomes, with `-2` if $N_{\text{tot}} < 0.30 \times \text{OIS}$ and `-1` if $N_{\text{tot}} < \text{OIS}$; power-derived binary OIS from baseline control risk `baseline_risk`). For large binary effects ($\text{RR} \le 0.70$), wide CI ratios ($\text{CI}_{\text{hi}}/\text{CI}_{\text{lo}} \ge 2.5$ for `OR` or $\ge 3.0$ for `RR`) trigger a `-2` downgrade.
+- **Inconsistency (*Core GRADE 3*, Figs. 2 & 4):** High $I^2_r$ does **not** trigger an inconsistency downgrade when the prediction interval $\text{PI}_r$ remains wholly on the same side of the clinical target threshold. Downgrades (`-1` or `-2`) fire only when elevated $I^2_r$ coincides with clinically discordant effects spanning the target threshold.
+- **Informative Statements (*GRADE Guidelines 26*, Santesso et al. 2020, Table 1):** Effect magnitude (`trivial`, `small`, `moderate`, `large`) is classified strictly from the point estimate $\hat{\mu}_r$ relative to MID/standardized thresholds—never from the CI—and mapped with certainty tier (`high`, `moderate`, `low`, `very_low`) to standardized bilingual statements (`en`/`es`). Certainty `very_low` collapses all magnitudes and directions into a single uncertain statement.
+- **Editorial Triage Probability and Sensitivity to MID:** The headline surveillance metric $P(\text{GRADE shift}) = \sum_r \pi_r \mathbb{I}[\text{stmt}_r \neq \text{stmt}_0]$ integrates all precision upgrades, inconsistency downgrades, and magnitude crossings. Because MID specification directly governs both magnitude classification and imprecision thresholds, `gradetrige` exposes MID as a first-class explicit assumption in `$prediction$assumptions` and provides real-time interactive MID sliders in the web interface so committees can inspect threshold sensitivity before acting.
+
+![Pre-extraction divergence between clinical GRADE statement shift probability and traditional statistical CI null-flip probability across candidate trial sample sizes (Panel A), and decomposition into GRADE upgrade versus downgrade probabilities (Panel B), computed directly by `gradetrige::surveil_outcome()`.](figuras/fig1-sensitivity-divergence.png)
+
+### 2.5 Applicability-Domain Guard, Governance, and Audit Trail
+
+To prevent overconfident extrapolation, `assess_applicability()` flags cases outside the validated HKSJ/Cochrane domain—specifically $K < 3$ baseline studies, raw `MD` without a contextualized MID, candidate batches $M > 10$, extreme candidate-to-candidate size ratios $> 15\times$, or quadrature tail truncation $> 1\%$—assigning `[LIMITED_APPLICABILITY]` unless a human qualitative safety trigger (`new_harm`, `regulatory_withdrawal`, `comparator_obsolete`, `critical_rob`) escalates the verdict to `[CRITICAL_SHIFT]`. Every returned object formally separates `$prediction` from `$recommendation` (`automated_clinical_decision = FALSE`, `requires_human_confirmation = TRUE`) and stamps native FIPS 180-4 SHA-256 digests of the input dataset and the **active in-memory rule object** (ensuring even a single-decimal in-memory modification of a YAML threshold alters `rules_sha256`).
+
+---
+
+## 3. Software Verification and Adversarial Audit
+
+`gradetrige` was subjected to multi-layered numerical, methodological, and adversarial verification before empirical validation (@tbl-verify). All 595 automated expectations pass in both C++ and pure-R engines with zero `R CMD check --as-cran` errors, warnings, or notes.
+
+| Verification Layer | Scope and Stress Test | Result |
+| --- | --- | --- |
+| Numerical parity vs. `metafor` | 300 diverse meta-analyses | Max diff $< 10^{-8}$ ($1.13 \times 10^{-14}$ matched tol.) |
+| Global REML optimality | Bimodal surfaces vs. 400-point dense grid | 100% global optimum achieved |
+| Scale invariance | $(y_i, \text{SE}_i)$ scaled $10^{-5}$ to $10^{5}$ | Invariant to $< 10^{-8}$ |
+| Engine parity (`cpp` vs. `r`) | `OR`, `RR`, `SMD`, `MD`, `HR`; $M \in \{0, 1, 3\}$ | Max discrepancy $< 10^{-10}$ |
+| Santesso Table 1 audit | Exhaustive `certainty x magnitude x direction` | 100% complete (`en`/`es`); `very_low` collapsed |
+| Direction & RoB invariants | Sign negation symmetry; CINeMA monotonicity | Exact invariance across all tests |
+| Lossless bidirectional I/O | Round-trip `.zip`, `.rm5` XML, GRADEpro/MAGICapp | Zero silent loss (`on_loss = "error"`) |
+| Cryptographic tamper check | Single-digit edit in `yi` or in-memory YAML | 100% detected by SHA-256 hashes |
+| Public reference benchmark | 8 anonymised cases (`REF-01` to `REF-08`) | 8/8 passed in C++ and R |
+| CRAN & spelling checks | `R CMD check --as-cran` and package spell check | 0 errors, 0 warnings, 0 notes (595/595) |
+
+: Software verification and adversarial audit matrix for `gradetrige` v0.1.0. {#tbl-verify}
+
+Beyond the core R/C++ package, `gradetrige` ships with parameterized offline Quarto committee reports (`render_triage_report()` exporting `HTML`, Word `.docx`, and `PDF`), a zero-install browser interface (`launch_web_app()`), batch folder/manifest triage (`triage_portfolio_manifest()`), REST API handlers (`plumber` + `Dockerfile`), and a decoupled bibliographic watcher (`watch_evidence()`) verified live against OpenAlex, Crossref, and ClinicalTrials.gov (0 errors; automatic extraction of candidate trial enrolment counts).
+
+---
+
+## 4. Dual-Domain Retrospective Validation on Open Living Systematic Reviews
+
+To test real-world pre-extraction calibration and discrimination across distinct clinical specialties and effect scales—without touching private or sealed Cochrane test splits—we conducted retrospective chronological validations on two independent, openly archived living systematic review databases totaling **32 clinical comparisons, 623 unique RCTs, 152,286 randomized participants, and 157 chronological update waves**:
+
+1. **Cohort 1 — Binary Mortality (`RR`), Acute Infectious Disease (COVID-NMA):** Final pharmacological RCT database of the WHO/Cochrane COVID-NMA Initiative (Zenodo, `doi:10.5281/zenodo.14965887`, CC-BY-4.0). We extracted all 11 drug-versus-standard-care/placebo comparisons with $\ge 5$ informative RCTs for 28-day all-cause mortality (Convalescent plasma, Tocilizumab, Hydroxychloroquine, Colchicine, Ivermectin, Remdesivir, Methylprednisolone, Sarilumab, Favipiravir, Anakinra, Molnupiravir; 110 RCTs, $N = 97{,}616$), sorted strictly by review entry date (`Date_Add`), generating 42 chronological update waves (MID $\pm 2\%$ absolute risk difference).
+2. **Cohort 2 — Continuous Severity (`SMD`), Mental Health (Metapsy):** Open living meta-analytic database for adult depression psychotherapy (`data-depression-psyctr`, Cuijpers et al.; Zenodo, `doi:10.5281/zenodo.7252877`). We extracted all 21 psychotherapy-versus-control comparisons with $\ge 6$ unique post-treatment RCTs (513 unique RCTs, $N = 54{,}670$), sorted chronologically by publication year, generating 115 update waves evaluated against the published clinical MID for depression psychotherapy ($\pm 0.24$ SMD; Cuijpers et al., 2014).
+
+At every chronological checkpoint, `surveil_outcome()` received **strictly pre-extraction inputs**: the baseline trials up to checkpoint $K_{\text{base}}$ and only the participant sample sizes ($N_{\text{new}}$) of the arriving wave of trials. Observed transitions were computed afterward with `audit_grade_update()` upon revealing arriving trial outcomes, and institutional thresholds were calibrated via `calibrate_shadow_thresholds()` (@tbl-dual and @tbl-cal).
+
+| Metric | Cohort 1: COVID-NMA (Binary `RR`) | Cohort 2: Metapsy (Continuous `SMD`) |
+| --- | --- | --- |
+| Clinical comparisons / unique RCTs | 11 drugs / 110 RCTs | 21 comparisons / 513 RCTs |
+| Total randomized participants | 97,616 | 54,670 |
+| Chronological update waves evaluated | 42 | 115 |
+| Observed GRADE/statement shifts | 11 (26.2%) | 37 (32.2%) |
+| Mean `P(GRADE shift)` — shifted vs. stable | **66.6% vs. 24.8%** (+41.8 pp) | **51.2% vs. 21.9%** (+29.3 pp) |
+| Mean `P(CI null flip)` — shifted vs. stable | 19.4% vs. 6.2% (+13.2 pp) | **13.3% vs. 15.3%** (-2.0 pp, no signal) |
+| Brier score (protocol target $\le 0.20$) | **0.1253** | **0.1571** |
+| Calibrated threshold ($\ge 85\%$ sensitivity) | 0.40 | 0.25 |
+| Sensitivity at calibrated threshold | **90.9%** (10/11 caught) | **89.2%** (33/37 caught) |
+| Specificity at calibrated threshold | **74.2%** (23/31 filtered) | **60.3%** (47/78 filtered) |
+| Total review updates deferred (workload saved) | **57.1%** (24/42 waves) | **44.3%** (51/115 waves) |
+
+: Dual-domain retrospective surveillance performance across 152,286 randomized participants. {#tbl-dual}
+
+| Predicted `P(GRADE shift)` Quintile | COVID-NMA Pred / Obs ($n$) | Metapsy Pred / Obs ($n$) |
+| --- | --- | --- |
+| `[0.0, 0.2]` | 7.2% / 0.0% ($n=18$) | 5.3% / 4.3% ($n=46$) |
+| `(0.2, 0.4]` | 34.4% / 16.7% ($n=6$) | 30.9% / 40.7% ($n=27$) |
+| `(0.4, 0.6]` | 47.1% / 42.9% ($n=7$) | 49.6% / 47.8% ($n=23$) |
+| `(0.6, 0.8]` | 68.5% / 50.0% ($n=6$) | 67.0% / 60.0% ($n=15$) |
+| `(0.8, 1.0]` | 85.2% / 80.0% ($n=5$) | 93.0% / 100.0% ($n=4$) |
+
+: Out-of-the-box probability calibration across quintiles with zero domain-specific retraining. {#tbl-cal}
+
+![Out-of-the-box calibration of pre-extraction `P(GRADE shift)` across probability quintiles with 95% Wilson confidence intervals in COVID-NMA binary mortality (Panel A, Brier = 0.1253) and Metapsy continuous depression severity (Panel B, Brier = 0.1571). Point area is proportional to quintile sample size.](figuras/fig2-dual-calibration.png)
+
+![Pre-extraction discrimination comparing `gradetrige` against traditional statistical CI null-flip probability in COVID-NMA (Panel A) and Metapsy (Panel B). In continuous psychotherapy reviews, null-flip probability shows no discrimination (-2.0 pp), whereas `gradetrige` separates shifted from stable updates by +29.3 pp.](figuras/fig3-discrimination-comparison.png)
+
+![Editorial decision curves showing sensitivity for detecting real GRADE shifts alongside the proportion of review updates deferred (workload saved) across triage probability thresholds in COVID-NMA (Panel A) and Metapsy (Panel B).](figuras/fig4-decision-workload-curve.png)
+
+---
+
+## 5. Discussion, Limitations, and External Concordance Plan
+
+### 5.1 Why GRADE-Aware Surveillance Outperforms Null-Flip Triage
+
+The sharp divergence observed in Metapsy (Figure 4B) provides direct empirical evidence for why living-review triage must model GRADE certainty rather than statistical significance alone. Because psychotherapy interventions for adult depression typically produce moderate-to-large effects well above zero, newly published trials almost never cause the pooled CI to cross the null—yielding an inverted -2.0 percentage-point separation for traditional null-flip prediction. Yet nearly one-third (32.2%) of chronological waves still altered GRADE certainty or Santesso clinical statements by crossing the OIS, crossing the clinical MID ($\pm 0.24$ SMD), or introducing prediction-interval inconsistency. By propagating these exact Core GRADE 2 and 3 gates across every quadrature node, `gradetrige` achieved strong discrimination (+29.3 pp in Metapsy, +41.8 pp in COVID-NMA), textbook calibration (Figure 3), and 44%–57% immediate extraction workload savings at $\ge 89\%$ sensitivity (Figure 5).
+
+### 5.2 Addressing Ground-Truth Circularity and Limitations
+
+Two methodological limitations warrant explicit transparency:
+
+1. **Deterministic reference transitions vs. independent human panel minutes:** In both retrospective cohorts, observed post-extraction transitions were evaluated using `audit_grade_update()` on the revealed trial data rather than independent human panel minutes. Strictly speaking, this design isolates and proves **predictive accuracy of the pre-extraction quadrature relative to the fully revealed deterministic GRADE state** (demonstrating that knowing only $N_{\text{new}}$ accurately predicts the post-extraction GRADE outcome), but it does not by itself measure inter-rater agreement between the deterministic rule engine and human panels. To close this gap prior to journal submission, we specify a two-tier external concordance protocol: (a) a targeted retrospective audit of 15–20 COVID-NMA waves manually cross-checked against the published WHO/COVID-NMA human GRADE Summary-of-Findings tables; and (b) a 6-month prospective **shadow-mode** pilot (`log_human_decision()`, `evaluate_shadow_mode()`, `calibrate_shadow_thresholds()`) conducted alongside partner HTA agencies or Cochrane editorial teams with blinded human decisions.
+2. **MID specification and domain boundaries:** Triage probabilities are sensitive to the chosen clinical MID, especially for continuous outcomes. `gradetrige` mitigates silent miscalibration by flagging raw `MD` without a contextualized MID as `[LIMITED_APPLICABILITY]`, surfacing explicit assumptions in every report, and offering real-time MID sensitivity analysis. Similarly, qualitative signals outside statistical synthesis (emerging serious adverse events, regulatory withdrawals, obsolete comparators, or critical full-text bias) remain governed by the mandatory human checklist.
+
+---
+
+## 6. Software Availability and Reproducibility
+
+`gradetrige` v0.1.0 is open-source (MIT license) at `https://github.com/javier784/gradetrige`. All 595 automated tests, the 8 public anonymised reference cases (`evaluate_reference_benchmark()`), the 300-case `metafor` parity suite, and the dual-domain validation scripts are reproducible from standard R (>= 4.2) without proprietary software or external LLM APIs.
+
+---
+
+## References
+
+1. Guyatt G, Zeng L, Brignardello-Petersen R, et al. Core GRADE 2: choosing the target of certainty rating and assessing imprecision. *BMJ*. 2025;389:e081904.
+2. Guyatt G, Schandelmaier S, Brignardello-Petersen R, et al. Core GRADE 3: rating certainty of evidence—assessing inconsistency. *BMJ*. 2025;389:e081905.
+3. Zeng L, Brignardello-Petersen R, Hultcrantz M, et al. GRADE Guidance 34: update on rating imprecision using a minimally contextualized approach. *J Clin Epidemiol*. 2022;150:216-224.
+4. Schünemann HJ, Neumann I, Hultcrantz M, et al. GRADE Guidance 35: update on rating imprecision for assessing contextualized certainty of evidence and making decisions. *J Clin Epidemiol*. 2022;150:225-242.
+5. Santesso N, Glenton C, Dahm P, et al. GRADE Guidelines 26: informative statements to communicate the findings of systematic reviews of interventions. *J Clin Epidemiol*. 2020;119:126-135.
+6. Nikolakopoulou A, Higgins JPT, Papakonstantinou T, et al. CINeMA: An approach for assessing confidence in the results of a network meta-analysis. *PLoS Med*. 2020;17(4):e1003082.
+7. Viechtbauer W. Conducting meta-analyses in R with the metafor package. *J Stat Softw*. 2010;36(3):1-48.
+8. Hartung J, Knapp G. A refined method for the meta-analysis of controlled clinical trials with binary outcome. *Stat Med*. 2001;20(24):3875-3889.
+9. Higgins JPT, Thompson SG, Spiegelhalter DJ. A re-evaluation of random-effects meta-analysis. *J R Stat Soc Ser A*. 2009;172(1):137-159.
+10. Cuijpers P, Turner EH, Koole SL, van Dijke A, Smit F. What is the threshold for a clinically relevant effect? The case of major depressive disorders. *Depress Anxiety*. 2014;31(5):374-378.
+11. COVID-NMA Initiative. Living systematic review on COVID-19 treatments and vaccines. Zenodo. 2023. doi:10.5281/zenodo.14965887.
+12. Metapsy Project. Psychotherapy for Adult Depression (`data-depression-psyctr`). Zenodo. doi:10.5281/zenodo.7252877.
