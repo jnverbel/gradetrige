@@ -1,0 +1,8 @@
+.git
+.salidas
+referencias
+docs
+*.tar.gz
+*.Rcheck
+src/*.o
+src/*.so

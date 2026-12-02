@@ -481,12 +481,12 @@
           </div>
           <div>
             <h1>Avance del proyecto gradetrige</h1>
-            <p class="subtitle">Vigilancia determinista de evidencia GRADE — Fase Beta completada</p>
+            <p class="subtitle">Vigilancia determinista de evidencia GRADE — Fases Alpha, Beta y Producción completadas</p>
           </div>
         </div>
         <span class="status-pill">
           <span class="dot"></span>
-          Fases Alpha y Beta completadas
+          Listo para piloto clínico (Fase 4)
         </span>
       </div>
 
@@ -507,20 +507,20 @@
           <div class="phase-bar"><div class="phase-fill" style="width:100%"></div></div>
           <p class="phase-desc">Reporte editorial en Quarto (HTML/PDF/Word) e interfaz web sin instalación.</p>
         </div>
-        <div class="phase next">
+        <div class="phase done">
           <div class="phase-head">
             <span>3. Producción</span>
+            <span>100 %</span>
+          </div>
+          <div class="phase-bar"><div class="phase-fill" style="width:100%"></div></div>
+          <p class="phase-desc">API REST plumber, Docker, portafolio por manifiesto, watch_evidence() y CI.</p>
+        </div>
+        <div class="phase next">
+          <div class="phase-head">
+            <span>4. Piloto clínico</span>
             <span>Siguiente</span>
           </div>
           <div class="phase-bar"><div class="phase-fill" style="width:15%"></div></div>
-          <p class="phase-desc">Servicio API por lotes, modo portafolio y envío a CRAN / rOpenSci.</p>
-        </div>
-        <div class="phase">
-          <div class="phase-head">
-            <span>4. Piloto clínico</span>
-            <span>Pendiente</span>
-          </div>
-          <div class="phase-bar"><div class="phase-fill" style="width:0%"></div></div>
           <p class="phase-desc">Calibración en modo sombra con un equipo editorial real y publicación.</p>
         </div>
       </div>
@@ -528,7 +528,7 @@
 
     <div class="kpi-strip">
       <div class="kpi">
-        <div class="kpi-val">228 / 228</div>
+        <div class="kpi-val">254 / 254</div>
         <div class="kpi-lbl">Pruebas en verde (0 fallos)</div>
       </div>
       <div class="kpi">
@@ -548,8 +548,8 @@
     <nav class="tabs" role="tablist" aria-label="Secciones de avance">
       <button class="tab-btn active" role="tab" aria-selected="true" data-tab="resumen">Resumen y curva real</button>
       <button class="tab-btn" role="tab" aria-selected="false" data-tab="benchmark">8 casos de referencia</button>
-      <button class="tab-btn" role="tab" aria-selected="false" data-tab="modulos">Qué tiene hoy (Alpha)</button>
-      <button class="tab-btn" role="tab" aria-selected="false" data-tab="beta">Qué sigue (Fase Beta)</button>
+      <button class="tab-btn" role="tab" aria-selected="false" data-tab="modulos">Qué tiene hoy (Fases 1 a 3)</button>
+      <button class="tab-btn" role="tab" aria-selected="false" data-tab="beta">Qué sigue (Fase 4 y UX)</button>
     </nav>
 
     <!-- PANEL 1: RESUMEN Y CURVA REAL -->
@@ -904,67 +904,73 @@
             </div>
           </div>
         </details>
-      </div>
-    </section>
-
-    <!-- PANEL 4: QUÉ SIGUE (FASE BETA) -->
-    <section id="panel-beta" class="panel" role="tabpanel">
-      <div class="card">
-        <h2>Hoja de ruta inmediata: Fase Beta (Usabilidad sin código)</h2>
-        <p class="lead">Con el núcleo científico cerrado y verificado, el siguiente tramo elimina la necesidad de usar R para equipos editoriales y clínicos.</p>
-
-        <div class="chart-box" style="margin-bottom:16px">
-          <svg viewBox="0 0 760 135" width="100%" role="img" aria-label="Flujo de 3 pasos de la interfaz web en Fase Beta">
-            <rect x="10" y="18" width="220" height="96" rx="12" fill="#ffffff" stroke="#0d5c63" stroke-width="2"></rect>
-            <text x="28" y="48" font-size="15" font-weight="700" fill="#0d5c63">Paso 1: Cargar</text>
-            <text x="28" y="72" font-size="13.5" fill="#334155">Arrastrar RevMan / CSV</text>
-            <text x="28" y="92" font-size="13.5" fill="#334155">o elegir 1 de 3 ejemplos.</text>
-
-            <path d="M 238 66 L 266 66" stroke="#64748b" stroke-width="2.5" marker-end="url(#arrow)"></path>
-
-            <rect x="270" y="18" width="220" height="96" rx="12" fill="#ffffff" stroke="#0d5c63" stroke-width="2"></rect>
-            <text x="288" y="48" font-size="15" font-weight="700" fill="#0d5c63">Paso 2: Simular</text>
-            <text x="288" y="72" font-size="13.5" fill="#334155">Ajustar tamaño muestral</text>
-            <text x="288" y="92" font-size="13.5" fill="#334155">y umbral clínico en vivo.</text>
-
-            <path d="M 498 66 L 526 66" stroke="#64748b" stroke-width="2.5" marker-end="url(#arrow)"></path>
-
-            <rect x="530" y="18" width="220" height="96" rx="12" fill="#e6f4f5" stroke="#0d5c63" stroke-width="2"></rect>
-            <text x="548" y="48" font-size="15" font-weight="700" fill="#0d5c63">Paso 3: Auditar</text>
-            <text x="548" y="72" font-size="13.5" fill="#334155">Ver semáforo, traza y</text>
-            <text x="548" y="92" font-size="13.5" fill="#334155">descargar acta firmable.</text>
-
-            <defs>
-              <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-                <path d="M 0 1 L 10 5 L 0 9 z" fill="#64748b"></path>
-              </marker>
-            </defs>
-          </svg>
-        </div>
-
-        <details open>
+        <details>
           <summary>
             <span class="sum-left">
-              <span class="badge b-prio">Beta 1</span>
-              <span>Reportes editables para comités (HTML, PDF y Word .docx)</span>
+              <span class="badge b-ret">Beta + Escala</span>
+              <span>Reportes Quarto, app web local, API REST, Docker y vigilancia abierta</span>
             </span>
             <svg class="chev" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
           </summary>
           <div class="acc-body">
-            Función <code>render_triage_report()</code> basada en plantilla parametrizada de Quarto con veredicto ejecutivo, trazabilidad en lenguaje natural, bloque cualitativo firmable y huella SHA-256 estampada en el documento.
+            <ul>
+              <li>Reportes editables en HTML, Word (.docx) y PDF sin conexión con lista cualitativa firmable y huella SHA-256.</li>
+              <li>Aplicación web sin instalación 100 % local en el navegador con 3 ejemplos clínicos y 2 archivos CSV listos para arrastrar.</li>
+              <li>API REST (plumber) con contenedor Docker, modo portafolio desde carpeta o manifiesto y conector de vigilancia bibliográfica (OpenAlex, Crossref, ClinicalTrials.gov).</li>
+            </ul>
+            <div class="tag-row">
+              <span class="code-tag">render_triage_report()</span>
+              <span class="code-tag">launch_web_app()</span>
+              <span class="code-tag">triage_portfolio_manifest()</span>
+              <span class="code-tag">watch_evidence()</span>
+            </div>
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <!-- PANEL 4: QUÉ SIGUE (FASE 4 Y UX) -->
+    <section id="panel-beta" class="panel" role="tabpanel">
+      <div class="card">
+        <h2>Qué sigue: mejoras de interfaz y piloto clínico (Fase 4)</h2>
+        <p class="lead">Las Fases 1, 2 y 3 ya pasaron 254 pruebas y revisión CRAN sin errores ni notas. Los próximos frentes son afinar la experiencia de la app web y validar el flujo en un comité real.</p>
+
+        <details open>
+          <summary>
+            <span class="sum-left">
+              <span class="badge b-ret">Completado</span>
+              <span>Fases 1, 2 y 3: motor GRADE, reportes Quarto, app web, API REST y CI</span>
+            </span>
+            <svg class="chev" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+          </summary>
+          <div class="acc-body">
+            Todo el paquete está funcional de punta a punta con 254 de 254 pruebas en verde, 0 errores de ortografía y revisión CRAN limpia.
           </div>
         </details>
 
         <details open>
           <summary>
             <span class="sum-left">
-              <span class="badge b-prio">Beta 2</span>
-              <span>Aplicación web sin instalación (100 % local en el navegador)</span>
+              <span class="badge b-prio">Siguiente 1</span>
+              <span>Mejoras de interfaz y usabilidad en la aplicación web</span>
             </span>
             <svg class="chev" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
           </summary>
           <div class="acc-body">
-            Interfaz en español e inglés con 3 casos precargados, deslizador interactivo de sensibilidad en tiempo real y garantía de privacidad total: los archivos con ensayos no publicados nunca salen del equipo del usuario.
+            Ajustar flujo visual, claridad de controles, carga de archivos RevMan complejos y presentación de resultados según tu revisión de la app web.
+          </div>
+        </details>
+
+        <details open>
+          <summary>
+            <span class="sum-left">
+              <span class="badge b-prio">Siguiente 2</span>
+              <span>Protocolo de piloto clínico en modo sombra (Fase 4)</span>
+            </span>
+            <svg class="chev" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+          </summary>
+          <div class="acc-body">
+            Correr <code>gradetrige</code> en paralelo durante 6 meses junto a un grupo editorial o agencia de evaluación de tecnologías en salud para calibrar umbrales y documentar tiempo ahorrado y precisión.
           </div>
         </details>
       </div>

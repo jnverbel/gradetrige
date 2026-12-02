@@ -8,3 +8,5 @@
 ^referencias$
 ^\.salidas$
 ^gemini-code-.*\.md$
+^Dockerfile$
+^\.dockerignore$

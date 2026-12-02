@@ -132,8 +132,15 @@ audit_grade_update(base, upd, profile = prof, lang = "en")
   pure-R engines.
 - `as_gradetrige()`: adapts `metafor` (`rma.uni`) and `meta` (`metagen`,
   `metabin`, `metacont`) fits directly.
-- `triage_portfolio()`: batch surveillance across multi-outcome portfolios with
-  per-outcome error isolation.
+- `triage_portfolio()` and `triage_portfolio_manifest()`: batch surveillance
+  across multi-outcome portfolios, folders of RevMan exports, or JSON/CSV
+  manifests with per-review error isolation.
+- `handle_triage_single()` and `handle_triage_portfolio()`: JSON request
+  handlers backing the bundled `plumber` REST API (`inst/api/plumber.R`) and
+  container image (`Dockerfile`) for machine-to-machine integration.
+- `watch_evidence()`: decoupled satellite connector querying open registries
+  (OpenAlex, Crossref, ClinicalTrials.gov) by DOI or PICO to surface newly
+  registered or published trials and enrolment sizes.
 - `log_human_decision()` and `evaluate_shadow_mode()`: prospective shadow-mode
   calibration against human editorial committees.
 

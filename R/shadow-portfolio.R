@@ -301,3 +301,131 @@ print.gradetrige_shadow_summary <- function(x, ...) {
   print(x$confusion)
   invisible(x)
 }
+
+#' Run Portfolio Surveillance From a Folder or Manifest File
+#'
+#' Accepts either a directory containing RevMan files (`.zip`, `.csv`, `.rm5`)
+#' or a structured JSON/CSV manifest listing multiple reviews, candidate study
+#' sample sizes (`n_new`), and optional GRADE profiles, returning a risk-ranked
+#' portfolio table with per-review error isolation and SHA-256 provenance.
+#'
+#' @param path Path to a directory of RevMan files, or a `.json` / `.csv`
+#'   manifest file.
+#' @param default_n_new Default numeric vector of candidate sample sizes used
+#'   when a manifest row or folder file does not specify `n_new`.
+#' @param rules A [load_grade_rules()] specification (defaults to `"default"`).
+#' @param lang Output language: `"en"` or `"es"`.
+#' @param engine Execution backend: `"auto"` (default), `"cpp"`, or `"r"`.
+#'
+#' @return A `"gradetrige_portfolio"` object with `manifest_sha256` added.
+#' @export
+triage_portfolio_manifest <- function(path,
+                                      default_n_new = 300,
+                                      rules = load_grade_rules("default"),
+                                      lang = c("en", "es"),
+                                      engine = c("auto", "cpp", "r")) {
+  lang <- match.arg(lang)
+  engine <- match.arg(engine)
+  if (!is.character(path) || length(path) != 1L || is.na(path) || !file.exists(path)) {
+    stop("`path` must point to an existing folder or `.json`/`.csv` manifest file.",
+         call. = FALSE)
+  }
+
+  items <- list()
+  manifest_sha <- NA_character_
+
+  if (dir.exists(path)) {
+    files <- list.files(path, pattern = "\\.(zip|csv|rm5)$", full.names = TRUE, ignore.case = TRUE)
+    if (length(files) == 0L) {
+      stop("No RevMan `.zip`, `.csv`, or `.rm5` files were found in `path`.", call. = FALSE)
+    }
+    manifest_sha <- sha256_digest(basename(sort(files)), file = FALSE)
+    for (fp in sort(files)) {
+      rid <- tools::file_path_sans_ext(basename(fp))
+      items[[rid]] <- tryCatch({
+        rm <- read_revman_data(fp, lang = lang)
+        aid <- rm$outcomes$analysis_id[1L]
+        m <- as_gradetrige(rm, analysis_id = aid)
+        list(
+          id = rid,
+          outcome_name = rm$outcomes$outcome_name[1L],
+          baseline = m,
+          n_new = as.numeric(default_n_new),
+          profile = grade_profile("moderate", imprecision = -1L)
+        )
+      }, error = function(e) {
+        list(
+          id = rid,
+          outcome_name = rid,
+          baseline = structure(list(error = conditionMessage(e)), class = "gradetrige_load_error"),
+          n_new = as.numeric(default_n_new),
+          profile = grade_profile("moderate", imprecision = -1L)
+        )
+      })
+    }
+  } else {
+    ext <- tolower(tools::file_ext(path))
+    manifest_sha <- sha256_digest(path, file = TRUE)
+    base_dir <- dirname(path)
+    entries <- if (ext == "json") {
+      rlang::check_installed("jsonlite", reason = "to read JSON portfolio manifests")
+      raw <- jsonlite::fromJSON(path, simplifyVector = TRUE, simplifyDataFrame = FALSE)
+      if (is.list(raw$reviews)) raw$reviews else raw
+    } else if (ext == "csv") {
+      df <- utils::read.csv(path, stringsAsFactors = FALSE)
+      lapply(seq_len(nrow(df)), function(i) as.list(df[i, , drop = FALSE]))
+    } else {
+      stop("Manifest file must have `.json` or `.csv` extension.", call. = FALSE)
+    }
+
+    for (i in seq_along(entries)) {
+      en <- entries[[i]]
+      rid <- if (!is.null(en$review_id) && nzchar(as.character(en$review_id))) as.character(en$review_id) else paste0("review_", i)
+      fp <- as.character(en$file)
+      if (!file.exists(fp)) fp <- file.path(base_dir, fp)
+      nn <- if (is.null(en$n_new) || (length(en$n_new) == 1L && is.na(en$n_new))) {
+        as.numeric(default_n_new)
+      } else if (is.character(en$n_new)) {
+        as.numeric(strsplit(en$n_new, "[; ]+")[[1L]])
+      } else {
+        as.numeric(en$n_new)
+      }
+      prof <- if (!is.null(en$profile) && is.list(en$profile)) {
+        build_profile_from_list(en$profile)
+      } else if (!is.null(en$certainty) && !is.na(en$certainty) && nzchar(as.character(en$certainty))) {
+        grade_profile(as.character(en$certainty), imprecision = -1L)
+      } else {
+        grade_profile("moderate", imprecision = -1L)
+      }
+
+      items[[rid]] <- tryCatch({
+        rm <- read_revman_data(fp, lang = lang)
+        aid <- if (!is.null(en$analysis_id) && !is.na(en$analysis_id) && nzchar(as.character(en$analysis_id))) {
+          as.character(en$analysis_id)
+        } else {
+          rm$outcomes$analysis_id[1L]
+        }
+        m <- as_gradetrige(rm, analysis_id = aid)
+        list(
+          id = rid,
+          outcome_name = rm$analyses[[aid]]$outcome_name,
+          baseline = m,
+          n_new = nn,
+          profile = prof
+        )
+      }, error = function(e) {
+        list(
+          id = rid,
+          outcome_name = rid,
+          baseline = structure(list(error = conditionMessage(e)), class = "gradetrige_load_error"),
+          n_new = nn,
+          profile = prof
+        )
+      })
+    }
+  }
+
+  port <- triage_portfolio(items, rules = rules, lang = lang, engine = engine)
+  port$manifest_sha256 <- manifest_sha
+  port
+}
