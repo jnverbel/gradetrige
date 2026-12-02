@@ -1,0 +1,225 @@
+---
+title: "Editorial Evidence Triage Report"
+subtitle: "Deterministic GRADE Surveillance and Audit Record"
+format:
+  html:
+    toc: false
+    embed-resources: true
+    minimal: true
+  docx:
+    toc: false
+  typst:
+    toc: false
+params:
+  result_rds: ""
+  lang: "en"
+  title_text: "Editorial Evidence Triage Report"
+execute:
+  echo: false
+  warning: false
+  message: false
+---
+
+```{r setup}
+res <- readRDS(params$result_rds)
+lang <- if (!is.null(params$lang) && nzchar(params$lang)) params$lang else res$lang
+es <- identical(lang, "es")
+at <- res$audit_trail
+app <- res$applicability
+rec <- res$recommendation
+is_surv <- inherits(res, "gradetrige_surveillance")
+```
+
+```{r header_block, results='asis'}
+if (es) {
+  cat("# Expediente de Triaje Editorial (`gradetrige`)\n\n")
+  cat(sprintf("**Veredicto ejecutivo:** `%s`  \n", rec$editorial_verdict))
+  cat(sprintf("**Estado de aplicabilidad:** `%s`  \n", app$status))
+  cat(sprintf("**Confirmación humana obligatoria:** `%s` (este informe no constituye una decisión clínica automática).\n\n",
+              if (isTRUE(rec$requires_human_confirmation)) "Sí" else "No"))
+} else {
+  cat("# Editorial Triage Dossier (`gradetrige`)\n\n")
+  cat(sprintf("**Executive verdict:** `%s`  \n", rec$editorial_verdict))
+  cat(sprintf("**Applicability status:** `%s`  \n", app$status))
+  cat(sprintf("**Human confirmation required:** `%s` (this report is not an automated clinical decision).\n\n",
+              if (isTRUE(rec$requires_human_confirmation)) "Yes" else "No"))
+}
+```
+
+```{r section_prediction, results='asis'}
+cat(if (es) "## 1. Predicción Estadística y Supuestos Explícitos\n\n" else "## 1. Statistical Prediction and Explicit Assumptions\n\n")
+
+if (is_surv) {
+  tbl <- data.frame(
+    Indicador = if (es) {
+      c("Certeza GRADE basal",
+        "Enunciado clínico basal (Santesso)",
+        "Enunciado modal proyectado",
+        "Probabilidad de cambio de enunciado clínico",
+        "Probabilidad de cruce estadístico del IC",
+        "Probabilidad de transiciones GRADE")
+    } else {
+      c("Baseline GRADE certainty",
+        "Baseline clinical statement (Santesso)",
+        "Modal projected statement",
+        "Probability of clinical statement shift",
+        "Probability of statistical CI null flip",
+        "GRADE transition probabilities")
+    },
+    Valor = c(
+      res$certainty_baseline,
+      res$statement_baseline,
+      sprintf("%s (%.1f%%)", res$modal_statement_updated, 100 * res$modal_statement_share),
+      sprintf("%.1f%%", 100 * res$p_statement_change),
+      sprintf("%.1f%%", 100 * res$p_statistical_ci_change),
+      sprintf("RETAIN %.1f%% | UPGRADE %.1f%% | DOWNGRADE %.1f%% | INCONCLUSIVE %.1f%%",
+              100 * res$p_transition["RETAIN"],
+              100 * res$p_transition["UPGRADE"],
+              100 * res$p_transition["DOWNGRADE"],
+              100 * res$p_transition["INCONCLUSIVE"])
+    ),
+    stringsAsFactors = FALSE
+  )
+} else {
+  tbl <- data.frame(
+    Indicador = if (es) {
+      c("Transición GRADE",
+        "Enunciado clínico basal",
+        "Enunciado clínico actualizado",
+        "Cambio en la conclusión clínica")
+    } else {
+      c("GRADE transition",
+        "Baseline clinical statement",
+        "Updated clinical statement",
+        "Clinical statement changed")
+    },
+    Valor = c(
+      sprintf("%s -> %s (%s)", res$certainty_baseline, res$certainty_updated, res$grade_transition),
+      res$statement_baseline,
+      res$statement_updated,
+      if (isTRUE(res$statement_changed)) (if (es) "Sí" else "Yes") else "No"
+    ),
+    stringsAsFactors = FALSE
+  )
+}
+names(tbl) <- if (es) c("Indicador", "Valor") else c("Metric", "Value")
+knitr::kable(tbl)
+
+assump <- res$prediction$assumptions
+cat("\n")
+if (es) {
+  cat(sprintf("**Supuestos del modelo:** estimador `%s`, intervalo `%s`, objetivo `%s`, MID aplicado `%s`, OIS `%s`.\n\n",
+              assump$estimator, assump$interval, assump$target,
+              if (isTRUE(assump$used_mid)) "Sí" else "No",
+              if (is.null(assump$ois)) "N/D" else as.character(assump$ois)))
+} else {
+  cat(sprintf("**Model assumptions:** estimator `%s`, interval `%s`, target `%s`, MID applied `%s`, OIS `%s`.\n\n",
+              assump$estimator, assump$interval, assump$target,
+              if (isTRUE(assump$used_mid)) "Yes" else "No",
+              if (is.null(assump$ois)) "N/A" else as.character(assump$ois)))
+}
+```
+
+```{r section_recommendation, results='asis'}
+cat(if (es) "## 2. Recomendación Editorial (No Automática) y Aplicabilidad\n\n" else "## 2. Editorial Recommendation (Non-Automatic) and Applicability\n\n")
+
+if (length(app$messages) > 0L) {
+  cat(if (es) "### Alertas de dominio de aplicabilidad\n\n" else "### Applicability domain alerts\n\n")
+  for (m in app$messages) cat("- ", m, "\n", sep = "")
+  cat("\n")
+}
+if (length(app$caveats) > 0L) {
+  cat(if (es) "### Advertencias interpretativas\n\n" else "### Interpretive caveats\n\n")
+  for (cv in app$caveats) cat("- ", cv, "\n", sep = "")
+  cat("\n")
+}
+if (length(app$messages) == 0L && length(app$caveats) == 0L) {
+  cat(if (es) "El análisis se encuentra dentro del dominio de aplicabilidad validado sin alertas adicionales.\n\n"
+      else "The analysis lies within the validated applicability domain with no additional alerts.\n\n")
+}
+```
+
+```{r section_trace, results='asis'}
+cat(if (es) "## 3. Trazabilidad Determinista de Reglas\n\n" else "## 3. Deterministic Rule Trace\n\n")
+for (ln in res$rule_trace) {
+  cat("- ", ln, "\n", sep = "")
+}
+cat("\n")
+```
+
+```{r section_qualitative, results='asis'}
+cat(if (es) "## 4. Auditoría Cualitativa Humana (Lista de Verificación)\n\n" else "## 4. Human Qualitative Audit Checklist\n\n")
+
+q_flags <- res$qualitative$flags
+q_labels <- if (es) {
+  c(
+    new_harm = "Eventos adversos graves emergentes",
+    regulatory_withdrawal = "Retiro o alerta regulatoria del fármaco o intervención",
+    comparator_obsolete = "Cambio en el comparador estándar de atención",
+    critical_rob = "Sesgos críticos detectados en lectura completa"
+  )
+} else {
+  c(
+    new_harm = "Emerging serious adverse events",
+    regulatory_withdrawal = "Regulatory withdrawal or safety alert",
+    comparator_obsolete = "Change in standard-of-care comparator",
+    critical_rob = "Critical risk-of-bias concerns on full-text review"
+  )
+}
+
+q_status <- vapply(names(q_flags), function(nm) {
+  v <- q_flags[[nm]]
+  if (is.na(v)) {
+    if (es) "[ ] Pendiente de revisión" else "[ ] Pending review"
+  } else if (isTRUE(v)) {
+    if (es) "[X] ACTIVADA" else "[X] TRIGGERED"
+  } else {
+    if (es) "[ ] Revisada: sin hallazgos" else "[ ] Reviewed: none"
+  }
+}, character(1))
+
+q_df <- data.frame(
+  Item = unname(ifelse(names(q_flags) %in% names(q_labels), q_labels[names(q_flags)], names(q_flags))),
+  Estado = unname(q_status),
+  stringsAsFactors = FALSE
+)
+names(q_df) <- if (es) c("Señal cualitativa", "Estado") else c("Qualitative signal", "Status")
+knitr::kable(q_df)
+
+cat("\n")
+if (es) {
+  cat("Firma del editor o metodólogo: ______________________________  Fecha: ________________\n\n")
+} else {
+  cat("Editor or methodologist signature: ______________________________  Date: ________________\n\n")
+}
+```
+
+```{r section_audit, results='asis'}
+cat(if (es) "## 5. Huella de Auditoría Inmutable\n\n" else "## 5. Immutable Audit Fingerprint\n\n")
+a_df <- data.frame(
+  Campo = if (es) {
+    c("Versión de gradetrige", "Perfil de reglas YAML", "Fecha y hora UTC",
+      "SHA-256 de datos de entrada", "SHA-256 del esquema de reglas")
+  } else {
+    c("gradetrige version", "YAML rules profile", "UTC timestamp",
+      "Input data SHA-256", "Rules schema SHA-256")
+  },
+  Valor = c(
+    as.character(at$gradetrige_version),
+    sprintf("%s (%s)", at$rules_profile, at$rules_schema_version),
+    as.character(at$timestamp_utc),
+    as.character(at$input_data_sha256),
+    as.character(at$rules_sha256)
+  ),
+  stringsAsFactors = FALSE
+)
+if (!is.null(at$input_file_sha256) && !is.na(at$input_file_sha256)) {
+  a_df <- rbind(a_df, data.frame(
+    Campo = if (es) "SHA-256 del archivo origen" else "Source file SHA-256",
+    Valor = at$input_file_sha256,
+    stringsAsFactors = FALSE
+  ))
+}
+names(a_df) <- if (es) c("Campo", "Valor") else c("Field", "Value")
+knitr::kable(a_df)
+```

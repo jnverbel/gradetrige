@@ -538,11 +538,11 @@ export_editorial_bundle <- function(result, out_dir, lang = NULL) {
   md <- c(md, "| --- | --- |")
   md <- c(md, sprintf("| %s | `%s` |", if (es) "Modo" else "Mode", result$mode))
   md <- c(md, sprintf("| %s | `%s` |", if (es) "Versi\u00f3n de gradetrige" else "gradetrige version", at$gradetrige_version))
-  md <- c(md, sprintf("| %s | `%s` (`%s`) |", if (es) "Perfil YAML" else "YAML profile", at$rules_profile, at$rules_version))
+  md <- c(md, sprintf("| %s | `%s` (`%s`) |", if (es) "Perfil YAML" else "YAML profile", at$rules_profile, at$rules_schema_version))
   md <- c(md, sprintf("| %s | `%s` |", if (es) "Fecha UTC" else "UTC timestamp", at$timestamp_utc))
   md <- c(md, sprintf("| %s | `%s` |", if (es) "SHA-256 datos" else "Data SHA-256", at$input_data_sha256))
   md <- c(md, sprintf("| %s | `%s` |", if (es) "SHA-256 reglas" else "Rules SHA-256", at$rules_sha256))
-  if (!is.null(at$input_file_sha256)) {
+  if (!is.null(at$input_file_sha256) && !is.na(at$input_file_sha256)) {
     md <- c(md, sprintf("| %s | `%s` |", if (es) "SHA-256 archivo origen" else "Source file SHA-256", at$input_file_sha256))
   }
   md <- c(md, "")
