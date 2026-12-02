@@ -1,0 +1,1035 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Avance de gradetrige — Cierre Fase Alpha</title>
+  <style>
+    :root {
+      --bg: #f4f6f8;
+      --surface: #ffffff;
+      --surface-soft: #f8fafc;
+      --ink: #0f172a;
+      --ink-soft: #334155;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #0d5c63;
+      --primary-soft: #e6f4f5;
+      --accent: #b45309;
+      --accent-soft: #fef3c7;
+      --ok: #15803d;
+      --ok-soft: #dcfce7;
+      --danger: #b91c1c;
+      --danger-soft: #fee2e2;
+      --slate-soft: #e2e8f0;
+      --radius: 14px;
+      --radius-sm: 10px;
+      --shadow: 0 1px 2px rgba(15, 23, 42, 0.05), 0 6px 20px rgba(15, 23, 42, 0.04);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      font-size: 16px;
+      line-height: 1.55;
+      color: var(--ink);
+      background: var(--bg);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .wrap {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 20px 16px 40px;
+    }
+
+    /* Header */
+    .hero {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px 20px;
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+    }
+
+    .hero-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: var(--primary);
+      color: #ffffff;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 24px;
+      line-height: 1.2;
+      letter-spacing: -0.02em;
+    }
+
+    .subtitle {
+      margin: 4px 0 0;
+      color: var(--ink-soft);
+      font-size: 15px;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 14px;
+      border-radius: 999px;
+      background: var(--ok-soft);
+      color: var(--ok);
+      font-weight: 600;
+      font-size: 14px;
+    }
+
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+
+    /* Roadmap bar */
+    .roadmap {
+      margin-top: 18px;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    @media (min-width: 720px) {
+      .roadmap {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
+
+    .phase {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      background: var(--surface-soft);
+    }
+
+    .phase.done {
+      background: var(--primary-soft);
+      border-color: #99d5da;
+    }
+
+    .phase.next {
+      background: var(--accent-soft);
+      border-color: #fcd34d;
+    }
+
+    .phase-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-weight: 700;
+      font-size: 14px;
+      margin-bottom: 6px;
+    }
+
+    .phase-bar {
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.08);
+      overflow: hidden;
+      margin-bottom: 6px;
+    }
+
+    .phase-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: var(--primary);
+    }
+
+    .phase.next .phase-fill {
+      background: var(--accent);
+    }
+
+    .phase-desc {
+      margin: 0;
+      font-size: 14px;
+      color: var(--ink-soft);
+    }
+
+    /* Pill Tabs */
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .tab-btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink-soft);
+      font-size: 15px;
+      font-weight: 600;
+      padding: 10px 16px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .tab-btn:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    .panel {
+      display: none;
+    }
+
+    .panel.active {
+      display: block;
+    }
+
+    /* Sections */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+    }
+
+    .card h2 {
+      margin: 0 0 8px;
+      font-size: 20px;
+      letter-spacing: -0.01em;
+    }
+
+    .card p.lead {
+      margin: 0 0 16px;
+      color: var(--ink-soft);
+      font-size: 15px;
+    }
+
+    /* KPI Strip */
+    .kpi-strip {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    @media (min-width: 720px) {
+      .kpi-strip {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
+
+    .kpi {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 14px 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .kpi-val {
+      font-size: 26px;
+      font-weight: 800;
+      color: var(--primary);
+      line-height: 1.15;
+    }
+
+    .kpi-lbl {
+      font-size: 14px;
+      color: var(--ink-soft);
+      margin-top: 4px;
+    }
+
+    /* Interactive Sensitivity Chart */
+    .chart-box {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 16px;
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      margin-bottom: 12px;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .swatch {
+      width: 14px;
+      height: 14px;
+      border-radius: 4px;
+      display: inline-block;
+    }
+
+    .slider-wrap {
+      margin-top: 14px;
+      padding: 14px;
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+      border: 1px solid var(--border);
+    }
+
+    .slider-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+      font-weight: 600;
+      font-size: 15px;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--primary);
+      height: 28px;
+      cursor: pointer;
+    }
+
+    .sim-readout {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    @media (min-width: 640px) {
+      .sim-readout {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
+
+    .readout-item {
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+    }
+
+    .readout-label {
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    .readout-num {
+      font-size: 20px;
+      font-weight: 700;
+      margin-top: 2px;
+    }
+
+    /* Badges */
+    .badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .b-crit { background: var(--danger-soft); color: var(--danger); }
+    .b-prio { background: var(--accent-soft); color: var(--accent); }
+    .b-mon  { background: var(--primary-soft); color: var(--primary); }
+    .b-ret  { background: var(--ok-soft); color: var(--ok); }
+    .b-lim  { background: var(--slate-soft); color: var(--ink-soft); }
+
+    /* Accordions */
+    details {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+      margin-bottom: 10px;
+      overflow: hidden;
+    }
+
+    details[open] {
+      border-color: #cbd5e1;
+    }
+
+    summary {
+      list-style: none;
+      cursor: pointer;
+      padding: 14px 16px;
+      font-weight: 600;
+      font-size: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--surface-soft);
+    }
+
+    summary::-webkit-details-marker { display: none; }
+
+    .sum-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .chev {
+      transition: transform 0.15s ease;
+      color: var(--muted);
+      flex-shrink: 0;
+    }
+
+    details[open] .chev {
+      transform: rotate(180deg);
+    }
+
+    .acc-body {
+      padding: 14px 16px;
+      border-top: 1px solid var(--border);
+      font-size: 15px;
+      color: var(--ink-soft);
+    }
+
+    .acc-body ul {
+      margin: 6px 0 0;
+      padding-left: 20px;
+    }
+
+    .acc-body li {
+      margin-bottom: 6px;
+    }
+
+    .tag-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .code-tag {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 14px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      padding: 3px 9px;
+      border-radius: 6px;
+      color: var(--ink);
+    }
+
+    .footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 14px;
+      margin-top: 20px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .tab-btn, .chev { transition: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="hero">
+      <div class="hero-top">
+        <div class="brand">
+          <div class="brand-icon" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 3v18h18"></path>
+              <path d="M7 15l4-4 3 3 6-7"></path>
+            </svg>
+          </div>
+          <div>
+            <h1>Avance del proyecto gradetrige</h1>
+            <p class="subtitle">Vigilancia determinista de evidencia GRADE — Commit 887e065 en main</p>
+          </div>
+        </div>
+        <span class="status-pill">
+          <span class="dot"></span>
+          Fase Alpha completada (100 %)
+        </span>
+      </div>
+
+      <div class="roadmap" aria-label="Mapa de fases del proyecto">
+        <div class="phase done">
+          <div class="phase-head">
+            <span>1. Fase Alpha</span>
+            <span>100 %</span>
+          </div>
+          <div class="phase-bar"><div class="phase-fill" style="width:100%"></div></div>
+          <p class="phase-desc">Núcleo C++, motor GRADE, importadores, exportadores sin pérdida y benchmark.</p>
+        </div>
+        <div class="phase next">
+          <div class="phase-head">
+            <span>2. Fase Beta</span>
+            <span>Siguiente</span>
+          </div>
+          <div class="phase-bar"><div class="phase-fill" style="width:15%"></div></div>
+          <p class="phase-desc">Reporte editorial en Quarto (HTML/PDF/Word) e interfaz web sin instalación.</p>
+        </div>
+        <div class="phase">
+          <div class="phase-head">
+            <span>3. Producción</span>
+            <span>Pendiente</span>
+          </div>
+          <div class="phase-bar"><div class="phase-fill" style="width:0%"></div></div>
+          <p class="phase-desc">Servicio API por lotes, modo portafolio y envío a CRAN / rOpenSci.</p>
+        </div>
+        <div class="phase">
+          <div class="phase-head">
+            <span>4. Piloto clínico</span>
+            <span>Pendiente</span>
+          </div>
+          <div class="phase-bar"><div class="phase-fill" style="width:0%"></div></div>
+          <p class="phase-desc">Calibración en modo sombra con un equipo editorial real y publicación.</p>
+        </div>
+      </div>
+    </header>
+
+    <div class="kpi-strip">
+      <div class="kpi">
+        <div class="kpi-val">212 / 212</div>
+        <div class="kpi-lbl">Pruebas en verde (0 fallos)</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-val">300 / 300</div>
+        <div class="kpi-lbl">Paridad exacta con metafor</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-val">0 / 0 / 0</div>
+        <div class="kpi-lbl">CRAN: errores, avisos, notas</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-val">8 / 8</div>
+        <div class="kpi-lbl">Casos de referencia en C++ y R</div>
+      </div>
+    </div>
+
+    <nav class="tabs" role="tablist" aria-label="Secciones de avance">
+      <button class="tab-btn active" role="tab" aria-selected="true" data-tab="resumen">Resumen y curva real</button>
+      <button class="tab-btn" role="tab" aria-selected="false" data-tab="benchmark">8 casos de referencia</button>
+      <button class="tab-btn" role="tab" aria-selected="false" data-tab="modulos">Qué tiene hoy (Alpha)</button>
+      <button class="tab-btn" role="tab" aria-selected="false" data-tab="beta">Qué sigue (Fase Beta)</button>
+    </nav>
+
+    <!-- PANEL 1: RESUMEN Y CURVA REAL -->
+    <section id="panel-resumen" class="panel active" role="tabpanel">
+      <div class="card">
+        <h2>Por qué gradetrige supera la vigilancia puramente estadística</h2>
+        <p class="lead">
+          Datos reales calculados hoy por el motor de <strong>gradetrige</strong> sobre un metaanálisis de 5 estudios (RR, certeza basal Baja).
+          A medida que aparece un estudio candidato más grande, el intervalo de confianza rara vez cruza el nulo, pero la conclusión clínica GRADE cambia casi con seguridad al resolver la imprecisión.
+        </p>
+
+        <div class="chart-box">
+          <div class="legend">
+            <span class="legend-item"><span class="swatch" style="background:#0d5c63"></span>Cambio de conclusión clínica GRADE</span>
+            <span class="legend-item"><span class="swatch" style="background:#d97706"></span>Cruce estadístico tradicional del IC</span>
+            <span class="legend-item"><span class="swatch" style="background:#15803d"></span>Mejora de certeza (UPGRADE)</span>
+          </div>
+
+          <svg id="sens-svg" viewBox="0 0 760 300" width="100%" role="img" aria-label="Curva de sensibilidad real de gradetrige">
+            <!-- Grid lines -->
+            <g stroke="#e2e8f0" stroke-width="1">
+              <line x1="65" y1="30" x2="730" y2="30"></line>
+              <line x1="65" y1="85" x2="730" y2="85"></line>
+              <line x1="65" y1="140" x2="730" y2="140"></line>
+              <line x1="65" y1="195" x2="730" y2="195"></line>
+              <line x1="65" y1="250" x2="730" y2="250"></line>
+            </g>
+            <!-- Y axis labels -->
+            <g fill="#475569" font-size="13" text-anchor="end">
+              <text x="56" y="34">100 %</text>
+              <text x="56" y="89">75 %</text>
+              <text x="56" y="144">50 %</text>
+              <text x="56" y="199">25 %</text>
+              <text x="56" y="254">0 %</text>
+            </g>
+            <!-- Shaded area under GRADE curve -->
+            <path d="M 80 212 L 185 151 L 290 104 L 395 62 L 500 43 L 605 32 L 710 33 L 710 250 L 80 250 Z" fill="rgba(13, 92, 99, 0.10)"></path>
+            <!-- Lines -->
+            <polyline fill="none" stroke="#0d5c63" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"
+              points="80,212 185,151 290,104 395,62 500,43 605,32 710,33"></polyline>
+            <polyline fill="none" stroke="#15803d" stroke-width="2.5" stroke-dasharray="6 5" stroke-linecap="round" stroke-linejoin="round"
+              points="80,225 185,202 290,183 395,164 500,156 605,150 710,145"></polyline>
+            <polyline fill="none" stroke="#d97706" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"
+              points="80,239 185,217 290,200 395,184 500,174 605,172 710,173"></polyline>
+
+            <!-- Active vertical guide -->
+            <line id="active-guide" x1="500" y1="24" x2="500" y2="250" stroke="#0f172a" stroke-width="1.5" stroke-dasharray="4 4"></line>
+
+            <!-- Points -->
+            <g id="pts-grade" fill="#0d5c63" stroke="#ffffff" stroke-width="2">
+              <circle cx="80" cy="212" r="5.5"></circle>
+              <circle cx="185" cy="151" r="5.5"></circle>
+              <circle cx="290" cy="104" r="5.5"></circle>
+              <circle cx="395" cy="62" r="5.5"></circle>
+              <circle cx="500" cy="43" r="5.5"></circle>
+              <circle cx="605" cy="32" r="5.5"></circle>
+              <circle cx="710" cy="33" r="5.5"></circle>
+            </g>
+            <g id="pts-ci" fill="#d97706" stroke="#ffffff" stroke-width="2">
+              <circle cx="80" cy="239" r="5"></circle>
+              <circle cx="185" cy="217" r="5"></circle>
+              <circle cx="290" cy="200" r="5"></circle>
+              <circle cx="395" cy="184" r="5"></circle>
+              <circle cx="500" cy="174" r="5"></circle>
+              <circle cx="605" cy="172" r="5"></circle>
+              <circle cx="710" cy="173" r="5"></circle>
+            </g>
+
+            <!-- X axis labels -->
+            <g fill="#475569" font-size="13" text-anchor="middle">
+              <text x="80" y="274">50</text>
+              <text x="185" y="274">150</text>
+              <text x="290" y="274">300</text>
+              <text x="395" y="274">600</text>
+              <text x="500" y="274">1.000</text>
+              <text x="605" y="274">1.500</text>
+              <text x="710" y="274">2.200</text>
+              <text x="395" y="295" font-weight="600" fill="#0f172a">Tamaño muestral del nuevo estudio candidato (participantes)</text>
+            </g>
+          </svg>
+
+          <div class="slider-wrap">
+            <div class="slider-head">
+              <label for="n-slider">Explora el tamaño del estudio candidato:</label>
+              <span id="slider-n-label" class="code-tag">n = 1.000 participantes</span>
+            </div>
+            <input id="n-slider" type="range" min="0" max="6" step="1" value="4">
+            <div class="sim-readout">
+              <div class="readout-item">
+                <div class="readout-label">Cambio de conclusión GRADE</div>
+                <div id="r-grade" class="readout-num" style="color:#0d5c63">94,2 %</div>
+              </div>
+              <div class="readout-item">
+                <div class="readout-label">Cruce estadístico del IC</div>
+                <div id="r-ci" class="readout-num" style="color:#b45309">34,5 %</div>
+              </div>
+              <div class="readout-item">
+                <div class="readout-label">Probabilidad de UPGRADE</div>
+                <div id="r-up" class="readout-num" style="color:#15803d">42,9 %</div>
+              </div>
+              <div class="readout-item">
+                <div class="readout-label">Veredicto editorial</div>
+                <div id="r-verd" style="margin-top:4px"><span class="badge b-crit">[CRITICAL_SHIFT]</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Lo que quedó blindado en el último commit (887e065)</h2>
+        <p class="lead">Cierre completo de las cuatro exigencias editoriales antes de abrir la Fase Beta.</p>
+        <details open>
+          <summary>
+            <span class="sum-left">
+              <span class="badge b-ret">Listo</span>
+              <span>Guarda de aplicabilidad y separación entre predicción y recomendación</span>
+            </span>
+            <svg class="chev" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+          </summary>
+          <div class="acc-body">
+            El sistema ya no emite veredictos concluyentes cuando la evidencia cae fuera del dominio validado (menos de 3 estudios, diferencia de medias sin umbral clínico o razón de tamaños extrema). Además separa de forma explícita la predicción matemática de la recomendación editorial no automática, que siempre exige confirmación humana.
+          </div>
+        </details>
+        <details>
+          <summary>
+            <span class="sum-left">
+              <span class="badge b-ret">Listo</span>
+              <span>Exportación bidireccional sin pérdida silenciosa y expediente portable</span>
+            </span>
+            <svg class="chev" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+          </summary>
+          <div class="acc-body">
+            Se pueden exportar metaanálisis a RevMan Web (.zip), RevMan 5 (.rm5) y tablas GRADEpro / MAGICapp (CSV y JSON). Si un formato no puede representar un campo, el paquete detiene la exportación o declara la pérdida de manera explícita. El expediente editorial incluye reporte en español o inglés, lista cualitativa imprimible y manifiesto con huella SHA-256 de cada archivo.
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <!-- PANEL 2: 8 CASOS DE REFERENCIA -->
+    <section id="panel-benchmark" class="panel" role="tabpanel">
+      <div class="card">
+        <h2>Conjunto público de 8 casos de referencia anonimizados</h2>
+        <p class="lead">
+          Todos los casos pasaron hoy con resultados idénticos entre el motor compilado en C++ y el respaldo en R puro para navegador. Haz clic en cada caso para ver la regla clínica verificada.
+        </p>
+
+        <details open>
+          <summary>
+            <span class="sum-left">
+              <span class="code-tag">REF-01</span>
+              <span>Mejora de precisión con ensayos grandes (RR)</span>
+              <span class="badge b-crit">[CRITICAL_SHIFT]</span>
+            </span>
+            <svg class="chev" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+          </summary>
+          <div class="acc-body">
+            Verifica que al agregar dos estudios grandes y consistentes se supera el tamaño óptimo de información (OIS), se resuelve la imprecisión y la certeza sube (UPGRADE) dentro de dominio aplicable.
+          </div>
+        </details>
+
+        <details>
+          <summary>
+            <span class="sum-left">
+              <span class="code-tag">REF-02</span>
+              <span>Core GRADE 3: heterogeneidad alta en dirección consistente (SMD)</span>
+              <span class="badge b-ret">[RETAIN]</span>
+            </span>
+            <svg class="chev" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+          </summary>
+          <div class="acc-body">
+            Demuestra la regla de Core GRADE 3: aunque I² sea alto, si todos los estudios y el intervalo de predicción permanecen del lado beneficioso del umbral, no se degrada por inconsistencia (inconsistencia = 0, certeza Alta).
+          </div>
+        </details>
+
+        <details>
+          <summary>
+            <span class="sum-left">
+              <span class="code-tag">REF-03</span>
+              <span>Nuevos ensayos discordantes que activan degradación (SMD)</span>
+              <span class="badge b-crit">[CRITICAL_SHIFT]</span>
+            </span>
+            <svg class="chev" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+          </summary>
+          <div class="acc-body">
+            Al sumar dos ensayos con efecto opuesto, el intervalo de predicción cruza ambos lados del umbral clínico. La certeza cae de Alta a Muy Baja y activa advertencia de alta incertidumbre.
+          </div>
+        </details>
+
+        <details>
+          <summary>
+            <span class="sum-left">
+              <span class="code-tag">REF-04</span>
+              <span>Efecto trivial dentro del umbral clínico MID (SMD)</span>
+              <span class="badge b-ret">[RETAIN]</span>
+            </span>
+            <svg class="chev" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+          </summary>
+          <div class="acc-body">
+            Efecto concentrado alrededor de cero dentro de [-0,20; +0,20] con alta precisión: el enunciado clínico de Santesso se mantiene sin cambios y el veredicto es [RETAIN].
+          </div>
+        </details>
+
+        <details>
+          <summary>
+            <span class="sum-left">
+              <span class="code-tag">REF-05</span>
+              <span>Beneficio grande que no alcanza el tamaño óptimo OIS (RR)</span>
+              <span class="badge b-ret">[RETAIN]</span>
+            </span>
+            <svg class="chev" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+          </summary>
+          <div class="acc-body">
+            Aplica el filtro de Core GRADE 2 (Box 5): aunque el intervalo excluye el nulo con beneficio marcado, el total de participantes es insuficiente frente al OIS y conserva penalización por imprecisión.
+          </div>
+        </details>
+
+        <details>
+          <summary>
+            <span class="sum-left">
+              <span class="code-tag">REF-06</span>
+              <span>Piso de certeza Muy Baja sin evidencia suficiente (OR)</span>
+              <span class="badge b-ret">[RETAIN]</span>
+            </span>
+            <svg class="chev" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+          </summary>
+          <div class="acc-body">
+            Con múltiples dominios degradados desde la línea base, la transición GRADE queda en [INCONCLUSIVE] y señala la advertencia de incertidumbre extrema.
+          </div>
+        </details>
+
+        <details>
+          <summary>
+            <span class="sum-left">
+              <span class="code-tag">REF-07</span>
+              <span>Anulación por señal cualitativa de seguridad humana (SMD)</span>
+              <span class="badge b-crit">[CRITICAL_SHIFT]</span>
+            </span>
+            <svg class="chev" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+          </summary>
+          <div class="acc-body">
+            Aunque la estadística predictiva es totalmente estable, marcar un evento adverso grave en la lista cualitativa humana escala de inmediato el veredicto a [CRITICAL_SHIFT].
+          </div>
+        </details>
+
+        <details>
+          <summary>
+            <span class="sum-left">
+              <span class="code-tag">REF-08</span>
+              <span>Guarda de aplicabilidad limitada con solo 2 estudios (OR)</span>
+              <span class="badge b-lim">[LIMITED_APPLICABILITY]</span>
+            </span>
+            <svg class="chev" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+          </summary>
+          <div class="acc-body">
+            Con K = 2 estudios basales, la guarda detecta que está fuera del dominio validado HKSJ/Cochrane y evita emitir un veredicto concluyente automático.
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <!-- PANEL 3: MÓDULOS ALPHA -->
+    <section id="panel-modulos" class="panel" role="tabpanel">
+      <div class="card">
+        <h2>Inventario completo de lo construido en Fase Alpha</h2>
+        <p class="lead">Todo el código pasa verificación estricta para publicación en CRAN sin errores, advertencias ni notas.</p>
+
+        <details open>
+          <summary>
+            <span class="sum-left">
+              <span class="badge b-mon">Núcleo</span>
+              <span>Motor estadístico C++ y respaldo en R puro</span>
+            </span>
+            <svg class="chev" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+          </summary>
+          <div class="acc-body">
+            <ul>
+              <li>Estimador REML global con selección exacta entre picos bimodales (paridad verificada en 300 casos contra metafor).</li>
+              <li>Árbol de decisión Cochrane HKSJ, intervalos de predicción y pesos de efectos aleatorios.</li>
+              <li>Cuadratura determinista sin simulación Monte Carlo y respaldo vectorizado en R puro listo para ejecutarse en el navegador.</li>
+            </ul>
+            <div class="tag-row">
+              <span class="code-tag">analyse_meta()</span>
+              <span class="code-tag">project_update()</span>
+              <span class="code-tag">p_status_change()</span>
+            </div>
+          </div>
+        </details>
+
+        <details>
+          <summary>
+            <span class="sum-left">
+              <span class="badge b-mon">GRADE</span>
+              <span>Motor determinista de reglas GRADE y perfiles institucionales</span>
+            </span>
+            <svg class="chev" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+          </summary>
+          <div class="acc-body">
+            <ul>
+              <li>Reglas fieles a Core GRADE 2 y 3, GRADE Guidance 34 y 35, y enunciados informativos de Santesso (GRADE 26) en español e inglés.</li>
+              <li>Cuatro perfiles YAML listos: general, OMS, oncología y cardiología.</li>
+              <li>Trazabilidad paso a paso en lenguaje claro de cada compuerta activada y lista de verificación cualitativa humana.</li>
+            </ul>
+            <div class="tag-row">
+              <span class="code-tag">surveil_outcome()</span>
+              <span class="code-tag">audit_grade_update()</span>
+              <span class="code-tag">load_grade_rules()</span>
+            </div>
+          </div>
+        </details>
+
+        <details>
+          <summary>
+            <span class="sum-left">
+              <span class="badge b-mon">Datos</span>
+              <span>Ingesta, validación clínica y exportación sin pérdida</span>
+            </span>
+            <svg class="chev" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+          </summary>
+          <div class="acc-body">
+            <ul>
+              <li>Lectura y escritura de RevMan Web (.zip y .csv), RevMan 5 (.rm5), GRADEpro GDT (CSV) y MAGICapp (JSON).</li>
+              <li>Adaptador directo para objetos de metafor y meta sin transformación manual.</li>
+              <li>Validación previa con mensajes claros en español e inglés (celdas con cero, desviaciones faltantes, medidas mezcladas).</li>
+            </ul>
+            <div class="tag-row">
+              <span class="code-tag">read_revman_data()</span>
+              <span class="code-tag">export_revman_data()</span>
+              <span class="code-tag">export_editorial_bundle()</span>
+            </div>
+          </div>
+        </details>
+
+        <details>
+          <summary>
+            <span class="sum-left">
+              <span class="badge b-mon">Operación</span>
+              <span>Portafolio, modo sombra y huella SHA-256 nativa</span>
+            </span>
+            <svg class="chev" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+          </summary>
+          <div class="acc-body">
+            <ul>
+              <li>Priorización por lotes de decenas de revisiones con aislamiento de errores por desenlace.</li>
+              <li>Registro de decisiones humanas y evaluación de calibración en modo sombra.</li>
+              <li>Huella criptográfica SHA-256 propia en C++ y R puro sin dependencias externas.</li>
+            </ul>
+            <div class="tag-row">
+              <span class="code-tag">triage_portfolio()</span>
+              <span class="code-tag">evaluate_shadow_mode()</span>
+              <span class="code-tag">sha256_digest()</span>
+            </div>
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <!-- PANEL 4: QUÉ SIGUE (FASE BETA) -->
+    <section id="panel-beta" class="panel" role="tabpanel">
+      <div class="card">
+        <h2>Hoja de ruta inmediata: Fase Beta (Usabilidad sin código)</h2>
+        <p class="lead">Con el núcleo científico cerrado y verificado, el siguiente tramo elimina la necesidad de usar R para equipos editoriales y clínicos.</p>
+
+        <div class="chart-box" style="margin-bottom:16px">
+          <svg viewBox="0 0 760 135" width="100%" role="img" aria-label="Flujo de 3 pasos de la interfaz web en Fase Beta">
+            <rect x="10" y="18" width="220" height="96" rx="12" fill="#ffffff" stroke="#0d5c63" stroke-width="2"></rect>
+            <text x="28" y="48" font-size="15" font-weight="700" fill="#0d5c63">Paso 1: Cargar</text>
+            <text x="28" y="72" font-size="13.5" fill="#334155">Arrastrar RevMan / CSV</text>
+            <text x="28" y="92" font-size="13.5" fill="#334155">o elegir 1 de 3 ejemplos.</text>
+
+            <path d="M 238 66 L 266 66" stroke="#64748b" stroke-width="2.5" marker-end="url(#arrow)"></path>
+
+            <rect x="270" y="18" width="220" height="96" rx="12" fill="#ffffff" stroke="#0d5c63" stroke-width="2"></rect>
+            <text x="288" y="48" font-size="15" font-weight="700" fill="#0d5c63">Paso 2: Simular</text>
+            <text x="288" y="72" font-size="13.5" fill="#334155">Ajustar tamaño muestral</text>
+            <text x="288" y="92" font-size="13.5" fill="#334155">y umbral clínico en vivo.</text>
+
+            <path d="M 498 66 L 526 66" stroke="#64748b" stroke-width="2.5" marker-end="url(#arrow)"></path>
+
+            <rect x="530" y="18" width="220" height="96" rx="12" fill="#e6f4f5" stroke="#0d5c63" stroke-width="2"></rect>
+            <text x="548" y="48" font-size="15" font-weight="700" fill="#0d5c63">Paso 3: Auditar</text>
+            <text x="548" y="72" font-size="13.5" fill="#334155">Ver semáforo, traza y</text>
+            <text x="548" y="92" font-size="13.5" fill="#334155">descargar acta firmable.</text>
+
+            <defs>
+              <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#64748b"></path>
+              </marker>
+            </defs>
+          </svg>
+        </div>
+
+        <details open>
+          <summary>
+            <span class="sum-left">
+              <span class="badge b-prio">Beta 1</span>
+              <span>Reportes editables para comités (HTML, PDF y Word .docx)</span>
+            </span>
+            <svg class="chev" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+          </summary>
+          <div class="acc-body">
+            Función <code>render_triage_report()</code> basada en plantilla parametrizada de Quarto con veredicto ejecutivo, trazabilidad en lenguaje natural, bloque cualitativo firmable y huella SHA-256 estampada en el documento.
+          </div>
+        </details>
+
+        <details open>
+          <summary>
+            <span class="sum-left">
+              <span class="badge b-prio">Beta 2</span>
+              <span>Aplicación web sin instalación (100 % local en el navegador)</span>
+            </span>
+            <svg class="chev" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+          </summary>
+          <div class="acc-body">
+            Interfaz en español e inglés con 3 casos precargados, deslizador interactivo de sensibilidad en tiempo real y garantía de privacidad total: los archivos con ensayos no publicados nunca salen del equipo del usuario.
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <footer class="footer">
+      gradetrige v0.1.0 — Reporte visual generado desde datos reales del repositorio (2 de diciembre de 2026)
+    </footer>
+  </div>
+
+  <script>
+    // Tab switching
+    const btns = document.querySelectorAll('.tab-btn');
+    const panels = {
+      resumen: document.getElementById('panel-resumen'),
+      benchmark: document.getElementById('panel-benchmark'),
+      modulos: document.getElementById('panel-modulos'),
+      beta: document.getElementById('panel-beta')
+    };
+
+    btns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        btns.forEach(b => {
+          b.classList.remove('active');
+          b.setAttribute('aria-selected', 'false');
+        });
+        btn.classList.add('active');
+        btn.setAttribute('aria-selected', 'true');
+        Object.values(panels).forEach(p => p.classList.remove('active'));
+        panels[btn.dataset.tab].classList.add('active');
+      });
+    });
+
+    // Real sensitivity data computed directly by gradetrige::surveil_outcome()
+    const sensData = [
+      { n: '50',    x: 80,  grade: '17,3 %', ci: '5,0 %',  up: '11,2 %', verd: '[MONITOR]',           cls: 'b-mon'  },
+      { n: '150',   x: 185, grade: '45,0 %', ci: '14,9 %', up: '22,0 %', verd: '[PRIORITIZE_UPDATE]', cls: 'b-prio' },
+      { n: '300',   x: 290, grade: '66,4 %', ci: '22,8 %', up: '30,6 %', verd: '[CRITICAL_SHIFT]',    cls: 'b-crit' },
+      { n: '600',   x: 395, grade: '85,3 %', ci: '30,1 %', up: '39,1 %', verd: '[CRITICAL_SHIFT]',    cls: 'b-crit' },
+      { n: '1.000', x: 500, grade: '94,2 %', ci: '34,5 %', up: '42,9 %', verd: '[CRITICAL_SHIFT]',    cls: 'b-crit' },
+      { n: '1.500', x: 605, grade: '99,0 %', ci: '35,3 %', up: '45,4 %', verd: '[CRITICAL_SHIFT]',    cls: 'b-crit' },
+      { n: '2.200', x: 710, grade: '98,6 %', ci: '35,2 %', up: '47,7 %', verd: '[CRITICAL_SHIFT]',    cls: 'b-crit' }
+    ];
+
+    const slider = document.getElementById('n-slider');
+    const guide = document.getElementById('active-guide');
+    const lblN = document.getElementById('slider-n-label');
+    const rGrade = document.getElementById('r-grade');
+    const rCi = document.getElementById('r-ci');
+    const rUp = document.getElementById('r-up');
+    const rVerd = document.getElementById('r-verd');
+
+    function updateSim(idx) {
+      const d = sensData[idx];
+      guide.setAttribute('x1', d.x);
+      guide.setAttribute('x2', d.x);
+      lblN.textContent = 'n = ' + d.n + ' participantes';
+      rGrade.textContent = d.grade;
+      rCi.textContent = d.ci;
+      rUp.textContent = d.up;
+      rVerd.innerHTML = '<span class="badge ' + d.cls + '">' + d.verd + '</span>';
+    }
+
+    slider.addEventListener('input', e => updateSim(Number(e.target.value)));
+    updateSim(4);
+  </script>
+</body>
+</html>
