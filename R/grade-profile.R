@@ -35,6 +35,17 @@
 #' @param desirable_direction Whether `"lower"` values (default: e.g. mortality,
 #'   pain, hospital stay) or `"higher"` values (e.g. remission, survival,
 #'   quality of life) represent a beneficial health outcome.
+#' @param magnitude_moderate,magnitude_large Optional positive thresholds that
+#'   separate small from moderate and moderate from large effects, on the same
+#'   scale as `mid_lower` / `mid_upper` and applied symmetrically to benefit
+#'   and harm. Santesso et al. (GRADE 26, section 4.3) leave these thresholds to
+#'   the review team or decision makers, so supply them whenever they have been
+#'   agreed. Both must be given together, require an explicit MID, and satisfy
+#'   `max(abs(mid_lower), abs(mid_upper)) < magnitude_moderate <
+#'   magnitude_large`. When `NULL` (default), the rule profile's
+#'   `magnitude_mid_multipliers` (2.5 and 5 times the MID in the bundled
+#'   profiles, a gradetrige default without guideline source) are used and the
+#'   results flag the assumption.
 #'
 #' @return An object of class `"grade_profile"`.
 #' @export
@@ -47,6 +58,16 @@
 #'   mid_lower = -0.01,
 #'   mid_upper = 0.01
 #' )
+#'
+#' # Thresholds for moderate and large effects agreed by the review team:
+#' grade_profile(
+#'   certainty = "moderate",
+#'   baseline_risk = 0.15,
+#'   mid_lower = -0.01,
+#'   mid_upper = 0.01,
+#'   magnitude_moderate = 0.03,
+#'   magnitude_large = 0.06
+#' )
 grade_profile <- function(certainty = c("high", "moderate", "low", "very_low"),
                           start_certainty = c("high", "low"),
                           risk_of_bias = 0L,
@@ -58,7 +79,9 @@ grade_profile <- function(certainty = c("high", "moderate", "low", "very_low"),
                           mid_upper = NULL,
                           ois = NULL,
                           baseline_risk = NULL,
-                          desirable_direction = c("lower", "higher")) {
+                          desirable_direction = c("lower", "higher"),
+                          magnitude_moderate = NULL,
+                          magnitude_large = NULL) {
   certainty <- match.arg(certainty)
   start_certainty <- match.arg(start_certainty)
   desirable_direction <- match.arg(desirable_direction)
@@ -78,6 +101,21 @@ grade_profile <- function(certainty = c("high", "moderate", "low", "very_low"),
     if (mid_lower >= mid_upper) {
       stop("`mid_lower` must be strictly less than `mid_upper`.", call. = FALSE)
     }
+  }
+  if (!is.null(magnitude_moderate) || !is.null(magnitude_large)) {
+    if (is.null(magnitude_moderate) || is.null(magnitude_large)) {
+      stop("`magnitude_moderate` and `magnitude_large` must either both be NULL or both be finite numbers.",
+           call. = FALSE)
+    }
+    if (is.null(mid_lower)) {
+      stop("`magnitude_moderate` and `magnitude_large` require an explicit MID (`mid_lower` and `mid_upper`).",
+           call. = FALSE)
+    }
+    mid_max <- max(abs(mid_lower), abs(mid_upper))
+    magnitude_moderate <- check_scalar_number(magnitude_moderate, "magnitude_moderate",
+                                              lower = mid_max, strict_lower = TRUE)
+    magnitude_large <- check_scalar_number(magnitude_large, "magnitude_large",
+                                           lower = magnitude_moderate, strict_lower = TRUE)
   }
   if (!is.null(ois)) {
     ois <- check_scalar_number(ois, "ois", lower = 2)
@@ -106,6 +144,8 @@ grade_profile <- function(certainty = c("high", "moderate", "low", "very_low"),
       non_statistical_penalty = risk_of_bias + indirectness + publication_bias,
       mid_lower = mid_lower,
       mid_upper = mid_upper,
+      magnitude_moderate = magnitude_moderate,
+      magnitude_large = magnitude_large,
       ois = ois,
       baseline_risk = baseline_risk,
       desirable_direction = desirable_direction
@@ -167,7 +207,14 @@ load_grade_rules <- function(profile = c("default", "who", "oncology", "cardiolo
 #' parsed from YAML or constructed in R via [rlang::list2()].
 #'
 #' @param spec List containing `schema_version`, `imprecision`, `inconsistency`,
-#'   `magnitude_smd`, `magnitude_rd`, and `surveillance`.
+#'   `magnitude_smd`, `magnitude_rd`, and `surveillance`, plus (schema 1.1.0)
+#'   `inconsistency$method` (`"i2_pi"` or `"core_grade3"`),
+#'   `inconsistency$core_grade3` (`ci_level`, `min_opposite_share`),
+#'   `magnitude_mid_multipliers` (`moderate`, `large`) and
+#'   `magnitude_ratio_fallback` (`mid_rr`, `large_rr`). Specifications without
+#'   the schema 1.1.0 keys are completed with the values that were hard-coded
+#'   up to version 0.1.0, with a warning; the filled keys are listed in
+#'   `legacy_defaults_filled`.
 #'
 #' @return Validated object of class `"grade_rules"`.
 #' @export
@@ -230,6 +277,81 @@ validate_grade_rules <- function(spec) {
     min_val = 1L, max_val = 4L
   )
 
+  # Inconsistency method (schema 1.1.0). Specifications written for schema
+  # 1.0.0 lack these keys; they keep the historical behaviour with a warning.
+  legacy <- character(0)
+  if (is.null(inc$method)) {
+    inc$method <- "i2_pi"
+    legacy <- c(legacy, "inconsistency$method")
+  }
+  if (!is.character(inc$method) || length(inc$method) != 1L ||
+      !(inc$method %in% INCONSISTENCY_METHODS)) {
+    stop(sprintf("`inconsistency$method` must be one of: %s.",
+                 paste(sprintf("\"%s\"", INCONSISTENCY_METHODS), collapse = ", ")),
+         call. = FALSE)
+  }
+  cg3 <- inc$core_grade3
+  if (is.null(cg3)) {
+    cg3 <- DEFAULT_RULE_SECTIONS$core_grade3
+    legacy <- c(legacy, "inconsistency$core_grade3")
+  }
+  if (!is.list(cg3)) {
+    stop("`inconsistency$core_grade3` must be a list.", call. = FALSE)
+  }
+  cg3$ci_level <- check_scalar_number(cg3$ci_level, "inconsistency$core_grade3$ci_level",
+                                      lower = 0, upper = 1, strict_lower = TRUE, strict_upper = TRUE)
+  cg3$min_opposite_share <- check_scalar_number(
+    cg3$min_opposite_share, "inconsistency$core_grade3$min_opposite_share",
+    lower = 0, upper = 1, strict_lower = TRUE
+  )
+  inc$core_grade3 <- cg3
+
+  mmult <- spec$magnitude_mid_multipliers
+  if (is.null(mmult)) {
+    mmult <- DEFAULT_RULE_SECTIONS$magnitude_mid_multipliers
+    legacy <- c(legacy, "magnitude_mid_multipliers")
+  }
+  if (!is.list(mmult)) {
+    stop("`magnitude_mid_multipliers` must be a list.", call. = FALSE)
+  }
+  mmult$moderate <- check_scalar_number(mmult$moderate, "magnitude_mid_multipliers$moderate",
+                                        lower = 1, strict_lower = TRUE)
+  mmult$large <- check_scalar_number(mmult$large, "magnitude_mid_multipliers$large",
+                                     lower = mmult$moderate, strict_lower = TRUE)
+
+  mratio <- spec$magnitude_ratio_fallback
+  mratio_defaulted <- is.null(mratio)
+  if (mratio_defaulted) {
+    mratio <- DEFAULT_RULE_SECTIONS$magnitude_ratio_fallback
+    legacy <- c(legacy, "magnitude_ratio_fallback")
+  }
+  if (!is.list(mratio)) {
+    stop("`magnitude_ratio_fallback` must be a list.", call. = FALSE)
+  }
+  mratio$mid_rr <- check_scalar_number(mratio$mid_rr, "magnitude_ratio_fallback$mid_rr",
+                                       lower = 0, upper = 1, strict_lower = TRUE, strict_upper = TRUE)
+  # Ordering on the relative scale: small (mid_rr) < moderate
+  # (imprecision$large_effect_rr) < large (large_rr), i.e. decreasing RR.
+  # Specifications of schema 1.0.0 get the values gradetrige 0.1.0 hard-coded
+  # (0.80 and 0.50) whatever their large_effect_rr, exactly as 0.1.0 behaved,
+  # so the ordering is enforced only when the user writes the section.
+  if (!mratio_defaulted && !(imp$large_effect_rr < mratio$mid_rr)) {
+    stop("`imprecision$large_effect_rr` must be strictly below `magnitude_ratio_fallback$mid_rr`.",
+         call. = FALSE)
+  }
+  mratio$large_rr <- check_scalar_number(mratio$large_rr, "magnitude_ratio_fallback$large_rr",
+                                         lower = 0,
+                                         upper = if (mratio_defaulted) 1 else imp$large_effect_rr,
+                                         strict_lower = TRUE, strict_upper = TRUE)
+
+  if (length(legacy) > 0L) {
+    warning(sprintf(paste0(
+      "Rule specification lacks %s (schema >= 1.1.0); gradetrige defaults were ",
+      "filled in: inconsistency method \"i2_pi\", moderate/large = 2.5/5 x MID, ",
+      "relative fallback RR 0.80/0.50. These defaults have no source in GRADE guidance."),
+      paste(legacy, collapse = ", ")), call. = FALSE)
+  }
+
   msmd$small <- check_scalar_number(msmd$small, "magnitude_smd$small", lower = 0, strict_lower = TRUE)
   msmd$moderate <- check_scalar_number(msmd$moderate, "magnitude_smd$moderate", lower = msmd$small, strict_lower = TRUE)
   msmd$large <- check_scalar_number(msmd$large, "magnitude_smd$large", lower = msmd$moderate, strict_lower = TRUE)
@@ -250,6 +372,9 @@ validate_grade_rules <- function(spec) {
   spec$magnitude_smd <- msmd
   spec$magnitude_rd <- mrd
   spec$surveillance <- surv
+  spec$magnitude_mid_multipliers <- mmult
+  spec$magnitude_ratio_fallback <- mratio
+  spec$legacy_defaults_filled <- if (length(legacy) > 0L) legacy else NULL
   structure(spec, class = "grade_rules")
 }
 
@@ -316,6 +441,10 @@ print.grade_profile <- function(x, ...) {
   }
   if (!is.null(x$mid_lower)) {
     cat(sprintf("  MID zone  : [%.4f, %.4f]\n", x$mid_lower, x$mid_upper))
+  }
+  if (!is.null(x$magnitude_moderate)) {
+    cat(sprintf("  magnitude : moderate >= %.4f, large >= %.4f\n",
+                x$magnitude_moderate, x$magnitude_large))
   }
   if (!is.null(x$ois)) {
     cat(sprintf("  OIS       : %s participants\n", format(x$ois)))

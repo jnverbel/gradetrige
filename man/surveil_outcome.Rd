@@ -35,7 +35,7 @@ new studies (\code{numeric(0)} when no candidate trials exist).}
 \item{rob_mode}{Assumption for Risk of Bias in unread candidate studies:
 \code{"status_quo"} (default: same RoB penalty as baseline), \code{"optimistic_new"}
 (new studies are low RoB and dilute baseline RoB by their exact random-effects
-weight share), or \code{"pessimistic_new"}. Counterfactual bounds across modes
+weight share, rounded to whole GRADE levels), or \code{"pessimistic_new"}. Counterfactual bounds across modes
 are always returned in \code{rob_bounds}.}
 
 \item{qualitative}{A \code{\link[=qualitative_checklist]{qualitative_checklist()}} object.}
@@ -55,12 +55,21 @@ An object of class \code{"gradetrige_surveillance"}.
 }
 \description{
 Unites pre-extraction REML/HKSJ deterministic quadrature (\code{\link[=project_update]{project_update()}})
-with the formal Core GRADE 2 & 3 + Santesso (GRADE 26) rule engine. Given an
-existing forest plot and \strong{only the participant sample sizes \code{n_new}} of
-candidate studies, evaluates deterministic GRADE rules at every quadrature
-node to compute the exact pre-extraction probabilities of GRADE certainty
-shifts, Santesso clinical-statement changes, and CINeMA-style Risk-of-Bias
-dilution bounds.
+with the deterministic operationalisation of Core GRADE 2 & 3 and Santesso
+(GRADE 26) used by \code{\link[=audit_grade_update]{audit_grade_update()}}. Given an existing forest plot and
+\strong{only the participant sample sizes \code{n_new}} of candidate studies,
+evaluates the rules at every quadrature node to compute the exact
+pre-extraction probabilities of GRADE certainty shifts, Santesso
+clinical-statement changes, and risk-of-bias bounds. The risk-of-bias
+bounds dilute the baseline risk-of-bias penalty by the random-effects weight
+share of the new studies and round it to whole GRADE levels; the idea is
+inspired by CINeMA, which instead uses the contribution matrix of a network
+meta-analysis.
+}
+\details{
+Only the \code{"i2_pi"} inconsistency method is available here: quadrature nodes
+carry pooled summaries, not the effects of each candidate study, so rule
+profiles with \code{inconsistency$method = "core_grade3"} raise an error.
 }
 \examples{
 base <- analyse_meta(

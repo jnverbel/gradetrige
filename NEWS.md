@@ -1,3 +1,41 @@
+# gradetrige (development version)
+
+## Behaviour changes
+
+* Profile `who`: `inconsistency$max_downgrade` goes from 2 to 1. Core GRADE 3
+  (Guyatt et al., BMJ 2025;389:e081905) found compelling reason to rate down
+  twice for inconsistency "sufficiently unusual that it need not concern users
+  of Core GRADE". Outcomes that previously lost two levels for inconsistency
+  under this profile now lose one. Profile `oncology` keeps 2.
+
+## New features
+
+* `inconsistency$method` in rule profiles selects `"i2_pi"` (default,
+  unchanged) or `"core_grade3"`, a deterministic operationalisation of the
+  Core GRADE 3 forest-plot criteria (non-overlapping study intervals and
+  point estimates on opposite sides of the threshold of certainty rating,
+  at most one level). It needs study-level effects, so it works in
+  `rate_grade_outcome()` and `audit_grade_update()`; `surveil_outcome()`
+  raises an error with this method.
+* `grade_profile()` gains `magnitude_moderate` and `magnitude_large` for
+  thresholds agreed by the review team (GRADE 26, section 4.3).
+* The thresholds that were hard-coded in the engine now live in the rule
+  YAML and are validated: `magnitude_mid_multipliers` (2.5 and 5 times the
+  MID) and `magnitude_ratio_fallback` (RR 0.80 and 0.50). Default results do
+  not change. When they are used, `$prediction$assumptions$warnings` explains
+  it and `$applicability$assumption_flags` contains
+  `"default_magnitude_thresholds"` (this mark does not change
+  `applicability$status`).
+* Rule specifications written for schema 1.0.0 still load: the new keys are
+  filled with the previous values and a warning lists them.
+
+## Documentation
+
+* The engine is described as a deterministic operationalisation of the GRADE
+  guidance rather than as a direct application, and the risk-of-bias bound is
+  described for what it does (dilution by the weight share of new studies,
+  rounded to whole levels, inspired by CINeMA).
+
 # gradetrige 0.1.0
 
 * Initial release of `gradetrige` for deterministic dual-phase GRADE evidence

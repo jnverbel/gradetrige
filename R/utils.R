@@ -4,6 +4,16 @@ SUPPORTED_MEASURES <- c(RATIO_MEASURES, DIFF_MEASURES)
 BINARY_MEASURES <- c("RR", "OR", "RD")
 GRADE_TIERS <- c("very_low", "low", "moderate", "high")
 CERTAINTY_TIERS <- c(GRADE_TIERS, "ungraded")
+INCONSISTENCY_METHODS <- c("i2_pi", "core_grade3")
+
+# Values filled in for rule specifications written before schema 1.1.0. They
+# reproduce the thresholds that were hard-coded in the engine up to 0.1.0 and
+# have no source in GRADE guidance (see inst/rules/profile_default.yaml).
+DEFAULT_RULE_SECTIONS <- list(
+  core_grade3 = list(ci_level = 0.95, min_opposite_share = 0.3333),
+  magnitude_mid_multipliers = list(moderate = 2.5, large = 5.0),
+  magnitude_ratio_fallback = list(mid_rr = 0.80, large_rr = 0.50)
+)
 
 is_ratio_measure <- function(measure) {
   measure %in% RATIO_MEASURES

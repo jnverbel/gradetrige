@@ -16,7 +16,9 @@ grade_profile(
   mid_upper = NULL,
   ois = NULL,
   baseline_risk = NULL,
-  desirable_direction = c("lower", "higher")
+  desirable_direction = c("lower", "higher"),
+  magnitude_moderate = NULL,
+  magnitude_large = NULL
 )
 }
 \arguments{
@@ -61,6 +63,17 @@ differences.}
 \item{desirable_direction}{Whether \code{"lower"} values (default: e.g. mortality,
 pain, hospital stay) or \code{"higher"} values (e.g. remission, survival,
 quality of life) represent a beneficial health outcome.}
+
+\item{magnitude_moderate, magnitude_large}{Optional positive thresholds that
+separate small from moderate and moderate from large effects, on the same
+scale as \code{mid_lower} / \code{mid_upper} and applied symmetrically to benefit
+and harm. Santesso et al. (GRADE 26, section 4.3) leave these thresholds to
+the review team or decision makers, so supply them whenever they have been
+agreed. Both must be given together, require an explicit MID, and satisfy
+\verb{max(abs(mid_lower), abs(mid_upper)) < magnitude_moderate < magnitude_large}. When \code{NULL} (default), the rule profile's
+\code{magnitude_mid_multipliers} (2.5 and 5 times the MID in the bundled
+profiles, a gradetrige default without guideline source) are used and the
+results flag the assumption.}
 }
 \value{
 An object of class \code{"grade_profile"}.
@@ -78,5 +91,15 @@ grade_profile(
   baseline_risk = 0.15,
   mid_lower = -0.01,
   mid_upper = 0.01
+)
+
+# Thresholds for moderate and large effects agreed by the review team:
+grade_profile(
+  certainty = "moderate",
+  baseline_risk = 0.15,
+  mid_lower = -0.01,
+  mid_upper = 0.01,
+  magnitude_moderate = 0.03,
+  magnitude_large = 0.06
 )
 }

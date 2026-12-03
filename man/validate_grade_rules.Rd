@@ -8,7 +8,14 @@ validate_grade_rules(spec)
 }
 \arguments{
 \item{spec}{List containing \code{schema_version}, \code{imprecision}, \code{inconsistency},
-\code{magnitude_smd}, \code{magnitude_rd}, and \code{surveillance}.}
+\code{magnitude_smd}, \code{magnitude_rd}, and \code{surveillance}, plus (schema 1.1.0)
+\code{inconsistency$method} (\code{"i2_pi"} or \code{"core_grade3"}),
+\code{inconsistency$core_grade3} (\code{ci_level}, \code{min_opposite_share}),
+\code{magnitude_mid_multipliers} (\code{moderate}, \code{large}) and
+\code{magnitude_ratio_fallback} (\code{mid_rr}, \code{large_rr}). Specifications without
+the schema 1.1.0 keys are completed with the values that were hard-coded
+up to version 0.1.0, with a warning; the filled keys are listed in
+\code{legacy_defaults_filled}.}
 }
 \value{
 Validated object of class \code{"grade_rules"}.

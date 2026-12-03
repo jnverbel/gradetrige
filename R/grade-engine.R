@@ -83,7 +83,10 @@ transform_to_decision_scale <- function(x, measure, baseline_risk) {
   x
 }
 
-# Vectorized deterministic Core GRADE 2 & 3 + GRADE 34/35 + Santesso 26 engine.
+# Vectorized deterministic operationalisation of Core GRADE 2 & 3, GRADE
+# Guidance 34/35 and Santesso (GRADE 26). Which rules follow the guidance
+# literally and which are gradetrige decisions is tabulated in
+# docs/2026-12-02-reglas-del-motor-frente-a-las-guias.md.
 # Operates identically on 1 row (post-extraction audit) or 45,450 quadrature rows.
 evaluate_grade_states <- function(est_vec,
                                   ci_lo_vec,
@@ -97,10 +100,22 @@ evaluate_grade_states <- function(est_vec,
                                   profile,
                                   rules,
                                   target = c("auto", "mid", "null"),
-                                  rob_mode = c("status_quo", "optimistic_new", "pessimistic_new")) {
+                                  rob_mode = c("status_quo", "optimistic_new", "pessimistic_new"),
+                                  studies = NULL) {
   target <- match.arg(target)
   rob_mode <- match.arg(rob_mode)
   n <- length(est_vec)
+  inc_method <- if (is.null(rules$inconsistency$method)) "i2_pi" else rules$inconsistency$method
+  if (identical(inc_method, "core_grade3")) {
+    if (n != 1L) {
+      stop(core_grade3_quadrature_message(), call. = FALSE)
+    }
+    if (is.null(studies) || is.null(studies$yi) || is.null(studies$sei) ||
+        length(studies$yi) != length(studies$sei) || anyNA(studies$yi) || anyNA(studies$sei)) {
+      stop("`inconsistency$method = \"core_grade3\"` needs study-level `yi` and `sei`.",
+           call. = FALSE)
+    }
+  }
   p0 <- profile$baseline_risk
   is_ratio <- is_ratio_measure(measure)
   has_abs_rd <- (measure == "RD") || (!is.null(p0) && !is.na(p0) && measure %in% c("RR", "OR", "HR", "IRR"))
@@ -127,6 +142,13 @@ evaluate_grade_states <- function(est_vec,
     use_mid <- (target == "mid")
   }
 
+  mult <- rules$magnitude_mid_multipliers
+  if (is.null(mult)) mult <- DEFAULT_RULE_SECTIONS$magnitude_mid_multipliers
+  rfb <- rules$magnitude_ratio_fallback
+  if (is.null(rfb)) rfb <- DEFAULT_RULE_SECTIONS$magnitude_ratio_fallback
+  has_user_magnitude <- has_explicit_mid && !is.null(profile$magnitude_moderate) &&
+    !is.null(profile$magnitude_large)
+
   if (has_explicit_mid) {
     if (profile$desirable_direction == "lower") {
       t_ben <- abs(profile$mid_lower)
@@ -135,27 +157,47 @@ evaluate_grade_states <- function(est_vec,
       t_ben <- abs(profile$mid_upper)
       t_harm <- abs(profile$mid_lower)
     }
-    mod_ben <- 2.5 * t_ben; mod_harm <- 2.5 * t_harm
-    lg_ben <- 5.0 * t_ben; lg_harm <- 5.0 * t_harm
+    if (has_user_magnitude) {
+      # Thresholds agreed by the review team (Santesso et al., GRADE 26, 4.3)
+      mod_ben <- mod_harm <- profile$magnitude_moderate
+      lg_ben <- lg_harm <- profile$magnitude_large
+      mag_source <- "user"
+    } else {
+      # gradetrige default without guideline source (rules YAML)
+      mod_ben <- mult$moderate * t_ben; mod_harm <- mult$moderate * t_harm
+      lg_ben <- mult$large * t_ben; lg_harm <- mult$large * t_harm
+      mag_source <- "default_mid_multipliers"
+    }
   } else if (has_abs_rd) {
     t_ben <- t_harm <- rules$magnitude_rd$small
     mod_ben <- mod_harm <- rules$magnitude_rd$moderate
     lg_ben <- lg_harm <- rules$magnitude_rd$large
+    mag_source <- "default_rd_table"
   } else if (measure == "SMD") {
     t_ben <- t_harm <- rules$magnitude_smd$small
     mod_ben <- mod_harm <- rules$magnitude_smd$moderate
     lg_ben <- lg_harm <- rules$magnitude_smd$large
+    mag_source <- "default_smd_table"
   } else if (is_ratio) {
     # Log-scale comparative ratio fallback when baseline_risk is absent
-    t_ben <- t_harm <- if (use_mid) abs(log(0.80)) else abs(log(0.80))
+    # (gradetrige default without guideline source, rules YAML)
+    t_ben <- t_harm <- abs(log(rfb$mid_rr))
     mod_ben <- mod_harm <- abs(log(rules$imprecision$large_effect_rr))
-    lg_ben <- lg_harm <- abs(log(0.50))
+    lg_ben <- lg_harm <- abs(log(rfb$large_rr))
+    mag_source <- "default_ratio_fallback"
   } else {
     # Raw MD without explicit MID: fall back to null unless mid supplied
     if (use_mid && !has_explicit_mid) use_mid <- FALSE
     t_ben <- t_harm <- 0
     mod_ben <- mod_harm <- Inf
     lg_ben <- lg_harm <- Inf
+    mag_source <- "none"
+  }
+  # Under the null target the magnitude category ignores the thresholds above:
+  # ratio measures use the relative fallback and other measures are labelled
+  # "moderate" whenever the point estimate is non-zero.
+  if (!use_mid) {
+    mag_source <- if (is_ratio) "default_ratio_fallback" else "null_target_fixed"
   }
 
   # 1. Target of certainty & Santesso magnitude/direction (from point estimate!)
@@ -177,7 +219,7 @@ evaluate_grade_states <- function(est_vec,
     if (is_ratio) {
       abs_log <- abs(est_vec)
       mag_cat <- ifelse(abs_log == 0, "trivial",
-                        ifelse(abs_log >= abs(log(0.50)), "large",
+                        ifelse(abs_log >= abs(log(rfb$large_rr)), "large",
                                ifelse(abs_log >= abs(log(rules$imprecision$large_effect_rr)),
                                       "moderate", "small")))
     } else {
@@ -285,10 +327,24 @@ evaluate_grade_states <- function(est_vec,
   imp_pen <- pmax(-rules$imprecision$max_downgrade, imp_pen)
   imp_reason[imp_pen == 0L] <- "none"
 
-  # 4. Core GRADE 3 Inconsistency Rating (I2 + PI threshold alignment)
+  # 4. Inconsistency rating. "i2_pi": gradetrige operationalisation with fixed
+  # I2 thresholds plus prediction-interval position. "core_grade3": forest-plot
+  # criteria of Core GRADE 3 (CI overlap and point estimates on opposite sides
+  # of the threshold of certainty rating), see core_grade3_inconsistency().
   inc_pen <- integer(n)
   inc_reason <- character(n)
-  if (rules$inconsistency$max_downgrade > 0L) {
+  inc_diag <- NULL
+  if (identical(inc_method, "core_grade3")) {
+    inc_diag <- core_grade3_inconsistency(
+      yi = studies$yi, sei = studies$sei, measure = measure, profile = profile,
+      rules = rules, use_mid = use_mid, target_zone = target_zone,
+      t_ben = t_ben, t_harm = t_harm
+    )
+    if (inc_diag$rate_down && rules$inconsistency$max_downgrade > 0L) {
+      inc_pen[] <- -1L
+      inc_reason[] <- "core_grade3_opposite_sides_without_overlap"
+    }
+  } else if (rules$inconsistency$max_downgrade > 0L) {
     pi_crosses <- if (!rules$inconsistency$require_pi_cross_threshold) {
       rep(TRUE, n)
     } else if (use_mid) {
@@ -317,10 +373,15 @@ evaluate_grade_states <- function(est_vec,
   }
   inc_reason[inc_pen == 0L] <- "none"
 
-  # GRADE Guidance 35 Section 4.6 combined statistical double-counting cap
+  # Combined imprecision + inconsistency cap. GRADE Guidance 35 section 4.6
+  # only asks to "carefully consider whether to rate down for both"; the
+  # numerical cap (`max_combined_stat_downgrade`) is a gradetrige decision.
   stat_pen <- pmax(-rules$inconsistency$max_combined_stat_downgrade, imp_pen + inc_pen)
 
-  # 5. CINeMA-style Risk of Bias weight-share propagation
+  # 5. Risk of bias: the baseline penalty is diluted by the random-effects
+  # weight share of the new studies and rounded to whole GRADE levels. The idea
+  # is inspired by CINeMA, but CINeMA uses the contribution matrix of a network
+  # meta-analysis; this rounding rule is a gradetrige decision.
   base_rob <- profile$domains$risk_of_bias
   rob_pen <- if (rob_mode == "status_quo") {
     rep(base_rob, n)
@@ -353,7 +414,100 @@ evaluate_grade_states <- function(est_vec,
     decision_ci_lo = d_ci_lo,
     decision_ci_hi = d_ci_hi,
     ois = ois_req,
-    used_mid = use_mid
+    used_mid = use_mid,
+    inconsistency_method = inc_method,
+    inconsistency_diagnostics = inc_diag,
+    magnitude_thresholds = list(
+      source = mag_source,
+      is_default = !identical(mag_source, "user"),
+      small_benefit = t_ben, small_harm = t_harm,
+      moderate_benefit = mod_ben, moderate_harm = mod_harm,
+      large_benefit = lg_ben, large_harm = lg_harm
+    )
+  )
+}
+
+core_grade3_quadrature_message <- function() {
+  paste0(
+    "`inconsistency$method = \"core_grade3\"` needs the effect and standard error of ",
+    "every study. Pre-extraction quadrature nodes in surveil_outcome() only carry ",
+    "pooled summaries (the effects of candidate studies are not drawn per node), ",
+    "so this method is available in rate_grade_outcome() and audit_grade_update() ",
+    "only. Use `method: \"i2_pi\"` for surveil_outcome()."
+  )
+}
+
+# Deterministic operationalisation of the Core GRADE 3 forest-plot criteria
+# (Guyatt et al., BMJ 2025;389:e081905, fig 2): rate down one level when
+# (a) at least one pair of studies has non-overlapping confidence intervals
+# with the two point estimates on opposite sides of the threshold of certainty
+# rating ("the lack of overlap of CIs is crucial"), and (b) the share of
+# studies whose point estimates lie on the side opposite to the pooled
+# inference reaches `min_opposite_share` ("point estimates of substantial
+# proportion of studies are on opposite sides of thresholds"). Studies are
+# counted, not weighted, as in the guidance's worked example (5 of 13). The
+# explanation of inconsistency by credible subgroups (last step of fig 2) is
+# a human judgement and is not automated.
+core_grade3_inconsistency <- function(yi, sei, measure, profile, rules, use_mid,
+                                      target_zone, t_ben, t_harm) {
+  cfg <- rules$inconsistency$core_grade3
+  if (is.null(cfg)) cfg <- DEFAULT_RULE_SECTIONS$core_grade3
+  k <- length(yi)
+  z <- stats::qnorm(1 - (1 - cfg$ci_level) / 2)
+  p0 <- profile$baseline_risk
+  s_dir <- if (profile$desirable_direction == "higher") 1 else -1
+  # Monotone maps preserve overlap and threshold side, so the comparison is
+  # made on the same oriented decision scale as the pooled estimate.
+  to_u <- function(x) s_dir * transform_to_decision_scale(x, measure, p0)
+  u <- to_u(yi)
+  u_a <- to_u(yi - z * sei)
+  u_b <- to_u(yi + z * sei)
+  u_lo <- pmin(u_a, u_b)
+  u_hi <- pmax(u_a, u_b)
+
+  zone <- target_zone[1L]
+  # Each study is placed on one side of the threshold(s) of certainty rating:
+  # 1 = important benefit (or benefit against the null), -1 = important harm
+  # (or harm), 0 = little or no difference. A pair crosses the threshold when
+  # its two studies sit on different sides, so a trivial pooled estimate
+  # flanked by studies showing important benefit and important harm counts as
+  # inconsistent (Core GRADE 3, fig 3, lower half).
+  if (use_mid) {
+    side <- ifelse(u >= t_ben, 1L, ifelse(u <= -t_harm, -1L, 0L))
+    pooled_side <- switch(zone, important_benefit = 1L, important_harm = -1L, 0L)
+  } else {
+    side <- as.integer(sign(u))
+    pooled_side <- switch(zone,
+      non_null_benefit = 1L,
+      non_null_harm = -1L,
+      # Pooled estimate exactly null: the larger side is taken as the inference
+      if (sum(u > 0) >= sum(u < 0)) 1L else -1L
+    )
+  }
+  supports <- side == pooled_side
+  opposite_share <- if (k > 0L) mean(!supports) else 0
+
+  n_pairs_nonoverlap <- 0L
+  n_pairs_crossing <- 0L
+  if (k >= 2L) {
+    for (i in seq_len(k - 1L)) {
+      j <- seq.int(i + 1L, k)
+      sep <- (u_lo[i] > u_hi[j]) | (u_lo[j] > u_hi[i])
+      n_pairs_nonoverlap <- n_pairs_nonoverlap + sum(sep)
+      n_pairs_crossing <- n_pairs_crossing + sum(sep & (side[i] != side[j]))
+    }
+  }
+  rate_down <- (n_pairs_crossing >= 1L) && (opposite_share >= cfg$min_opposite_share)
+
+  list(
+    method = "core_grade3",
+    k = k,
+    n_pairs_nonoverlap = as.integer(n_pairs_nonoverlap),
+    n_pairs_nonoverlap_across_threshold = as.integer(n_pairs_crossing),
+    opposite_share = opposite_share,
+    min_opposite_share = cfg$min_opposite_share,
+    ci_level = cfg$ci_level,
+    rate_down = rate_down
   )
 }
 
@@ -392,17 +546,29 @@ describe_inc_reason <- function(code, i2_val, lang) {
     none = if (es) sprintf("sin degradaci\u00f3n por inconsistencia (I2 = %.1f %%)", 100 * i2_val) else sprintf("no inconsistency downgrade (I2 = %.1f%%)", 100 * i2_val),
     high_i2_and_pi_crosses_threshold = if (es) sprintf("-1 nivel en inconsistencia: I2 = %.1f %% y el intervalo de predicci\u00f3n cruza el umbral objetivo", 100 * i2_val) else sprintf("-1 level for inconsistency: I2 = %.1f%% and prediction interval crosses target threshold", 100 * i2_val),
     very_high_i2_and_pi_spans_opposites = if (es) sprintf("-2 niveles en inconsistencia: I2 = %.1f %% y el intervalo de predicci\u00f3n abarca beneficio y da\u00f1o importantes", 100 * i2_val) else sprintf("-2 levels for inconsistency: I2 = %.1f%% and prediction interval spans opposite important effects", 100 * i2_val),
+    core_grade3_opposite_sides_without_overlap = if (es) "-1 nivel en inconsistencia (criterios de Core GRADE 3): hay estudios con intervalos que no se solapan a ambos lados del umbral y una proporci\u00f3n sustancial de estimaciones puntuales queda del lado opuesto" else "-1 level for inconsistency (Core GRADE 3 criteria): studies with non-overlapping intervals lie on both sides of the threshold and a substantial proportion of point estimates falls on the opposite side",
     code
   )
 }
 
-#' Rate a Single Meta-Analysis Under Core GRADE 2 & 3 and Santesso (GRADE 26)
+#' Rate a Single Meta-Analysis with a Deterministic Operationalisation of GRADE
 #'
-#' Applies deterministic Core GRADE 2 & 3 imprecision and inconsistency rules
-#' alongside non-statistical baseline penalties (`risk_of_bias`,
-#' `indirectness`, `publication_bias`) to a single observed meta-analysis,
-#' returning its GRADE certainty tier, domain breakdown, and standardized
-#' Santesso informative statement.
+#' Applies a deterministic operationalisation of Core GRADE 2 & 3 imprecision
+#' and inconsistency guidance alongside non-statistical baseline penalties
+#' (`risk_of_bias`, `indirectness`, `publication_bias`) to a single observed
+#' meta-analysis, returning its GRADE certainty tier, domain breakdown, and
+#' standardized Santesso (GRADE 26) informative statement.
+#'
+#' @details Several rules turn a guideline "consider" into an automatic step
+#'   or add thresholds that the guidance leaves to the review team. The main
+#'   ones are configurable: the inconsistency method (`inconsistency$method`
+#'   in the rule YAML: `"i2_pi"`, fixed I2 thresholds plus prediction-interval
+#'   position, or `"core_grade3"`, CI overlap and point estimates on opposite
+#'   sides of the threshold), the moderate and large effect thresholds
+#'   (`magnitude_moderate` and `magnitude_large` in [grade_profile()], or the
+#'   rule defaults `magnitude_mid_multipliers`), and the relative fallback
+#'   used without baseline risk (`magnitude_ratio_fallback`). When default
+#'   magnitude thresholds are used, `assumption_warnings` says so.
 #'
 #' @param meta A `"gradetrige_meta"` object (or object coercible via
 #'   [as_gradetrige()]).
@@ -437,7 +603,8 @@ rate_grade_outcome <- function(meta,
     est_vec = meta$estimate, ci_lo_vec = meta$ci_lo, ci_hi_vec = meta$ci_hi,
     pi_lo_vec = meta$pi_lo, pi_hi_vec = meta$pi_hi, i2_vec = meta$i2,
     n_total_vec = meta$n_total, new_weight_share_vec = 0,
-    measure = meta$measure, profile = profile, rules = rules, target = target
+    measure = meta$measure, profile = profile, rules = rules, target = target,
+    studies = meta$studies
   )
   stmt <- format_santesso_statement(
     ev$certainty, ev$magnitude, ev$direction,
@@ -462,7 +629,11 @@ rate_grade_outcome <- function(meta,
       ),
       imprecision_reason = ev$imprecision_reason,
       inconsistency_reason = ev$inconsistency_reason,
-      ois = ev$ois
+      inconsistency_method = ev$inconsistency_method,
+      inconsistency_diagnostics = ev$inconsistency_diagnostics,
+      ois = ev$ois,
+      magnitude_thresholds = ev$magnitude_thresholds,
+      assumption_warnings = magnitude_assumption_warning(ev$magnitude_thresholds, rules, lang)
     ),
     class = "gradetrige_rating"
   )
@@ -472,9 +643,12 @@ rate_grade_outcome <- function(meta,
 #'
 #' Evaluates a completed or candidate update for which study-level effect sizes
 #' are available, comparing the baseline and updated meta-analyses under the
-#' same deterministic Core GRADE 2 & 3, GRADE Guidance 34/35, and Santesso
-#' (GRADE 26) rules ("comparing like with like"), with full rule traceability
-#' and SHA-256 audit stamp.
+#' same deterministic operationalisation of Core GRADE 2 & 3, GRADE Guidance
+#' 34/35, and Santesso (GRADE 26) ("comparing like with like"), with full rule
+#' traceability and SHA-256 audit stamp. Both inconsistency methods
+#' (`"i2_pi"` and `"core_grade3"`) are available here. Thresholds and methods
+#' taken as defaults rather than supplied by the user are listed in
+#' `$prediction$assumptions$warnings` and marked in `$applicability`.
 #'
 #' @param baseline A `"gradetrige_meta"` object (or object coercible via
 #'   [as_gradetrige()]).
@@ -542,7 +716,8 @@ audit_grade_update <- function(baseline,
     est_vec = baseline$estimate, ci_lo_vec = baseline$ci_lo, ci_hi_vec = baseline$ci_hi,
     pi_lo_vec = baseline$pi_lo, pi_hi_vec = baseline$pi_hi, i2_vec = baseline$i2,
     n_total_vec = baseline$n_total, new_weight_share_vec = 0,
-    measure = baseline$measure, profile = profile, rules = rules, target = target
+    measure = baseline$measure, profile = profile, rules = rules, target = target,
+    studies = baseline$studies
   )
 
   # Evaluate both baseline and update with the identical GRADE rule engine so
@@ -559,7 +734,8 @@ audit_grade_update <- function(baseline,
     est_vec = updated$estimate, ci_lo_vec = updated$ci_lo, ci_hi_vec = updated$ci_hi,
     pi_lo_vec = updated$pi_lo, pi_hi_vec = updated$pi_hi, i2_vec = updated$i2,
     n_total_vec = updated$n_total, new_weight_share_vec = 0,
-    measure = updated$measure, profile = profile, rules = rules, target = target
+    measure = updated$measure, profile = profile, rules = rules, target = target,
+    studies = updated$studies
   )
 
   upd_cert <- u_eval$certainty
@@ -583,7 +759,8 @@ audit_grade_update <- function(baseline,
   app <- assess_applicability(
     meta = baseline, profile = profile, target_used_mid = u_eval$used_mid,
     n_new = numeric(0), p_very_low = as.numeric(upd_cert == "very_low"),
-    tail_mass_trimmed = 0, lang = lang
+    tail_mass_trimmed = 0, lang = lang,
+    magnitude_thresholds = u_eval$magnitude_thresholds, rules = rules
   )
 
   editorial_verdict <- if (length(qualitative$fired) > 0L) {
@@ -667,7 +844,11 @@ audit_grade_update <- function(baseline,
       baseline_risk = profile$baseline_risk,
       mid_lower = profile$mid_lower,
       mid_upper = profile$mid_upper,
-      ois = u_eval$ois
+      ois = u_eval$ois,
+      inconsistency_method = u_eval$inconsistency_method,
+      inconsistency_diagnostics = u_eval$inconsistency_diagnostics,
+      magnitude_thresholds = u_eval$magnitude_thresholds,
+      warnings = app$assumption_messages
     )
   )
 
@@ -711,12 +892,20 @@ audit_grade_update <- function(baseline,
 #' Pre-Extraction Dual-Phase GRADE Surveillance (`surveil_outcome`)
 #'
 #' Unites pre-extraction REML/HKSJ deterministic quadrature ([project_update()])
-#' with the formal Core GRADE 2 & 3 + Santesso (GRADE 26) rule engine. Given an
-#' existing forest plot and **only the participant sample sizes `n_new`** of
-#' candidate studies, evaluates deterministic GRADE rules at every quadrature
-#' node to compute the exact pre-extraction probabilities of GRADE certainty
-#' shifts, Santesso clinical-statement changes, and CINeMA-style Risk-of-Bias
-#' dilution bounds.
+#' with the deterministic operationalisation of Core GRADE 2 & 3 and Santesso
+#' (GRADE 26) used by [audit_grade_update()]. Given an existing forest plot and
+#' **only the participant sample sizes `n_new`** of candidate studies,
+#' evaluates the rules at every quadrature node to compute the exact
+#' pre-extraction probabilities of GRADE certainty shifts, Santesso
+#' clinical-statement changes, and risk-of-bias bounds. The risk-of-bias
+#' bounds dilute the baseline risk-of-bias penalty by the random-effects weight
+#' share of the new studies and round it to whole GRADE levels; the idea is
+#' inspired by CINeMA, which instead uses the contribution matrix of a network
+#' meta-analysis.
+#'
+#' Only the `"i2_pi"` inconsistency method is available here: quadrature nodes
+#' carry pooled summaries, not the effects of each candidate study, so rule
+#' profiles with `inconsistency$method = "core_grade3"` raise an error.
 #'
 #' @param baseline A `"gradetrige_meta"` object (with study-level `ni` present)
 #'   or object coercible via [as_gradetrige()].
@@ -728,7 +917,7 @@ audit_grade_update <- function(baseline,
 #' @param rob_mode Assumption for Risk of Bias in unread candidate studies:
 #'   `"status_quo"` (default: same RoB penalty as baseline), `"optimistic_new"`
 #'   (new studies are low RoB and dilute baseline RoB by their exact random-effects
-#'   weight share), or `"pessimistic_new"`. Counterfactual bounds across modes
+#'   weight share, rounded to whole GRADE levels), or `"pessimistic_new"`. Counterfactual bounds across modes
 #'   are always returned in `rob_bounds`.
 #' @param qualitative A [qualitative_checklist()] object.
 #' @param intervention Optional intervention name for Santesso statements.
@@ -780,6 +969,9 @@ surveil_outcome <- function(baseline,
   }
   if (!inherits(qualitative, "qualitative_checklist")) {
     stop("`qualitative` must be a `qualitative_checklist` object.", call. = FALSE)
+  }
+  if (identical(rules$inconsistency$method, "core_grade3")) {
+    stop(core_grade3_quadrature_message(), call. = FALSE)
   }
 
   proj <- project_update(
@@ -873,7 +1065,8 @@ surveil_outcome <- function(baseline,
     meta = baseline, profile = profile, target_used_mid = b_eval$used_mid,
     n_new = if (length(n_new) > 0L) as.double(n_new) else numeric(0),
     p_very_low = unname(primary_res$p_certainty["very_low"]),
-    tail_mass_trimmed = proj$tail_mass_trimmed, lang = lang
+    tail_mass_trimmed = proj$tail_mass_trimmed, lang = lang,
+    magnitude_thresholds = b_eval$magnitude_thresholds, rules = rules
   )
 
   modal_trans <- paste0("[", names(which.max(primary_res$p_transition)), "]")
@@ -920,10 +1113,10 @@ surveil_outcome <- function(baseline,
               100 * primary_res$p_transition["DOWNGRADE"], 100 * primary_res$p_transition["INCONCLUSIVE"])
     },
     if (es) {
-      sprintf("4. Cota de sesgo (estilo CINeMA): techo m\u00e1ximo alcanzable = '%s'; P(UPGRADE) sube de %.1f %% (sesgo constante) a %.1f %% si los nuevos estudios tienen bajo riesgo de sesgo.",
+      sprintf("4. Cota de sesgo (diluci\u00f3n por el peso de los estudios nuevos, redondeada a niveles): techo m\u00e1ximo alcanzable = '%s'; P(UPGRADE) sube de %.1f %% (sesgo constante) a %.1f %% si los nuevos estudios tienen bajo riesgo de sesgo.",
               ceil_cert, 100 * sq_res$p_transition["UPGRADE"], 100 * opt_res$p_transition["UPGRADE"])
     } else {
-      sprintf("4. Risk-of-Bias bound (CINeMA weight share): ceiling certainty = '%s'; P(UPGRADE) moves from %.1f%% (status-quo RoB) to %.1f%% if candidate trials have low RoB.",
+      sprintf("4. Risk-of-bias bound (dilution by new-study weight share, rounded to levels): ceiling certainty = '%s'; P(UPGRADE) moves from %.1f%% (status-quo RoB) to %.1f%% if candidate trials have low RoB.",
               ceil_cert, 100 * sq_res$p_transition["UPGRADE"], 100 * opt_res$p_transition["UPGRADE"])
     },
     if (es) {
@@ -981,7 +1174,10 @@ surveil_outcome <- function(baseline,
       baseline_risk = profile$baseline_risk,
       mid_lower = profile$mid_lower,
       mid_upper = profile$mid_upper,
-      ois = b_eval$ois
+      ois = b_eval$ois,
+      inconsistency_method = b_eval$inconsistency_method,
+      magnitude_thresholds = b_eval$magnitude_thresholds,
+      warnings = app$assumption_messages
     ),
     uncertainty = list(
       tail_mass_trimmed = proj$tail_mass_trimmed,
@@ -1054,6 +1250,9 @@ print.gradetrige_audit <- function(x, ...) {
   if (length(x$applicability$caveats) > 0L) {
     for (cv in x$applicability$caveats) cat("    * ", cv, "\n", sep = "")
   }
+  if (length(x$applicability$assumption_messages) > 0L) {
+    for (am in x$applicability$assumption_messages) cat("    ~ assumption: ", am, "\n", sep = "")
+  }
   cat(sprintf("  [Audit] sha256: data=%s... | rules=%s...\n",
               substr(x$audit_trail$input_data_sha256, 1L, 12L),
               substr(x$audit_trail$rules_sha256, 1L, 12L)))
@@ -1083,6 +1282,9 @@ print.gradetrige_surveillance <- function(x, ...) {
   }
   if (length(x$applicability$caveats) > 0L) {
     for (cv in x$applicability$caveats) cat("    * ", cv, "\n", sep = "")
+  }
+  if (length(x$applicability$assumption_messages) > 0L) {
+    for (am in x$applicability$assumption_messages) cat("    ~ assumption: ", am, "\n", sep = "")
   }
   cat(sprintf("  [Audit] sha256: data=%s... | rules=%s...\n",
               substr(x$audit_trail$input_data_sha256, 1L, 12L),

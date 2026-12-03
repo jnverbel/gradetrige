@@ -7,8 +7,12 @@
 `gradetrige` implements **dual-phase evidence surveillance** for systematic
 reviews and clinical practice guidelines, uniting pre-extraction statistical
 projection under restricted maximum likelihood (REML) and Cochrane's
-Hartung-Knapp-Sidik-Jonkman (HKSJ) decision tree with a deterministic rule
-engine grounded in official GRADE Working Group guidance.
+Hartung-Knapp-Sidik-Jonkman (HKSJ) decision tree with a deterministic
+operationalisation of GRADE Working Group guidance. Some rules follow the
+guidance literally; others turn a "consider" into an automatic step or add
+thresholds that the guidance leaves to the review team. The table in
+[`docs/2026-12-02-reglas-del-motor-frente-a-las-guias.md`](docs/2026-12-02-reglas-del-motor-frente-a-las-guias.md)
+separates the three cases rule by rule.
 
 ## Why `gradetrige` exists
 
@@ -37,12 +41,34 @@ trail:
   bracketing and Illinois regula falsi at every quadrature node, propagating
   updated pooled estimates, HKSJ / Cochrane decision-tree confidence intervals,
   prediction intervals, $I^2$, and random-effects study weight shares.
-- **Phase 2 (Deterministic GRADE & Santesso rule engine):** evaluates
-  Core GRADE 2 & 3 (Guyatt et al., 2025), GRADE Guidance 34 & 35 (Zeng et al.,
-  2022; Schünemann et al., 2022), CINeMA-style Risk-of-Bias weight bounds, and
-  GRADE Guidelines 26 informative statements (Santesso et al., 2020) either on
-  observed updates (`audit_grade_update()`) or across every quadrature node
-  before data extraction (`surveil_outcome()`).
+- **Phase 2 (Deterministic GRADE & Santesso rule engine):** evaluates a
+  deterministic operationalisation of Core GRADE 2 & 3 (Guyatt et al., 2025),
+  GRADE Guidance 34 & 35 (Zeng et al., 2022; Schünemann et al., 2022) and
+  GRADE Guidelines 26 informative statements (Santesso et al., 2020), plus
+  risk-of-bias bounds that dilute the baseline risk-of-bias penalty by the
+  random-effects weight share of new studies and round it to whole GRADE
+  levels (inspired by CINeMA, which uses a network contribution matrix
+  instead). It runs either on observed updates (`audit_grade_update()`) or
+  across every quadrature node before data extraction (`surveil_outcome()`).
+
+### Rule choices the user should review
+
+- **Moderate and large effects.** GRADE 26 leaves these thresholds to the
+  review team or decision makers. Supply them with `magnitude_moderate` and
+  `magnitude_large` in `grade_profile()`; otherwise the rule profile's
+  `magnitude_mid_multipliers` (2.5 and 5 times the MID) are used and the
+  results list the assumption in `$prediction$assumptions$warnings` and
+  `$applicability$assumption_flags`.
+- **Inconsistency.** `inconsistency$method` in the rule YAML selects `"i2_pi"`
+  (default: fixed I2 thresholds plus prediction-interval position) or
+  `"core_grade3"` (Core GRADE 3 forest-plot criteria: non-overlapping
+  intervals and point estimates on opposite sides of the threshold). The
+  second needs study-level effects and is therefore available in
+  `rate_grade_outcome()` and `audit_grade_update()`, not in
+  `surveil_outcome()`.
+- **Ratio measures without baseline risk.** The relative thresholds in
+  `magnitude_ratio_fallback` (RR 0.80 and 0.50) have no source in the
+  guidance; supply `baseline_risk` and an MID instead.
 
 ## Installation
 
@@ -167,6 +193,11 @@ R CMD build . && R CMD check --as-cran --no-manual gradetrige_*.tar.gz
 - `tests/testthat/`: numerical parity against `metafor`, algebraic property
   tests, adversarial edge cases, and mutation tests.
 - `docs/`: architectural specifications and non-technical clinical guides.
+- `analysis/`: reproducible retrospective validation on open data (COVID-NMA
+  and Metapsy). Downloads are checksum-verified into the git-ignored
+  `analysis/data/`; results and run logs are kept in `analysis/resultados/`.
+  Run the numbered scripts from the repository root, as described in
+  [`analysis/README.md`](analysis/README.md).
 
 ## Further Documentation
 
@@ -176,6 +207,12 @@ R CMD build . && R CMD check --as-cran --no-manual gradetrige_*.tar.gz
   non-technical clinical and editorial quick-start guide (in Spanish).
 - [`docs/2026-12-02-protocolo-piloto-clinico.md`](docs/2026-12-02-protocolo-piloto-clinico.md):
   prospective and retrospective shadow-mode clinical pilot protocol (in Spanish).
+
+- [`docs/2026-12-02-reglas-del-motor-frente-a-las-guias.md`](docs/2026-12-02-reglas-del-motor-frente-a-las-guias.md):
+  rule-by-rule comparison of the engine with the GRADE guidance, marking
+  literal rules, operationalised judgements and own decisions (in Spanish).
+- [`docs/2026-12-02-reproduccion-validacion-retrospectiva.md`](docs/2026-12-02-reproduccion-validacion-retrospectiva.md):
+  reproduction of the retrospective validation from `analysis/` (in Spanish).
 
 ## License
 

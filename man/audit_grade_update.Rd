@@ -49,9 +49,12 @@ An object of class \code{"gradetrige_audit"}.
 \description{
 Evaluates a completed or candidate update for which study-level effect sizes
 are available, comparing the baseline and updated meta-analyses under the
-same deterministic Core GRADE 2 & 3, GRADE Guidance 34/35, and Santesso
-(GRADE 26) rules ("comparing like with like"), with full rule traceability
-and SHA-256 audit stamp.
+same deterministic operationalisation of Core GRADE 2 & 3, GRADE Guidance
+34/35, and Santesso (GRADE 26) ("comparing like with like"), with full rule
+traceability and SHA-256 audit stamp. Both inconsistency methods
+(\code{"i2_pi"} and \code{"core_grade3"}) are available here. Thresholds and methods
+taken as defaults rather than supplied by the user are listed in
+\verb{$prediction$assumptions$warnings} and marked in \verb{$applicability}.
 }
 \examples{
 base <- analyse_meta(

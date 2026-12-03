@@ -6,13 +6,13 @@
 \alias{gradetrige-package}
 \title{gradetrige: Dual-Phase GRADE Surveillance for Systematic Reviews}
 \description{
-Combines pre-extraction deterministic numerical quadrature under restricted maximum likelihood (REML) and the Hartung-Knapp-Sidik-Jonkman (HKSJ) interval with a rule-based GRADE certainty engine to evaluate whether candidate studies warrant updating a systematic review. Evaluates the global maximiser of the restricted likelihood via scale-free bracketing and Illinois regula falsi across quadrature nodes, propagating updated confidence intervals, prediction intervals, heterogeneity statistics, and random-effects study weight shares without Monte Carlo simulation.
+Combines pre-extraction deterministic numerical quadrature under restricted maximum likelihood (REML) and the Hartung-Knapp-Sidik-Jonkman (HKSJ) interval with a deterministic operationalisation of GRADE certainty guidance (Core GRADE 2 and 3, GRADE Guidance 34 and 35, and GRADE Guidelines 26) to evaluate whether candidate studies warrant updating a systematic review. Thresholds that the guidance leaves to the review team are configurable and flagged when defaults are used. Evaluates the global maximiser of the restricted likelihood via scale-free bracketing and Illinois regula falsi across quadrature nodes, propagating updated confidence intervals, prediction intervals, heterogeneity statistics, and random-effects study weight shares without Monte Carlo simulation.
 }
 \seealso{
 Useful links:
 \itemize{
-  \item \url{https://github.com/jnverbel/gradetrige}
-  \item Report bugs at \url{https://github.com/jnverbel/gradetrige/issues}
+  \item \url{https://github.com/javier784/gradetrige}
+  \item Report bugs at \url{https://github.com/javier784/gradetrige/issues}
 }
 
 }

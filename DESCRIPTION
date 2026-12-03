@@ -6,14 +6,17 @@ Authors@R: person("Javier", "Núñez", email = "jnverbel@gmail.com", role = c("a
                   comment = c(ORCID = "0009-0003-9770-4986"))
 Description: Combines pre-extraction deterministic numerical quadrature under
     restricted maximum likelihood (REML) and the Hartung-Knapp-Sidik-Jonkman
-    (HKSJ) interval with a rule-based GRADE certainty engine to evaluate
-    whether candidate studies warrant updating a systematic review. Evaluates
+    (HKSJ) interval with a deterministic operationalisation of GRADE
+    certainty guidance (Core GRADE 2 and 3, GRADE Guidance 34 and 35, and
+    GRADE Guidelines 26) to evaluate whether candidate studies warrant
+    updating a systematic review. Thresholds that the guidance leaves to the
+    review team are configurable and flagged when defaults are used. Evaluates
     the global maximiser of the restricted likelihood via scale-free bracketing
     and Illinois regula falsi across quadrature nodes, propagating updated
     confidence intervals, prediction intervals, heterogeneity statistics, and
     random-effects study weight shares without Monte Carlo simulation.
-URL: https://github.com/jnverbel/gradetrige
-BugReports: https://github.com/jnverbel/gradetrige/issues
+URL: https://github.com/javier784/gradetrige
+BugReports: https://github.com/javier784/gradetrige/issues
 License: MIT + file LICENSE
 Encoding: UTF-8
 Language: en-GB

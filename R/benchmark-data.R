@@ -2,7 +2,7 @@
 #'
 #' Returns the bundled set of anonymised historical-style meta-analysis and
 #' surveillance benchmark cases (`inst/extdata/benchmark/reference-cases.json`)
-#' covering Core GRADE 2/3 decision rules, Santesso statement transitions,
+#' covering the engine's operationalisation of Core GRADE 2/3 decision rules, Santesso statement transitions,
 #' qualitative safety overrides, and applicability-domain boundaries.
 #'
 #' @return A list with `schema`, `description`, `file_sha256`, and `cases`

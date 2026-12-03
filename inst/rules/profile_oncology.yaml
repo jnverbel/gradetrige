@@ -1,6 +1,6 @@
 # Oncology clinical surveillance profile
 profile_id: "oncology"
-schema_version: "1.0.0"
+schema_version: "1.1.0"
 description: "Oncology surveillance profile with sensitive survival/toxicity thresholds and conservative update triggers."
 imprecision:
   max_downgrade: 3
@@ -20,6 +20,33 @@ inconsistency:
   max_downgrade: 2
   require_pi_cross_threshold: true
   max_combined_stat_downgrade: 3
+  # Inconsistency method. "i2_pi" (default) rates down when I2 reaches
+  # i2_serious and the prediction interval crosses the threshold of certainty
+  # rating. The fixed I2 cut-offs are a gradetrige decision: Core GRADE 3
+  # (Guyatt et al., BMJ 2025;389:e081905, p. 5) warns that "the limitations of
+  # the statistic make such rules problematic" and only suggests that "one will
+  # seldom see serious inconsistency with I2 values <30%".
+  # "core_grade3" operationalises the forest-plot criteria of Core GRADE 3
+  # (fig 2 and section "Three visual criteria from forest plots"): "the lack of
+  # overlap of CIs is crucial" and "the greater the extent to which, in the
+  # presence of minimally overlapping CIs, point estimates fall on opposite
+  # sides of the threshold, the more likely there is problematic
+  # inconsistency". It needs study-level yi and sei, so it is available in
+  # rate_grade_outcome() and audit_grade_update() but not in
+  # surveil_outcome(). It never rates down more than one level, because Core
+  # GRADE 3 (p. 5-6) found compelling reason to rate down twice "sufficiently
+  # unusual that it need not concern users of Core GRADE".
+  method: "i2_pi"
+  core_grade3:
+    # Level of the study-level confidence intervals compared for overlap (the
+    # 95% intervals shown in a forest plot).
+    ci_level: 0.95
+    # Minimum share of studies whose point estimate lies on the other side of
+    # the threshold of certainty rating. Core GRADE 3 speaks of a "substantial
+    # proportion"; its worked example (p. 5, fig 4 on p. 6) rates down with 5 of 13 studies (0.38)
+    # and not with 1 of 13 (0.08). The value 1/3 is a gradetrige decision
+    # inside that range, without a numerical source in the guidance.
+    min_opposite_share: 0.3333
 magnitude_smd:
   small: 0.20
   moderate: 0.50
@@ -28,6 +55,26 @@ magnitude_rd:
   small: 0.010
   moderate: 0.030
   large: 0.060
+# Moderate and large effect thresholds used with an explicit MID when the
+# profile does not supply magnitude_moderate / magnitude_large. Santesso et al.
+# (GRADE 26, J Clin Epidemiol 2020;119:126-135, section 4.3, p. 132) leave
+# these thresholds to "research into minimal important differences,
+# discussions within the systematic review team, or consultation with
+# decision-makers", and Core GRADE 2 (BMJ 2025;389:e081904, p. 2) states that
+# moderate and large thresholds "are not part of Core GRADE". The multipliers
+# 2.5 x MID and 5 x MID generalise one panel's example (1%, 2.5% and 5%) in
+# GRADE 35 (Schunemann et al., 2022, fig 3), which also shows a second panel using 2%, 5% and 9%; they are a gradetrige decision.
+magnitude_mid_multipliers:
+  moderate: 2.5
+  large: 5.0
+# Relative-scale thresholds for ratio measures without baseline risk or MID.
+# Core GRADE 2 requires MIDs on absolute effects, so these values have no
+# source in the guidance: mid_rr = 0.80 (RR 1.25 for harm) is the small
+# threshold and large_rr = 0.50 the large one; the moderate threshold reuses
+# imprecision$large_effect_rr.
+magnitude_ratio_fallback:
+  mid_rr: 0.80
+  large_rr: 0.50
 surveillance:
   p_critical: 0.40
   p_prioritize: 0.15
