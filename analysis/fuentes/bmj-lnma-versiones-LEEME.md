@@ -34,3 +34,44 @@ Descarga de `https://www.ebi.ac.uk/europepmc/webservices/rest/PMC7390912/fullTex
 
 - v5 / m2980 en PMC: CC BY-NC 4.0 (declarado en el XML). Reutilización no comercial con atribución.
 - Notas de actualización y guía de la OMS en bmj.com: no se pudo comprobar la licencia; no reutilizar sin revisarla.
+
+## Versiones 1 a 4 desde web.archive.org
+
+Esta sección corrige lo dicho arriba («solo se pudo leer UNA versión»): las versiones 1 a 4 sí se leyeron, a partir de capturas HTML de web.archive.org guardadas en `analysis/data/bmj/archivo/`. Las notas de la correspondencia nota-versión de la tabla inicial (m3536, m4852, n858) siguen sin comprobarse; lo que sí se comprobó es la versión de cada captura, con el texto de la propia página.
+
+### URL exactas y versión confirmada
+
+| Versión | Archivo | URL | Cómo se confirmó |
+|---|---|---|---|
+| 1 | `m2980-20200803203657.html` | `https://web.archive.org/web/20200803203657id_/https://www.bmj.com/content/370/bmj.m2980` | Sin nota de versión; «Accepted 23 July 2020»; búsqueda hasta 20-jul-2020; 23 ensayos |
+| 2 | `m2980-20201001055059.html` | `https://web.archive.org/web/20201001055059id_/https://www.bmj.com/content/370/bmj.m2980` | «This version is update 1 of the original article published on 30 July 2020»; búsqueda hasta 10-ago-2020 |
+| 3 | `m2980-20210101032534.html` | `https://web.archive.org/web/20210101032534id_/https://www.bmj.com/content/370/bmj.m2980` | «This version is the second update of the original article»; búsqueda hasta 3-dic-2020 |
+| 4 | `m2980-20210502043657.html` | `https://web.archive.org/web/20210502043657id_/https://www.bmj.com/content/370/bmj.m2980` | «This is the fourth version of the original article»; búsqueda hasta 1-mar-2021 |
+| 4 (control) | `m2980-20220504161721.html` | `https://web.archive.org/web/20220504161721id_/https://www.bmj.com/content/370/bmj.m2980` | Mismo texto de resumen y de resultados de mortalidad y ventilación que la anterior; solo se usó para confirmar |
+| 5 | `m2980-20220901060325.html` | `https://web.archive.org/web/20220901060325id_/https://www.bmj.com/content/370/bmj.m2980` | «This is the fifth version»; búsqueda hasta 3-dic-2021. Coincide con el XML de PMC7390912 |
+
+La asignación de archivos a versiones del encargo quedó confirmada sin cambios.
+
+### Cómo se extrajo
+
+1. Cada HTML se convirtió a texto (sin scripts ni estilos) y se localizaron el resumen, las secciones de resultados de mortalidad y de ventilación mecánica, el recuadro 2 («Summary of changes») y la discusión.
+2. Cada fila se escribió a mano a partir de una frase de esas secciones; un guion comprueba que la cita sea un fragmento literal del texto de la captura y que no pase de 300 caracteres. La certeza solo se registra si la frase trae la palabra de certeza.
+3. Archivos: `bmj-lnma-certezas-por-version.csv` (una fila por fármaco, desenlace y medida; cuando el texto da OR y diferencia de riesgo por 1000 hay dos filas con la misma certeza) y `bmj-lnma-transiciones.csv` (pares de versiones consecutivas con el mismo fármaco normalizado y desenlace).
+4. Las filas con `certeza_inferida_de_verbo = si` son solo las dos de la v5 donde el texto dice «may» sin palabra de certeza (molnupiravir y nirmatrelvir/ritonavir, mortalidad, enfermedad no grave). Nada más se infirió.
+
+### Decisiones de lectura
+
+- Versión 1: para corticosteroides la certeza moderada es la de la estimación directa (dos ensayos); la de red es muy baja. Las transiciones usan la directa, que es la que el resumen presenta.
+- Versión 3: rhG-CSF aparece como muy baja en Resultados y como baja en la Discusión («low certainty»); la fila de la discusión se conserva en el archivo de certezas pero no entra en las transiciones. El resumen dice que azitromicina y tocilizumab «may not reduce risk of death», mientras que Resultados los califica de muy baja; se usó Resultados y no se creó fila del verbo.
+- Versión 4: no hay certeza escrita para azitromicina en ventilación mecánica («azithromycin (odds ratio 0.95, 0.69 to 1.28)» sin palabra de certeza); no hay fila.
+- Versión 4: los bloqueadores de IL-6 no se separan por corticosteroides; en la v5 sí. Se normalizaron como nombres distintos y por eso no forman par entre v4 y v5.
+- Versión 5: la fila de hidroxicloroquina en ventilación mecánica sale solo del resumen («probably increases the risk of mechanical ventilation (moderate certainty)») y es un efecto dañino, no un beneficio. Su par con la v4 compara certezas de direcciones de efecto distintas.
+- Colchicina v3 (muy baja, sin dato de enfermedad no grave) y v4 (baja, solo desde el resumen y de pacientes con enfermedad no grave) comparan poblaciones distintas.
+- v1 a v3 dicen explícitamente que algunos ítems son «all very low certainty» para varios fármacos a la vez; esa frase se repite como cita en cada fármaco nombrado.
+
+### Límites
+
+- Las tablas de resumen de hallazgos son imágenes y no se leyeron; solo hay lo que está en el texto. Por eso faltan fármacos que estaban en esas tablas y no en el texto, y casi todos los motivos de baja de certeza (`motivo_baja` está vacío salvo cuando el texto lo da: riesgo de sesgo, imprecisión, pocos eventos).
+- Los intervalos son creíbles bayesianos del 95 %. La v2 reporta como principal el análisis de efectos fijos (lo dice su texto de resultados; no se verificó cuál usó la v1); desde la v3, efectos aleatorios (lo dice el recuadro 2 de la v3). Un cambio de certeza entre v2 y v3 puede ser en parte un cambio de modelo.
+- Se extrajo una captura por versión; no se miró si hubo correcciones posteriores (por ejemplo, la nota n967 de la v4).
+- Un fármaco sin fila en una versión puede estar en la red pero sin certeza escrita en el texto.

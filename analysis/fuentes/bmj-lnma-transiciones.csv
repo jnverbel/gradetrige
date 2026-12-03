@@ -1,0 +1,40 @@
+desenlace,farmaco_normalizado,version_antes,version_despues,certeza_antes,certeza_despues,cambio,direccion,alguna_inferida_de_verbo
+mortalidad,anticoagulacion a dosis plena,4,5,baja,baja,no,,no
+mortalidad,azitromicina,3,4,muy baja,baja,si,sube,no
+mortalidad,azitromicina,4,5,baja,baja,no,,no
+mortalidad,colchicina,3,4,muy baja,baja,si,sube,no
+mortalidad,colchicina,4,5,baja,baja,no,,no
+mortalidad,corticosteroides sistemicos,1,2,moderada,moderada,no,,no
+mortalidad,corticosteroides sistemicos,2,3,moderada,moderada,no,,no
+mortalidad,corticosteroides sistemicos,3,4,moderada,moderada,no,,no
+mortalidad,corticosteroides sistemicos,4,5,moderada,moderada,no,,no
+mortalidad,hidroxicloroquina,1,2,muy baja,baja,si,sube,no
+mortalidad,hidroxicloroquina,2,3,baja,baja,no,,no
+mortalidad,hidroxicloroquina,3,4,baja,moderada,si,sube,no
+mortalidad,hidroxicloroquina,4,5,moderada,moderada,no,,no
+mortalidad,hidroxicloroquina + azitromicina,2,3,muy baja,muy baja,no,,no
+mortalidad,inhibidores JAK,4,5,baja,alta,si,sube,no
+mortalidad,interferon beta,3,4,baja,baja,no,,no
+mortalidad,ivermectina,4,5,muy baja,baja,si,sube,no
+mortalidad,lopinavir-ritonavir,1,2,muy baja,muy baja,no,,no
+mortalidad,lopinavir-ritonavir,2,3,muy baja,baja,si,sube,no
+mortalidad,lopinavir-ritonavir,3,4,baja,baja,no,,no
+mortalidad,lopinavir-ritonavir,4,5,baja,baja,no,,no
+mortalidad,remdesivir,1,2,baja,muy baja,si,baja,no
+mortalidad,remdesivir,2,3,muy baja,baja,si,sube,no
+mortalidad,remdesivir,3,4,baja,baja,no,,no
+mortalidad,remdesivir,4,5,baja,baja,no,,no
+mortalidad,rhG-CSF,3,4,muy baja,muy baja,no,,no
+ventilacion mecanica,corticosteroides sistemicos,1,2,moderada,moderada,no,,no
+ventilacion mecanica,corticosteroides sistemicos,2,3,moderada,moderada,no,,no
+ventilacion mecanica,corticosteroides sistemicos,3,4,moderada,moderada,no,,no
+ventilacion mecanica,corticosteroides sistemicos,4,5,moderada,baja,si,baja,no
+ventilacion mecanica,hidroxicloroquina,2,3,moderada,baja,si,baja,no
+ventilacion mecanica,hidroxicloroquina,3,4,baja,baja,no,,no
+ventilacion mecanica,hidroxicloroquina,4,5,baja,moderada,si,sube,no
+ventilacion mecanica,hidroxicloroquina + azitromicina,2,3,baja,muy baja,si,baja,no
+ventilacion mecanica,inhibidores JAK,4,5,baja,moderada,si,sube,no
+ventilacion mecanica,lopinavir-ritonavir,3,4,muy baja,baja,si,sube,no
+ventilacion mecanica,remdesivir,2,3,baja,baja,no,,no
+ventilacion mecanica,remdesivir,3,4,baja,baja,no,,no
+ventilacion mecanica,remdesivir,4,5,baja,baja,no,,no
