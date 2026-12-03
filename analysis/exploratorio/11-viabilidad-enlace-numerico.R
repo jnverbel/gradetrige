@@ -11,6 +11,7 @@ ult <- aggregate(version ~ review_id, fr, max)
 fr <- merge(fr, ult)
 e <- new.env(); load(cdsr_path, envir = e); d <- as.data.frame(e$data)
 revs <- sample(intersect(unique(fr$review_id), unique(d$id)), 150)
+writeLines(sort(revs), "analysis/exploratorio/muestra-viabilidad-150-revisiones.txt")
 d <- d[d$id %in% revs & !is.na(d$events1) & !is.na(d$total1), ]
 d$ma <- paste(d$id, d$comparison.nr, d$outcome.nr, sep = "|")
 res <- list()
