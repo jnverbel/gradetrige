@@ -1,5 +1,7 @@
 # Piloto Retrospectivo en Datos Abiertos: Iniciativa COVID-NMA (OMS / Cochrane)
 
+> **Estado (2-dic-2026): cifras pendientes de reproducción.** Ningún script versionado produce todavía estos resultados; no se citan ni se comparten hasta que `analysis/` los reproduzca. Ver `docs/2026-12-02-evaluacion-y-blindaje-frente-a-revisores.md`.
+
 Fecha: 2 de diciembre de 2026  
 Versión evaluada: `gradetrige 0.1.0`  
 Fuente abierta: Dataset COVID-NMA Initiative — Living systematic review on COVID-19 treatments and vaccines (Zenodo, DOI `10.5281/zenodo.14965887`, licencia `CC-BY-4.0`).
