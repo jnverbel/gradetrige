@@ -63,7 +63,7 @@ se indique otro archivo, y los valores entre paréntesis son los del perfil `def
 |---|---|---|---|
 | Método `i2_pi` (por defecto) | CG3, p. 5: «The limitations of the statistic make such rules problematic. The best we can do is suggest that one will seldom see serious inconsistency with I2 values <30%». Ninguna de las cinco guías menciona el intervalo de predicción. | Líneas 347-372: −1 si I² ≥ 0,50 y el intervalo de predicción cruza el umbral; −2 si I² ≥ 0,75 y el intervalo de predicción abarca beneficio y daño importantes (solo si el tope lo permite). `i2_floor` (0,30) se valida pero solo sirve de piso para `i2_serious`. | Decisión propia. Es justo la clase de regla fija que CG3 desaconseja. |
 | Método `core_grade3` (nuevo, opcional) | CG3, fig 2, p. 4: «Are there important differences in point estimates of studies and limited overlap of their CIs?» y «Point estimates of substantial proportion of studies are on opposite sides of thresholds». CG3, p. 5: «the lack of overlap of CIs is crucial». CG3, p. 7: «the greater the extent to which, in the presence of minimally overlapping CIs, point estimates fall on opposite sides of the threshold, the more likely there is problematic inconsistency». | Líneas 334-345 y función `core_grade3_inconsistency()` (líneas 451-506): −1 si (a) al menos un par de estudios tiene IC 95 % que no se solapan y sus estimaciones quedan a lados opuestos del umbral, y (b) al menos 1/3 de los estudios (`min_opposite_share`) queda del lado opuesto a la inferencia. Reproduce los dos juicios del ejemplo de CG3 (fig 4, p. 5): bajar con MID de 10 mm (5 de 13 del otro lado) y no bajar frente al nulo (1 de 13). | Operacionalización. Decisiones propias: «solapamiento limitado» = al menos un par sin solapamiento; «proporción sustancial» = 1/3, contando estudios sin ponderar; el paso de subgrupos creíbles no se automatiza. |
-| Bajar dos niveles por inconsistencia | CG3, p. 5-6: «we have found compelling reason to rate down twice for inconsistency sufficiently unusual that it need not concern users of Core GRADE». | `core_grade3` nunca baja más de uno (línea 344). Tope `inconsistency$max_downgrade`: 1 en `default`, `cardiology` y ahora `who`; 2 en `oncology`. | Literal donde el tope es 1. `oncology` con 2 es decisión propia pendiente. |
+| Bajar dos niveles por inconsistencia | CG3, p. 5-6: «we have found compelling reason to rate down twice for inconsistency sufficiently unusual that it need not concern users of Core GRADE». | `core_grade3` nunca baja más de uno (línea 344). Tope `inconsistency$max_downgrade`: 1 en todos los perfiles incluidos (`who` y `oncology` bajaron de 2 a 1 el 2-dic). | Literal. |
 | Tope combinado imprecisión + inconsistencia | G35, §4.6, p. 239: «rating down for both domains may not be necessary [...] one has to carefully consider whether to rate down for both imprecision and inconsistency». G34, p. 224: «stay alert to the possibility of double counting». | Línea 379: la suma de las dos penalizaciones no baja de −`max_combined_stat_downgrade` (3). En `default` el tope casi nunca actúa (imprecisión ≤ 2 + inconsistencia ≤ 1). | Decisión propia: la guía pide un juicio, no un tope numérico. |
 
 ### Riesgo de sesgo
@@ -103,8 +103,8 @@ Cada una está marcada en la tabla y en los comentarios del YAML. Conviene revis
 7. **Validación nueva**: `imprecision$large_effect_rr` debe quedar por debajo de
    `magnitude_ratio_fallback$mid_rr`, y `large_rr` por debajo de `large_effect_rr`, para que
    pequeño < moderado < grande en escala relativa.
-8. **`oncology` mantiene `inconsistency$max_downgrade` = 2.** El encargo solo pedía cambiar `who`;
-   el plan P4 de la evaluación sugiere limitar a uno en todos los perfiles.
+8. **`oncology` también baja a `inconsistency$max_downgrade` = 1** (decisión de Javier, 2-dic,
+   después de esta revisión). Ningún perfil incluido baja dos niveles por inconsistencia.
 
 ## Lo que no cambió
 
@@ -112,4 +112,5 @@ El método por defecto sigue siendo `i2_pi` y los resultados por defecto no camb
 salvo `who`: en una malla de 288 combinaciones (4 perfiles × 6 medidas × 4 perfiles clínicos × 3
 objetivos, 400 estados cada una) más una vigilancia y una auditoría de ejemplo, todas las salidas
 son idénticas antes y después, excepto 66 combinaciones del perfil `who` donde los estados que
-bajaban dos niveles por inconsistencia ahora bajan uno.
+bajaban dos niveles por inconsistencia ahora bajan uno. Esa malla se corrió antes de bajar también `oncology` a un nivel; ese cambio mueve, de la misma
+forma, los estados de `oncology` que bajaban dos niveles por inconsistencia.

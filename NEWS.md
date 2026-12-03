@@ -2,13 +2,19 @@
 
 ## Behaviour changes
 
-* Profile `who`: `inconsistency$max_downgrade` goes from 2 to 1. Core GRADE 3
+* Profiles `who` and `oncology`: `inconsistency$max_downgrade` goes from 2 to 1. Core GRADE 3
   (Guyatt et al., BMJ 2025;389:e081905) found compelling reason to rate down
   twice for inconsistency "sufficiently unusual that it need not concern users
   of Core GRADE". Outcomes that previously lost two levels for inconsistency
-  under this profile now lose one. Profile `oncology` keeps 2.
+  under these profiles now lose one.
 
 ## New features
+
+* `grade_profile(equivalence_margin = )`: under `target = "null"`, a
+  confidence interval entirely within the margin is not rated down for
+  imprecision and states little or no difference (null threshold plus an
+  equivalence zone, as in the BMJ living network meta-analysis of drug
+  treatments for covid-19, Siemieniuk et al., BMJ 2020;370:m2980).
 
 * `inconsistency$method` in rule profiles selects `"i2_pi"` (default,
   unchanged) or `"core_grade3"`, a deterministic operationalisation of the

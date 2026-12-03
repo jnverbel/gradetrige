@@ -55,9 +55,13 @@ equivalence margin (`grade_profile(equivalence_margin = 0.02)`, `target = "null"
 non-imprecision downgrades published by the panel, does the engine reproduce the published
 certainty?
 
-- Primary measure: weighted kappa between engine and panel over the four levels
-  (**weighting: open decision D1**).
-- Secondary: agreement on whether imprecision was rated down at all (yes/no), with kappa.
+- Primary measure: agreement on whether imprecision was rated down at all (yes/no), as Cohen's
+  kappa with its cluster-bootstrap interval. The BMJ published a rule for rating down once (null
+  threshold plus the equivalence zone) but not for rating down two or three levels, which it left
+  to the panel (it cites Brignardello-Petersen et al., J Clin Epidemiol 2019;105:60-7); the primary
+  measure therefore tests only the published rule.
+- Secondary: linear-weighted kappa between engine and panel over the four certainty levels, and the
+  agreement on the number of levels rated down for imprecision.
 - Rows from version 5 enter only after each table is assigned to a population and date (the
   supplement mixes baseline risks; see `analysis/fuentes/bmj-lnma-versiones-LEEME.md`).
 
@@ -107,7 +111,7 @@ are joined to engine output.
 - **BMJ:** `target = "null"`, `equivalence_margin = 0.02`, baseline risk as derived per version,
   non-imprecision downgrades as published (risk of bias, inconsistency, indirectness, publication
   bias and incoherence from the "Reasons" column). Rating down two or three levels for imprecision
-  follows the engine's rules; the BMJ did not publish a rule for it (open decision D2).
+  follows the engine's rules and enters only the secondary measures.
 
 ## 6. Comparators (Cochrane)
 
@@ -142,11 +146,16 @@ updated interval.
   test the rating rules, not the synthesis. The model changed from fixed to random effects between
   versions 2 and 3.
 
-## 10. Open decisions (to settle before registration)
+## 10. Decisions fixed before registration (2 December 2026)
 
-- **D1.** Kappa weighting for Q2: linear or quadratic.
-- **D2.** BMJ imprecision beyond one level: keep the engine's rules or count only "rated down / not
-  rated down".
-- **D3.** Pending engine decisions from the reviewer-hardening report: `min_opposite_share`
-  (1/3), `oncology` inconsistency `max_downgrade` (2 vs 1), GRADE 34 mismatches (RR 1.43 vs 1.30;
-  30% OIS rule on RD), and whether the default-threshold flag changes the verdict.
+- Kappa weighting for the four certainty levels: linear.
+- BMJ imprecision: the primary measure counts only "rated down / not rated down"; the number of
+  levels is secondary.
+- Engine rules as in the registered commit: all bundled profiles cap inconsistency at one level
+  (`who` and `oncology` changed from 2 to 1 on 2 December 2026); `core_grade3` keeps
+  `min_opposite_share` = 1/3. The analyses here use the `default` profile.
+- Kept as in the current engine and documented in `docs/2026-12-02-reglas-del-motor-frente-a-las-guias.md`:
+  the large-effect check for the OIS on ratio measures is symmetric on the log scale (RR <= 0.70 or
+  >= 1/0.70 = 1.43, whereas GRADE Guidance 34 gives an increase over 30%), the 30% OIS rule is also
+  applied to risk differences, and the default-threshold flag is reported but does not change the
+  rating.

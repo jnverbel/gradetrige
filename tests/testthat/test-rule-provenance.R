@@ -206,8 +206,9 @@ test_that("Core GRADE 3 method follows the overlap and threshold criteria", {
 
 test_that("property: Core GRADE 3 never rates down twice and is order and sign invariant", {
   set.seed(31)
+  # Allow two levels so that the property tests the method's own one-level cap.
   r <- cg3_rules("oncology")
-  expect_identical(r$inconsistency$max_downgrade, 2L)
+  r$inconsistency$max_downgrade <- 2L
   for (it in seq_len(200)) {
     k <- sample(3:9, 1)
     yi <- stats::rnorm(k, stats::rnorm(1, 0, 0.3), stats::runif(1, 0.01, 0.6))
@@ -257,17 +258,20 @@ test_that("Core GRADE 3 method works in audits and is refused by quadrature", {
   )
 })
 
-test_that("who profile caps inconsistency at one level", {
-  who <- load_grade_rules("who")
-  expect_identical(who$inconsistency$max_downgrade, 1L)
-  # Very heterogeneous studies with a prediction interval spanning benefit and
-  # harm: oncology (max 2) rates down twice, who only once.
+test_that("every bundled profile caps inconsistency at one level", {
+  # Core GRADE 3 (p. 5-6): rating down twice for inconsistency is
+  # "sufficiently unusual that it need not concern users of Core GRADE".
   m <- analyse_meta(c(-0.9, 0.8, -1.0, 0.9, -0.1), c(0.08, 0.08, 0.08, 0.08, 0.08), measure = "SMD")
   p <- grade_profile("high")
-  onc <- rate_grade_outcome(m, p, rules = load_grade_rules("oncology"))
-  w <- rate_grade_outcome(m, p, rules = who)
-  expect_identical(onc$domains$inconsistency, -2L)
-  expect_identical(w$domains$inconsistency, -1L)
+  for (id in list_grade_profiles()) {
+    r <- load_grade_rules(id)
+    expect_identical(r$inconsistency$max_downgrade, 1L, info = id)
+    expect_identical(rate_grade_outcome(m, p, rules = r)$domains$inconsistency, -1L, info = id)
+  }
+  # The two-level rule still works when a user allows it explicitly.
+  custom <- load_grade_rules("oncology")
+  custom$inconsistency$max_downgrade <- 2L
+  expect_identical(rate_grade_outcome(m, p, rules = custom)$domains$inconsistency, -2L)
 })
 
 test_that("core_grade3 rates down a trivial pooled estimate flanked by important benefit and harm", {

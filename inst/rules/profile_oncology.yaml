@@ -17,7 +17,10 @@ inconsistency:
   i2_floor: 0.30
   i2_serious: 0.50
   i2_very_serious: 0.75
-  max_downgrade: 2
+  # One level at most: Core GRADE 3 (p. 5-6) found compelling reason to rate
+  # down twice for inconsistency "sufficiently unusual that it need not concern
+  # users of Core GRADE". It was 2 in gradetrige 0.1.0 (see NEWS.md).
+  max_downgrade: 1
   require_pi_cross_threshold: true
   max_combined_stat_downgrade: 3
   # Inconsistency method. "i2_pi" (default) rates down when I2 reaches
