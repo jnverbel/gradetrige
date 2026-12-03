@@ -193,6 +193,17 @@ evaluate_grade_states <- function(est_vec,
     lg_ben <- lg_harm <- Inf
     mag_source <- "none"
   }
+  eq_margin <- profile$equivalence_margin
+  if (!is.null(eq_margin)) {
+    if (use_mid) {
+      stop("`equivalence_margin` applies only under the null target: call with `target = \"null\"`.",
+           call. = FALSE)
+    }
+    if (is_ratio && !has_abs_rd) {
+      stop("`equivalence_margin` with a ratio measure needs `baseline_risk` in the profile.",
+           call. = FALSE)
+    }
+  }
   # Under the null target the magnitude category ignores the thresholds above:
   # ratio measures use the relative fallback and other measures are labelled
   # "moderate" whenever the point estimate is non-zero.
@@ -283,6 +294,19 @@ evaluate_grade_states <- function(est_vec,
     imp_reason[cross_null & opp_imp] <- "ci_crosses_null_and_opposite_important"
 
     no_cross <- !cross_null
+
+    # Equivalence zone (minimally contextualised approach with a null threshold
+    # plus a margin for certainty of little or no effect; Siemieniuk et al.,
+    # BMJ 2020;370:m2980): a confidence interval entirely within the margin is
+    # not rated down for imprecision and states little or no difference.
+    if (!is.null(eq_margin)) {
+      in_equiv <- (u_ci_lo >= -eq_margin) & (u_ci_hi <= eq_margin)
+      imp_pen[in_equiv] <- 0L
+      imp_reason[in_equiv] <- "ci_within_equivalence_zone"
+      target_zone[in_equiv] <- "little_or_no_difference"
+      mag_cat[in_equiv] <- "trivial"
+      no_cross <- no_cross & !in_equiv
+    }
   }
 
   # Large-effect OIS branch when CI does NOT cross threshold(s)
@@ -325,7 +349,7 @@ evaluate_grade_states <- function(est_vec,
     }
   }
   imp_pen <- pmax(-rules$imprecision$max_downgrade, imp_pen)
-  imp_reason[imp_pen == 0L] <- "none"
+  imp_reason[imp_pen == 0L & imp_reason != "ci_within_equivalence_zone"] <- "none"
 
   # 4. Inconsistency rating. "i2_pi": gradetrige operationalisation with fixed
   # I2 thresholds plus prediction-interval position. "core_grade3": forest-plot
@@ -531,6 +555,7 @@ describe_imp_reason <- function(code, lang) {
     ci_crosses_one_mid = if (es) "-1 nivel en imprecisi\u00f3n: el IC 95 % cruza un umbral MID" else "-1 level for imprecision: 95% CI crosses one MID threshold",
     ci_crosses_two_mids = if (es) "-2 niveles en imprecisi\u00f3n: el IC 95 % abarca beneficio y da\u00f1o importantes (cruza dos umbrales)" else "-2 levels for imprecision: 95% CI spans both important benefit and harm (crosses two thresholds)",
     ci_crosses_three_thresholds = if (es) "-3 niveles en imprecisi\u00f3n: el IC 95 % cruza tres o m\u00e1s umbrales contextualizados" else "-3 levels for imprecision: 95% CI crosses three or more contextualized thresholds",
+    ci_within_equivalence_zone = if (es) "sin degradaci\u00f3n por imprecisi\u00f3n: todo el IC 95 % cae dentro de la zona de equivalencia (certeza de poco o ning\u00fan efecto)" else "no imprecision downgrade: the whole 95% CI lies within the equivalence zone (certainty of little or no effect)",
     ci_crosses_null = if (es) "-1 nivel en imprecisi\u00f3n: el IC 95 % cruza el efecto nulo" else "-1 level for imprecision: 95% CI crosses the null effect",
     ci_crosses_null_and_opposite_important = if (es) "-2 niveles en imprecisi\u00f3n: el IC 95 % cruza el nulo e incluye efecto importante en direcci\u00f3n opuesta" else "-2 levels for imprecision: 95% CI crosses the null and includes important opposite effect",
     large_effect_wide_ci_ratio = if (es) "-2 niveles en imprecisi\u00f3n: efecto grande con raz\u00f3n extrema entre l\u00edmites del IC (lejos del OIS)" else "-2 levels for imprecision: large effect with wide CI boundary ratio (far below OIS)",

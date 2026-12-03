@@ -46,6 +46,17 @@
 #'   `magnitude_mid_multipliers` (2.5 and 5 times the MID in the bundled
 #'   profiles, a gradetrige default without guideline source) are used and the
 #'   results flag the assumption.
+#' @param equivalence_margin Optional positive margin on the absolute
+#'   risk-difference scale (or on the analysis scale for `RD`, `SMD` and `MD`)
+#'   that defines certainty of little or no effect under the null target: when
+#'   the whole confidence interval lies within `+/- equivalence_margin`, the
+#'   engine does not rate down for imprecision and labels the effect as little
+#'   or no difference. This reproduces the minimally contextualised approach
+#'   with a null threshold plus an equivalence zone, as in the BMJ living
+#'   network meta-analysis of drug treatments for covid-19 (Siemieniuk et al.,
+#'   BMJ 2020;370:m2980; 2 percentage points for mortality and mechanical
+#'   ventilation). Only valid with `target = "null"`; ratio measures need
+#'   `baseline_risk`.
 #'
 #' @return An object of class `"grade_profile"`.
 #' @export
@@ -81,7 +92,8 @@ grade_profile <- function(certainty = c("high", "moderate", "low", "very_low"),
                           baseline_risk = NULL,
                           desirable_direction = c("lower", "higher"),
                           magnitude_moderate = NULL,
-                          magnitude_large = NULL) {
+                          magnitude_large = NULL,
+                          equivalence_margin = NULL) {
   certainty <- match.arg(certainty)
   start_certainty <- match.arg(start_certainty)
   desirable_direction <- match.arg(desirable_direction)
@@ -117,6 +129,10 @@ grade_profile <- function(certainty = c("high", "moderate", "low", "very_low"),
     magnitude_large <- check_scalar_number(magnitude_large, "magnitude_large",
                                            lower = magnitude_moderate, strict_lower = TRUE)
   }
+  if (!is.null(equivalence_margin)) {
+    equivalence_margin <- check_scalar_number(equivalence_margin, "equivalence_margin",
+                                              lower = 0, strict_lower = TRUE)
+  }
   if (!is.null(ois)) {
     ois <- check_scalar_number(ois, "ois", lower = 2)
   }
@@ -146,6 +162,7 @@ grade_profile <- function(certainty = c("high", "moderate", "low", "very_low"),
       mid_upper = mid_upper,
       magnitude_moderate = magnitude_moderate,
       magnitude_large = magnitude_large,
+      equivalence_margin = equivalence_margin,
       ois = ois,
       baseline_risk = baseline_risk,
       desirable_direction = desirable_direction
@@ -445,6 +462,9 @@ print.grade_profile <- function(x, ...) {
   if (!is.null(x$magnitude_moderate)) {
     cat(sprintf("  magnitude : moderate >= %.4f, large >= %.4f\n",
                 x$magnitude_moderate, x$magnitude_large))
+  }
+  if (!is.null(x$equivalence_margin)) {
+    cat(sprintf("  equivalence: +/- %.4f (null target)\n", x$equivalence_margin))
   }
   if (!is.null(x$ois)) {
     cat(sprintf("  OIS       : %s participants\n", format(x$ois)))

@@ -18,7 +18,8 @@ grade_profile(
   baseline_risk = NULL,
   desirable_direction = c("lower", "higher"),
   magnitude_moderate = NULL,
-  magnitude_large = NULL
+  magnitude_large = NULL,
+  equivalence_margin = NULL
 )
 }
 \arguments{
@@ -74,6 +75,18 @@ agreed. Both must be given together, require an explicit MID, and satisfy
 \code{magnitude_mid_multipliers} (2.5 and 5 times the MID in the bundled
 profiles, a gradetrige default without guideline source) are used and the
 results flag the assumption.}
+
+\item{equivalence_margin}{Optional positive margin on the absolute
+risk-difference scale (or on the analysis scale for \code{RD}, \code{SMD} and \code{MD})
+that defines certainty of little or no effect under the null target: when
+the whole confidence interval lies within \verb{+/- equivalence_margin}, the
+engine does not rate down for imprecision and labels the effect as little
+or no difference. This reproduces the minimally contextualised approach
+with a null threshold plus an equivalence zone, as in the BMJ living
+network meta-analysis of drug treatments for covid-19 (Siemieniuk et al.,
+BMJ 2020;370:m2980; 2 percentage points for mortality and mechanical
+ventilation). Only valid with \code{target = "null"}; ratio measures need
+\code{baseline_risk}.}
 }
 \value{
 An object of class \code{"grade_profile"}.
