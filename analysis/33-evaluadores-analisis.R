@@ -3,14 +3,21 @@
 # Modes, from the repository root:
 #   Rscript analysis/33-evaluadores-analisis.R --plantillas   response templates, one per booklet
 #   Rscript analysis/33-evaluadores-analisis.R --ensayo       rehearsal on simulated responses (not data)
+#   Rscript analysis/33-evaluadores-analisis.R --control      control: consensus equal to the engine; also
+#                                                             checks the desirable direction does not matter;
+#                                                             writes analysis/resultados/evaluadores-control.txt
 #   Rscript analysis/33-evaluadores-analisis.R                the registered analysis on real responses
 #
 # Responses: analysis/data/evaluadores/respuestas/<booklet>.csv with columns
-#   paquete, imprecision, inconsistencia (0, -1, -2; empty if not rated),
-#   razon_imprecision, razon_inconsistencia and, in session 1, pronostico (0-100).
+#   codigo (the identifier printed in that booklet), imprecision, inconsistencia
+#   (0, -1, -2; empty if not rated), razon_imprecision, razon_inconsistencia
+#   and, in session 1, pronostico (a number from 0 to 100).
+#   Session-2 booklets print a new code per packet, so codes are mapped back
+#   to packets through cuadernillos/ordenes.csv.
 # Consensus: analysis/data/evaluadores/respuestas/consenso.csv with columns
-#   paquete, sesion, imprecision, inconsistencia. The session-1 consensus is
-#   locked before any session-2 booklet is sent.
+#   paquete, sesion, imprecision, inconsistencia, one row per study packet and
+#   session. The session-1 consensus is locked before any session-2 booklet is
+#   sent; the session-2 consensus is formed with it in view.
 # Two-domain certainty: high (4) plus both levels, floored at very low (1).
 # Repeats (clave-repetidos.csv) show the baseline again in session 2: they
 # measure repeatability and leave every session-2 analysis.
@@ -23,7 +30,8 @@ suppressPackageStartupMessages({
 })
 source("analysis/lib-metricas.R")
 a <- commandArgs(TRUE)
-MODO <- if ("--plantillas" %in% a) "plantillas" else if ("--ensayo" %in% a) "ensayo" else "registrado"
+MODO <- if ("--plantillas" %in% a) "plantillas" else if ("--ensayo" %in% a) "ensayo" else
+  if ("--control" %in% a) "control" else "registrado"
 dir_p <- file.path("analysis", "data", "evaluadores")
 clave <- utils::read.csv(file.path(dir_p, "clave-paquetes.csv"), stringsAsFactors = FALSE)
 ordenes <- utils::read.csv(file.path(dir_p, "cuadernillos", "ordenes.csv"), stringsAsFactors = FALSE)
@@ -35,12 +43,12 @@ sesion_de <- function(nm) as.integer(sub(".*sesion", "", nm))
 if (MODO == "plantillas") {
   dir_r <- file.path(dir_p, "plantillas"); dir.create(dir_r, showWarnings = FALSE)
   plantilla <- function(ids, sesion, nombre) {
-    x <- data.frame(posicion = seq_along(ids), paquete = ids, imprecision = "", inconsistencia = "",
+    x <- data.frame(posicion = seq_along(ids), codigo = ids, imprecision = "", inconsistencia = "",
                     razon_imprecision = "", razon_inconsistencia = "")
     if (sesion == 1L) x$pronostico <- ""
     utils::write.csv(x, file.path(dir_r, paste0(nombre, ".csv")), row.names = FALSE)
   }
-  for (nm in unique(ordenes$cuadernillo)) plantilla(ordenes$paquete[ordenes$cuadernillo == nm], sesion_de(nm), nm)
+  for (nm in unique(ordenes$cuadernillo)) plantilla(ordenes$mostrado[ordenes$cuadernillo == nm], sesion_de(nm), nm)
   cal <- sort(clave$paquete[clave$uso == "calibracion"])
   for (s in 1:2) plantilla(cal, s, sprintf("calibracion-sesion%d", s))
   cat(sprintf("plantillas: %d en %s\n", length(list.files(dir_r)), dir_r))
@@ -73,9 +81,10 @@ motor <- do.call(rbind, lapply(estudio$paquete, function(id) {
 nivel <- function(imp, inc) pmax(1L, 4L + as.integer(imp) + as.integer(inc))
 
 # ---- responses ----------------------------------------------------------------------
-if (MODO == "ensayo") {
+if (MODO %in% c("ensayo", "control")) {
   # Simulated raters: the engine's domain levels seen through noise, with a few
   # cells left empty. They exist only to exercise the code; nothing is a result.
+  # In the control, the consensus equals the engine exactly.
   set.seed(1L)
   ruido <- function(x) pmin(0L, pmax(-2L, as.integer(x) + sample(c(-1L, 0L, 1L), length(x), TRUE, c(.15, .7, .15))))
   hueco <- function(x) { x[sample.int(length(x), 2L)] <- NA; x }
@@ -86,14 +95,16 @@ if (MODO == "ensayo") {
   resp <- list()
   for (nm in unique(ordenes$cuadernillo)) {
     ids <- ordenes$paquete[ordenes$cuadernillo == nm]; s <- sesion_de(nm); v <- verdad(ids, s)
-    x <- data.frame(paquete = ids, imprecision = hueco(ruido(v$imp)), inconsistencia = ruido(v$inc))
+    x <- data.frame(codigo = ordenes$mostrado[ordenes$cuadernillo == nm],
+                    imprecision = hueco(ruido(v$imp)), inconsistencia = hueco(ruido(v$inc)))
     if (s == 1) x$pronostico <- hueco(round(100 * stats::plogis(stats::qlogis(pmin(pmax(motor$p_motor[match(ids, motor$paquete)], .02), .98)) +
                                                                    stats::rnorm(length(ids)))))
     resp[[nm]] <- x
   }
   cons <- do.call(rbind, lapply(1:2, function(s) { v <- verdad(motor$paquete, s)
-    data.frame(paquete = motor$paquete, sesion = s, imprecision = ruido(v$imp), inconsistencia = ruido(v$inc)) }))
-  salida <- file.path(dir_p, "ensayo")
+    if (MODO == "control") data.frame(paquete = motor$paquete, sesion = s, imprecision = as.integer(v$imp), inconsistencia = as.integer(v$inc))
+    else data.frame(paquete = motor$paquete, sesion = s, imprecision = ruido(v$imp), inconsistencia = ruido(v$inc)) }))
+  salida <- file.path(dir_p, MODO)
 } else {
   dir_r <- file.path(dir_p, "respuestas")
   resp <- lapply(stats::setNames(nm = unique(ordenes$cuadernillo)), function(nm)
@@ -103,11 +114,25 @@ if (MODO == "ensayo") {
 }
 dir.create(salida, showWarnings = FALSE, recursive = TRUE)
 valido <- function(x) all(is.na(x) | x %in% c(0, -1, -2))
+falla <- function(...) stop(sprintf(...), call. = FALSE)
 for (nm in names(resp)) {
-  x <- resp[[nm]]
-  stopifnot(setequal(x$paquete, ordenes$paquete[ordenes$cuadernillo == nm]), valido(x$imprecision), valido(x$inconsistencia))
+  x <- resp[[nm]]; o <- ordenes[ordenes$cuadernillo == nm, ]
+  if (anyDuplicated(x$codigo)) falla("%s: duplicated codes", nm)
+  if (!setequal(x$codigo, o$mostrado)) falla("%s: codes do not match the booklet", nm)
+  if (!valido(x$imprecision) || !valido(x$inconsistencia)) falla("%s: levels must be 0, -1, -2 or empty", nm)
+  if ("pronostico" %in% names(x)) {
+    v <- suppressWarnings(as.numeric(x$pronostico))
+    if (any(is.na(v) & !is.na(x$pronostico) & nzchar(as.character(x$pronostico))) || any(v < 0 | v > 100, na.rm = TRUE))
+      falla("%s: forecasts must be numbers from 0 to 100", nm)
+    x$pronostico <- v
+  }
+  x$paquete <- o$paquete[match(x$codigo, o$mostrado)]
+  resp[[nm]] <- x
 }
-stopifnot(valido(cons$imprecision), valido(cons$inconsistencia))
+if (!valido(cons$imprecision) || !valido(cons$inconsistencia)) falla("consensus: levels must be 0, -1, -2 or empty")
+if (anyDuplicated(cons[c("paquete", "sesion")])) falla("consensus: duplicated rows")
+falta <- setdiff(c(paste(estudio$paquete, 1), paste(estudio$paquete, 2)), paste(cons$paquete, cons$sesion))
+if (length(falta)) falla("consensus: %d packet-session rows missing, e.g. %s", length(falta), falta[1])
 
 # ---- Q-A: agreement -----------------------------------------------------------------
 kappa_lineal <- function(a, b, niveles) {
@@ -141,18 +166,20 @@ ancho <- function(s, que = "certeza", tope_inc = FALSE) {
                motor = val(mo[[paste0("imp_s", s)]], mo[[paste0("inc_s", s)]]), r1 = ev[, 1], r2 = ev[, 2], r3 = ev[, 3])
   }))
 }
-# `quitar`: a rater index (1-3) left out in every panel, for the sensitivity analysis.
+# `quitar`: c(panel, rater index) of one rater left out, for the sensitivity analysis.
 acuerdo <- function(niveles, quitar = NULL) function(d) {
   por_panel <- sapply(split(d, d$panel), function(x) {
-    r <- setdiff(c("r1", "r2", "r3"), if (!is.null(quitar)) paste0("r", quitar))
+    r <- c("r1", "r2", "r3")
+    if (!is.null(quitar) && x$panel[1] == quitar[1]) r <- setdiff(r, paste0("r", quitar[2]))
     pares <- utils::combn(r, 2, simplify = FALSE)
     c(er = mean(sapply(r, function(j) kappa_lineal(x$motor, x[[j]], niveles)), na.rm = TRUE),
       rr = mean(sapply(pares, function(pp) kappa_lineal(x[[pp[1]]], x[[pp[2]]], niveles)), na.rm = TRUE),
       n = nrow(x))
   })
-  w <- por_panel["n", ] / sum(por_panel["n", ])
-  c(kappa_motor_evaluador = sum(w * por_panel["er", ]), kappa_entre_evaluadores = sum(w * por_panel["rr", ]),
-    dif_kappa = sum(w * (por_panel["er", ] - por_panel["rr", ])))
+  # A panel whose kappa cannot be computed in a replicate drops from that replicate's weights.
+  pond <- function(v) { ok <- !is.na(v); if (!any(ok)) NA_real_ else sum(por_panel["n", ok] * v[ok]) / sum(por_panel["n", ok]) }
+  c(kappa_motor_evaluador = pond(por_panel["er", ]), kappa_entre_evaluadores = pond(por_panel["rr", ]),
+    dif_kappa = pond(por_panel["er", ] - por_panel["rr", ]))
 }
 por_evaluador <- function(d) {
   unlist(lapply(split(d, d$panel), function(x) sapply(c("r1", "r2", "r3"), function(j) kappa_lineal(x$motor, x[[j]], 1:4))))
@@ -173,7 +200,8 @@ qa <- rbind(
   qa_fila("sin_covid", 2, d2[d2$base_datos != "covid-nma", ], acuerdo(1:4)),
   qa_fila("remuestreo_por_base_de_datos", 2, d2, acuerdo(1:4), grupo = "base_datos"),
   qa_fila("por_evaluador", 2, d2, por_evaluador),
-  do.call(rbind, lapply(1:3, function(j) qa_fila(sprintf("sin_evaluador_%d", j), 2, d2, acuerdo(1:4, quitar = j))))
+  do.call(rbind, lapply(c("A", "B"), function(pn) do.call(rbind, lapply(1:3, function(j)
+    qa_fila(sprintf("sin_evaluador_%s%d", pn, j), 2, d2, acuerdo(1:4, quitar = c(pn, j)))))))
 )
 
 # ---- repeatability --------------------------------------------------------------------
@@ -231,10 +259,37 @@ veredicto <- c(
           est(qb, "principal", "auc"), lb(qb, "principal", "auc") > 0.60, sum(qb_d$y), nrow(qb_d)),
   sprintf("Repetibilidad: la certeza de un evaluador cambia sin evidencia nueva en %.3f de los repetidos (rango %.3f-%.3f); el consenso, en %.3f",
           stats::weighted.mean(repetib$cambia, repetib$n), min(repetib$cambia), max(repetib$cambia), cambio_consenso_repetidos))
-pref <- if (MODO == "ensayo") "ENSAYO-" else ""
+pref <- if (MODO == "registrado") "" else paste0(toupper(MODO), "-")
 utils::write.csv(qa, file.path(salida, paste0(pref, "evaluadores-acuerdo.csv")), row.names = FALSE)
 utils::write.csv(qb, file.path(salida, paste0(pref, "evaluadores-anticipacion.csv")), row.names = FALSE)
 utils::write.csv(repetib, file.path(salida, paste0(pref, "evaluadores-repetibilidad.csv")), row.names = FALSE)
-writeLines(c(if (MODO == "ensayo") "ENSAYO CON RESPUESTAS SIMULADAS: NO SON RESULTADOS", veredicto),
+writeLines(c(if (MODO != "registrado") "RESPUESTAS SIMULADAS: NO SON RESULTADOS", veredicto),
            file.path(salida, paste0(pref, "evaluadores-veredicto.txt")))
 cat(veredicto, sep = "\n")
+
+if (MODO == "control") {
+  # The desirable direction must not change any two-domain certainty (Metapsy packets, baseline and update).
+  mp <- estudio$paquete[estudio$base_datos != "covid-nma"]
+  distinto <- sum(vapply(mp, function(id) {
+    p <- readRDS(file.path(dir_p, "paquetes", paste0(id, ".rds")))
+    todos <- rbind(p$base, p$nuevos)
+    any(vapply(list(p$base, todos), function(x) {
+      m <- analyse_meta(x$yi, x$sei, ni = x$ni, measure = "SMD")
+      t <- vapply(c("higher", "lower"), function(dd) rate_grade_outcome(m, grade_profile("high", mid_lower = -p$umbral,
+        mid_upper = p$umbral, desirable_direction = dd), rules = reglas, target = "mid")$tier_index, 0L)
+      t[1] != t[2]
+    }, logical(1)))
+  }, logical(1)))
+  git <- function(...) tryCatch(system2("git", c(...), stdout = TRUE), error = function(e) "?")
+  writeLines(c(
+    sprintf("fecha: %s", format(Sys.time(), "%Y-%m-%d %H:%M:%S %Z")),
+    sprintf("commit: %s", git("rev-parse", "HEAD")),
+    sprintf("arbol_con_cambios: %s",
+            length(git("status", "--porcelain", "--", "analysis", "R", "src", "inst", "':!analysis/resultados'")) > 0),
+    "control: consenso igual al motor; evaluadores simulados con ruido (no son datos)",
+    veredicto,
+    sprintf("direccion_deseable: paquetes Metapsy %d, con certeza distinta entre higher y lower (base o actualizacion): %d",
+            length(mp), distinto)
+  ), file.path("analysis", "resultados", "evaluadores-control.txt"))
+  cat(sprintf("direccion_deseable: %d de %d paquetes difieren\n", distinto, length(mp)))
+}

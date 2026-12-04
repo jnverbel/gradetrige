@@ -4,7 +4,7 @@
 #   session 2: updated evidence (baseline plus new studies)
 # Calibration booklets (C01-C10) are shared by all raters.
 # Repeats: in session 2, ten packets per panel show their baseline evidence
-# again, under the same identifier and in place of the update, so no booklet
+# again, in place of the update, so no booklet
 # holds two versions of one meta-analysis. They measure how often a rating moves
 # between sessions with no new evidence, and leave the session-2 analyses.
 # The key stays in clave-repetidos.csv.
@@ -38,7 +38,7 @@ pagina <- function(p, contenido, sesion, id = p$paquete) {
   med <- p$medida
   op <- graphics::par(mar = c(4, 1, 3, 1), cex = 1.05)
   on.exit(graphics::par(op))
-  layout(matrix(1:2, 2), heights = c(0.62, 0.38))
+  layout(matrix(1:2, 2), heights = c(0.56, 0.44))
   rob <- ifelse(is.na(filas$alto_riesgo), "unclear", ifelse(filas$alto_riesgo, "high", "not high"))
   etiquetas <- sprintf("%s (%s), n = %s, RoB %s", filas$rotulo, round(filas$fecha), round(filas$ni), rob)
   k <- nrow(filas)
@@ -53,21 +53,21 @@ pagina <- function(p, contenido, sesion, id = p$paquete) {
   graphics::plot.new()
   linea <- function(y, txt) graphics::text(0, y, txt, adj = 0, cex = 1.05)
   linea(0.96, sprintf("Comparison: %s", comparacion_visible(p)))
-  linea(0.83, sprintf("Pooled %s (random effects): %s [95%% CI %s to %s]; prediction interval %s to %s",
+  linea(0.85, sprintf("Pooled %s (random effects): %s [95%% CI %s to %s]; prediction interval %s to %s",
                       med, fmt(escala(med, r$estimacion)), fmt(escala(med, r$ic_inf)), fmt(escala(med, r$ic_sup)),
                       fmt(escala(med, r$ip_inf)), fmt(escala(med, r$ip_sup))))
-  linea(0.70, sprintf("k = %d studies; %s participants; I2 = %s%%; tau2 = %s", r$k, format(round(r$participantes), big.mark = ","),
+  linea(0.74, sprintf("k = %d studies; %s participants; I2 = %s%%; tau2 = %s", r$k, format(round(r$participantes), big.mark = ","),
                       fmt(100 * r$i2, 0), fmt(r$tau2, 3)))
-  linea(0.57, if (med == "RR") sprintf("Decision threshold: risk difference of %s (2 per 100) at a baseline risk of %s per 1,000",
+  linea(0.63, "(I2 comes from Cochran's Q and tau2 from REML; with few studies they can disagree.)")
+  linea(0.52, if (med == "RR") sprintf("Decision threshold: risk difference of %s (2 per 100) at a baseline risk of %s per 1,000",
                                        fmt(p$umbral), round(1000 * p$riesgo_basal))
               else sprintf("Decision threshold: SMD of %s in either direction", fmt(p$umbral)))
-  linea(0.44, sprintf("Context only, not rated: risk of bias high in %d, not high in %d, not reported in %d of %d studies.",
+  linea(0.41, sprintf("Context only, not rated: risk of bias high in %d, not high in %d, not reported in %d of %d studies.",
                       sum(filas$alto_riesgo %in% TRUE), sum(filas$alto_riesgo %in% FALSE), sum(is.na(filas$alto_riesgo)), nrow(filas)))
-  if (sesion == 1L) linea(0.31, sprintf("New studies about to be added: %d, with %s participants.",
+  if (sesion == 1L) linea(0.30, sprintf("New studies about to be added: %d, with %s participants.",
                                         length(p$nuevos_tamanos), paste(round(p$nuevos_tamanos), collapse = ", ")))
-  linea(0.16, "Rate imprecision and inconsistency against the threshold above: 0, -1 or -2 each, with a one-line reason.")
-  if (sesion == 1L) linea(0.03, paste("Forecast, 0-100: how likely is it that your rating of these two domains will change",
-                                       "once the new studies above are added?"))
+  linea(0.17, "Rate imprecision and inconsistency against the threshold above: 0, -1 or -2 each, with a one-line reason.")
+  if (sesion == 1L) linea(0.05, "Forecast (0-100): chance that the two-domain certainty (high minus both) changes once the new studies are added.")
 }
 
 # `filas`: data frame with columns mostrado (identifier printed), paquete (source) and contenido.
@@ -88,9 +88,13 @@ for (panel in c("A", "B")) {
   ids <- clave$paquete[clave$uso == "estudio" & clave$panel == panel]
   rep_ids <- sort(sample(ids, N_REPETIDOS))
   repetidos[[panel]] <- data.frame(panel = panel, paquete = rep_ids)
+  # Session 2 shows every packet under a new random code, shared by the panel,
+  # so no session-2 page can be matched to a session-1 answer by its identifier.
+  codigo_s2 <- stats::setNames(sprintf("%s-%03d", if (panel == "A") "R" else "T", sample(100:999, length(ids))), ids)
   for (ev in 1:3) for (s in 1:2) {
     nombre <- sprintf("panel%s-evaluador%d-sesion%d", panel, ev, s)
-    filas <- data.frame(mostrado = ids, paquete = ids, contenido = c("base", "actualizado")[s])
+    filas <- data.frame(mostrado = if (s == 1L) ids else unname(codigo_s2[ids]), paquete = ids,
+                        contenido = c("base", "actualizado")[s])
     if (s == 2L) filas$contenido[filas$paquete %in% rep_ids] <- "base"
     filas <- filas[sample.int(nrow(filas)), ]
     ordenes[[nombre]] <- data.frame(cuadernillo = nombre, posicion = seq_len(nrow(filas)), filas)
