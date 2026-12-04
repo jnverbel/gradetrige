@@ -18,7 +18,7 @@ The retrospective validations (COVID-NMA, Metapsy) define a certainty change wit
 - **Source.** Open data only, so packets can go to external raters:
   - every Metapsy database whose repository carries the Open Data Commons Attribution licence, each pinned to a commit (`analysis/fuentes/metapsy-bases-commits.csv`);
   - COVID-NMA, 28-day mortality (CC BY 4.0).
-  Six Metapsy databases without a licence file, including adult depression, are left out unless Metapsy confirms their terms.
+  Seven Metapsy databases without a licence file, including adult depression, are left out unless Metapsy confirms their terms.
 - **Meta-analyses.** One per comparison, with at least 4 studies. Study rows follow `analysis/02-olas-metapsy.R`; the year comes from the year column, or else from the study label.
 - **Sample.** One chronological wave per meta-analysis, drawn at random with seed 20261203 (`analysis/30-evaluadores-paquetes.R`). No rater sees two waves of the same evidence, so nothing is remembered from one packet to the next. The draw gave 105 eligible meta-analyses: 10 go to the calibration exercise and 95 to the study.
 - **Two panels.** Panel A gets one wave of each of the 95 study meta-analyses (packets P001 to P095). Panel B gets another wave of the same meta-analyses where one exists (75 packets, Q001 to Q075), drawn after panel A so panel A is unchanged. A rater belongs to one panel only, so no rater sees two waves of the same evidence. In all: 170 study packets. The SHA-256 of every packet is in `analysis/resultados/evaluadores-paquetes-registro.txt`.
@@ -78,7 +78,7 @@ The retrospective validations (COVID-NMA, Metapsy) define a certainty change wit
 | Q-B | engine AUC 0.70 | 0.59 |
 | Q-B head-to-head, non-inferiority -0.05 | engine and raters both 0.75 | 0.22 |
 
-- **Limit of the simulation.** It treats packets as independent; panels A and B share meta-analyses, so the real precision is somewhat lower. The six Metapsy databases without a licence file would add about 40 meta-analyses if Metapsy confirms their terms; that decision is made before registration, and no packet is added after it.
+- **Limit of the simulation.** It treats packets as independent; panels A and B share meta-analyses, so the real precision is somewhat lower. The seven Metapsy databases without a licence file would add about 40 meta-analyses if Metapsy confirms their terms; that decision is made before registration, and no packet is added after it.
 - **Fallback with three raters.** If only three raters are found, panel A alone runs (95 packets). Power then falls to 0.67 for Q-A and 0.71 for Q-B, and the report says so.
 
 ## 7. Order of work
@@ -94,5 +94,5 @@ The retrospective validations (COVID-NMA, Metapsy) define a certainty change wit
 
 - Who the six raters are (or three, with the fallback), how they are recruited, and their payment.
 - Whether the forms run on a shared spreadsheet or on a small form page. The data must stay identical either way.
-- Whether to write to Metapsy about the terms of the six databases without a licence file.
+- Whether to write to Metapsy about the terms of the seven databases without a licence file (draft: `docs/2026-12-03-borrador-correo-metapsy.md`).
 - Whether to add BMJ LNMA waves as a second source. It has published human ratings for each version, which allows a check of the panel against the raters.
