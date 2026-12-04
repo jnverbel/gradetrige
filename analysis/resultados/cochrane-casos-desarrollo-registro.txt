@@ -1,0 +1,19 @@
+fecha: 2026-12-03 20:16:02 -05
+commit: cb3ca6d810ea8594921c5a968b236659b9a38f10
+arbol_con_cambios: TRUE
+commit_revtriage: b0795c08cadcab6f0ef7e20598ab8118a5ff1951
+conjunto: desarrollo
+casos_binarios: 540 (revisiones 151)
+por_origen: instantanea=456, pares_2019=84
+enlazado: 33
+frase_compartida: 2
+sin_frase_en_algun_resumen: 341
+sin_eventos: 0
+version_anterior_sin_frase_unica: 151
+version_posterior_sin_frase_unica: 13
+medida_distinta: 0
+elegibles: 33 de 20 revisiones
+elegibles_por_origen: instantanea=16, pares_2019=17
+sha256_elegibles: 0aa30c5e1c8fdc327764773e1603a76ac33911b773e9bf72c84f41131cb89b55
+sha256_certeza-base: d6255ec79c8f05447f1e938f0043323d94090b2f710136b159fa891b26cdb37a
+sha256_etiquetas-selladas: 496b2e03321701644178ac88f290c001001cb923e0dcf4ce50f9e5229549ce84
