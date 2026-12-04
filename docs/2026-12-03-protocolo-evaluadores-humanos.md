@@ -116,7 +116,7 @@ All analyses are in `analysis/33-evaluadores-analisis.R`, fixed before any respo
 1. Write the sample and packet script; commit; publish the SHA-256 of the packets. Done: panel A in commit 2d05f62, panel B in 716ef70, record 8dccdcf.
 2. Write the size simulation; commit. Done.
 3. Fix the analysis and the booklets. Done.
-   - The analysis is in `analysis/33-evaluadores-analisis.R` and the booklets in `analysis/32-evaluadores-cuadernillos.R`, with the corrections of two clean reviews in commits a85e8d4 and 90cfd0e; the booklets are recorded in dddc9c9.
+   - The analysis is in `analysis/33-evaluadores-analisis.R` and the booklets in `analysis/32-evaluadores-cuadernillos.R`, with the corrections of three clean reviews in commits a85e8d4, 90cfd0e and 05d4aac; the booklets and the control are recorded in 11384ee.
    - A rehearsal on simulated responses runs end to end, including empty cells.
    - A control in which the consensus equals the engine (`--control`) gives an engine AUC of 0.80 with 45 of 150 changes, and no consensus change on the repeats, so the code measures what it claims. It is recorded in `analysis/resultados/evaluadores-control.txt`.
    - The input checks stop the run, with a message, on a forecast that is not a number from 0 to 100 and on a missing consensus row or column (checked by hand with deliberately bad files; that check is not recorded).
