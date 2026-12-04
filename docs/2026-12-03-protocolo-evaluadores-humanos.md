@@ -34,7 +34,6 @@ The retrospective validations (COVID-NMA, Metapsy) define a certainty change wit
 - **Raters.** Six methodologists, three per panel, who have built at least five GRADE evidence profiles or have formal GRADE Working Group training. Recruited and paid by the study lead. None of them has seen the engine's output or code.
 - **Session 1, baseline only.** For each wave, in random order:
   - the level (0, -1, -2) for imprecision and for inconsistency, with a one-line reason;
-  - the resulting certainty, starting from high for randomised evidence;
   - a forecast from 0 to 100: «How likely is the certainty of this outcome to change once studies with these sample sizes are added?».
   The forecast is shown only the number and size of the new studies, the same information the engine gets.
 - **Session 2, at least two weeks later, update only.** The same ratings on the updated evidence, in a new random order, without the session 1 answers at hand.
@@ -44,15 +43,16 @@ The retrospective validations (COVID-NMA, Metapsy) define a certainty change wit
 ## 5. Outcomes and analysis
 
 **Q-A, agreement (primary):**
-- **Statistic.** Linear-weighted kappa between the engine and each rater on certainty from the two domains, averaged over raters, minus the mean pairwise kappa among raters. Updated evidence (session 2).
+- **Two-domain certainty.** For raters and engine alike: high (4) plus the imprecision and inconsistency levels, floored at very low (1). Risk of bias is printed for context and enters neither side, so no rater can translate it differently.
+- **Statistic.** Linear-weighted kappa between the engine and each rater on two-domain certainty, averaged over raters, minus the mean pairwise kappa among raters. Updated evidence (session 2).
 - **Hypothesis.** Non-inferiority: the lower bound of the 95% CI of the difference is above -0.10.
 - **CI.** Bootstrap with B = 2000, resampling meta-analyses (clusters) and, within each replicate, the rater set.
 - **Secondary.** The same statistic per domain and at baseline (session 1); per-rater kappas; and how often the engine's reason matches the rater's reason when both downgrade.
 
 **Q-B, anticipation (primary):**
-- **Event.** The consensus certainty of the update differs from the consensus certainty of the baseline.
+- **Event.** The consensus two-domain certainty of the update differs from that of the baseline.
 - **Predictors.**
-  - The engine, from the baseline: `1 - p_certainty[baseline]`, with the profile fixed to the consensus baseline certainty, as in `analysis/22-cochrane-motor.R`.
+  - The engine, from the baseline: `1 - p_certainty[baseline]` from `surveil_outcome()`, starting from its own two-domain baseline (both sides rate the same two domains, so no calibration to the raters is needed).
   - The raters' mean forecast.
   - Each rater's forecast.
   - The comparators of the retrospective analysis: the probability the CI crosses the threshold, and the ratio of new to existing participants and of new to existing studies.
@@ -61,6 +61,7 @@ The retrospective validations (COVID-NMA, Metapsy) define a certainty change wit
 - **Secondary.** Calibration (intercept and slope), Brier skill score, and sensitivity and specificity at the threshold fixed in the retrospective protocol.
 
 **Analysis rules:**
+- **Engine configuration.** Default rules, `target = "mid"`, with the thresholds printed in each packet: an SMD of 0.24 (Metapsy) and a risk difference of 0.02 at the pooled control-arm risk (COVID-NMA), as in `analysis/03-vigilancia.R`. No other setting.
 - **Resampling.** The two panels share meta-analyses, so the primary bootstrap resamples meta-analyses (each with its one or two packets), with seed 20261203. As a sensitivity analysis, it resamples source databases instead, since meta-analyses from one database share a population.
 - **Q-A across panels.** Kappas are computed within each panel (engine against that panel's raters, and among them) and averaged with weights equal to the number of packets.
 - **Missing data.** None is imputed. A wave that a rater leaves unrated drops from that rater's pairs only.
@@ -85,10 +86,11 @@ The retrospective validations (COVID-NMA, Metapsy) define a certainty change wit
 
 1. Write the sample and packet script; commit; publish the SHA-256 of the packets. Done: panel A in commit 2d05f62, panel B in 716ef70, record 8dccdcf.
 2. Write the size simulation; commit. Done: commits 7fa9613, 716ef70, 74e0efa.
-3. Register this protocol on OSF with the engine commit and the packet hashes.
-4. Recruit the raters and run the calibration exercise.
-5. Run session 1, then session 2 after two weeks, then the consensus.
-6. Run the engine once on the 170 packets from the registered commit; run the registered analysis.
+3. Fix the analysis and the booklets. Done: `analysis/32-evaluadores-cuadernillos.R` and `analysis/33-evaluadores-analisis.R` (commit 91bfa8d), booklets recorded in 82c1af3. A rehearsal on simulated responses runs end to end; a control in which the consensus equals the engine gives AUC 0.82 with 49 of 170 changes, so the code measures what it claims.
+4. Register this protocol on OSF with the engine commit, the packet hashes and the booklet hashes.
+5. Recruit the raters and run the calibration exercise.
+6. Run session 1, then session 2 after two weeks, then the consensus.
+7. Run the engine once on the 170 packets from the registered commit; run the registered analysis.
 
 ## 8. Decisions for the study lead
 
