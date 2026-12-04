@@ -177,7 +177,7 @@ tab <- table(factor(motivo, levels = c("enlazado", "frase_compartida", "sin_fras
 registro <- c(
   sprintf("fecha: %s", format(Sys.time(), "%Y-%m-%d %H:%M:%S %Z")),
   sprintf("commit: %s", git("rev-parse", "HEAD")),
-  sprintf("arbol_con_cambios: %s", length(git("status", "--porcelain", "--", "analysis", "R", "src", "inst")) > 0),
+  sprintf("arbol_con_cambios: %s", length(git("status", "--porcelain", "--", "analysis", "R", "src", "inst", "':!analysis/resultados'")) > 0),
   sprintf("commit_revtriage: %s", en_rt(git("rev-parse", "HEAD"))),
   sprintf("conjunto: %s", CONJUNTO),
   sprintf("casos_binarios: %d (revisiones %d)", nrow(casos), length(unique(casos$review_id))),
