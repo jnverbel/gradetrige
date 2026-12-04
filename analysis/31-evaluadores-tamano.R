@@ -1,4 +1,6 @@
 # Blinded rater study: precision and power by simulation (protocol section 6).
+# Q-B also reports the power of the absolute test: the engine's AUC with a
+# 95% lower bound above 0.60.
 # Same estimators and resampling as the registered analysis: packet bootstrap,
 # AUC difference (engine minus the raters' mean forecast) for Q-B, and the
 # kappa difference (mean engine-rater minus mean rater-rater, linear weights)
@@ -36,10 +38,11 @@ sim_qb <- function(auc_motor, auc_humano, rho = 0.4) {
     z <- stats::rnorm(N); e1 <- stats::rnorm(N); e2 <- stats::rnorm(N)
     sm <- d_m * y + sqrt(rho) * z + sqrt(1 - rho) * e1
     sh <- d_h * y + sqrt(rho) * z + sqrt(1 - rho) * e2
-    ic_boot(N, function(i) auc(sm[i], y[i]) - auc(sh[i], y[i]))
+    r <- replicate(BOOT, { i <- sample.int(N, N, replace = TRUE); c(auc(sm[i], y[i]) - auc(sh[i], y[i]), auc(sm[i], y[i])) })
+    c(stats::quantile(r[1, ], c(0.025, 0.975), na.rm = TRUE), stats::quantile(r[2, ], 0.025, na.rm = TRUE))
   })
   c(semiancho = mean((lo[2, ] - lo[1, ]) / 2), potencia_no_inferior = mean(lo[1, ] > -0.05),
-    potencia_superior = mean(lo[1, ] > 0))
+    potencia_superior = mean(lo[1, ] > 0), potencia_auc_motor_sobre_060 = mean(lo[3, ] > 0.60))
 }
 
 # Q-A. A latent certainty per packet; each rater and the engine read it with noise and cut it into 4 levels.
@@ -71,8 +74,9 @@ cat(sprintf("paquetes: %d; prevalencia supuesta: %.2f; simulaciones: %d; remuest
 cat("Q-B, diferencia de AUC (margen -0.05):\n"); print(round(qb, 3))
 cat("\nQ-A, diferencia de kappa (margen -0.10):\n"); print(round(qa, 3))
 dir.create("analysis/resultados", showWarnings = FALSE)
-utils::write.csv(rbind(data.frame(pregunta = "Q-B", escenario = rownames(qb), qb, row.names = NULL, check.names = FALSE)[, 1:5],
+utils::write.csv(rbind(data.frame(pregunta = "Q-B", escenario = rownames(qb), qb, row.names = NULL, check.names = FALSE),
                        data.frame(pregunta = "Q-A", escenario = rownames(qa), semiancho = qa[, "semiancho"],
                                   potencia_no_inferior = qa[, "potencia_no_inferior"], potencia_superior = NA,
+                                  potencia_auc_motor_sobre_060 = NA,
                                   row.names = NULL)),
                  file.path("analysis", "resultados", sprintf("evaluadores-tamano-%d.csv", N)), row.names = FALSE)

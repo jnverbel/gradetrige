@@ -17,6 +17,9 @@
 # packet cannot be looked up. Each packet holds the baseline rows, the new
 # rows and the pooled summaries; the engine is not run here.
 #
+# Panels. Panel A gets one wave per meta-analysis; panel B, another wave of
+# the same meta-analyses where one exists (see below).
+#
 # Usage, from the repository root: Rscript analysis/30-evaluadores-paquetes.R
 
 suppressPackageStartupMessages({
@@ -100,8 +103,7 @@ resumen_meta <- function(x, medida) {
              ip_inf = m$pi_lo, ip_sup = m$pi_hi, i2 = m$i2, tau2 = m$tau2)
 }
 huellas <- character(0)
-for (i in seq_len(nrow(elegidas))) {
-  o <- elegidas[i, ]
+escribir <- function(o) {
   e <- ens[ens$grupo == o$grupo, ]
   e <- e[order(e$fecha, e$estudio), ]
   e$rotulo <- sprintf("Study %d", seq_len(nrow(e)))
@@ -118,8 +120,26 @@ for (i in seq_len(nrow(elegidas))) {
   )
   ruta <- file.path(salida, "paquetes", paste0(o$paquete, ".rds"))
   saveRDS(paquete, ruta)
-  huellas[o$paquete] <- digest(file = ruta, algo = "sha256")
+  digest(file = ruta, algo = "sha256")
 }
+elegidas$panel <- "A"
+for (i in seq_len(nrow(elegidas))) huellas[elegidas$paquete[i]] <- escribir(elegidas[i, ])
+
+# Panel B: a second set of three raters gets another wave of each study
+# meta-analysis that has one, drawn after panel A so panel A is unchanged.
+# No rater sees two waves of the same meta-analysis; the two panels do.
+otra_ola <- function(g, ya) {
+  o <- olas[olas$grupo == g & olas$fecha_ola != ya, ]
+  if (!nrow(o)) return(NULL)
+  o[sample.int(nrow(o), 1L), ]
+}
+est_a <- elegidas[elegidas$uso == "estudio", ]
+panel_b <- do.call(rbind, lapply(seq_len(nrow(est_a)), function(i) otra_ola(est_a$grupo[i], est_a$fecha_ola[i])))
+panel_b <- panel_b[sample.int(nrow(panel_b)), ]
+panel_b$uso <- "estudio"; panel_b$panel <- "B"
+panel_b$paquete <- sprintf("Q%03d", seq_len(nrow(panel_b)))
+for (i in seq_len(nrow(panel_b))) huellas[panel_b$paquete[i]] <- escribir(panel_b[i, ])
+elegidas <- rbind(elegidas, panel_b)
 # The key that links packets to their sources stays out of git with the packets.
 utils::write.csv(elegidas, file.path(salida, "clave-paquetes.csv"), row.names = FALSE)
 
@@ -132,7 +152,8 @@ registro <- c(
           length(git("status", "--porcelain", "--", "analysis", "R", "src", "inst", "':!analysis/resultados'")) > 0),
   sprintf("semilla: %d", SEMILLA),
   sprintf("metaanalisis_elegibles: %d (olas %d)", length(grupos), nrow(olas)),
-  sprintf("paquetes_estudio: %d; paquetes_calibracion: %d", sum(est), sum(!est)),
+  sprintf("paquetes_estudio: %d (panel A %d, panel B %d); paquetes_calibracion: %d", sum(est),
+          sum(est & elegidas$panel == "A"), sum(elegidas$panel == "B"), sum(!est)),
   sprintf("por_fuente_estudio: %s", paste(names(table(sub(" \\|.*", "", elegidas$grupo[est]))),
                                           table(sub(" \\|.*", "", elegidas$grupo[est])), sep = "=", collapse = ", ")),
   sprintf("k_base_mediana: %s; k_nuevos_mediana: %s", stats::median(elegidas$k_base[est]), stats::median(elegidas$k_nuevos[est])),
