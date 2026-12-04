@@ -12,7 +12,7 @@ source("analysis/lib-metricas.R")   # auc()
 set.seed(20261203)
 a <- commandArgs(TRUE)
 N <- if (length(a)) as.integer(a[1]) else 95L
-SIMS <- 400L; BOOT <- 400L; PREV <- 0.31
+SIMS <- 1000L; BOOT <- 400L; PREV <- 0.31
 
 kappa_lineal <- function(a, b, niveles = 4L) {
   w <- 1 - abs(outer(seq_len(niveles), seq_len(niveles), "-")) / (niveles - 1)
@@ -31,13 +31,15 @@ ic_boot <- function(n, f) {
 }
 
 # Q-B. Binormal scores; AUC = pnorm(d / sqrt(2)). Engine and raters share part of their noise.
-sim_qb <- function(auc_motor, auc_humano, rho = 0.4) {
+# `error`: share of packets whose observed event is flipped (consensus noise between sessions).
+sim_qb <- function(auc_motor, auc_humano, rho = 0.4, error = 0) {
   d_m <- sqrt(2) * stats::qnorm(auc_motor); d_h <- sqrt(2) * stats::qnorm(auc_humano)
   lo <- replicate(SIMS, {
     y <- stats::rbinom(N, 1, PREV) == 1
     z <- stats::rnorm(N); e1 <- stats::rnorm(N); e2 <- stats::rnorm(N)
     sm <- d_m * y + sqrt(rho) * z + sqrt(1 - rho) * e1
     sh <- d_h * y + sqrt(rho) * z + sqrt(1 - rho) * e2
+    y <- xor(y, stats::runif(N) < error)
     r <- replicate(BOOT, { i <- sample.int(N, N, replace = TRUE); c(auc(sm[i], y[i]) - auc(sh[i], y[i]), auc(sm[i], y[i])) })
     c(stats::quantile(r[1, ], c(0.025, 0.975), na.rm = TRUE), stats::quantile(r[2, ], 0.025, na.rm = TRUE))
   })
@@ -63,7 +65,9 @@ qb <- rbind(
   "motor 0.75, humanos 0.75" = sim_qb(0.75, 0.75),
   "motor 0.75, humanos 0.70" = sim_qb(0.75, 0.70),
   "motor 0.80, humanos 0.70" = sim_qb(0.80, 0.70),
-  "motor 0.70, humanos 0.75" = sim_qb(0.70, 0.75)
+  "motor 0.70, humanos 0.75" = sim_qb(0.70, 0.75),
+  "motor 0.75, error de la verdad 10%" = sim_qb(0.75, 0.75, error = 0.10),
+  "motor 0.75, error de la verdad 20%" = sim_qb(0.75, 0.75, error = 0.20)
 )
 qa <- rbind(
   "motor igual a un evaluador" = sim_qa(0.5, 0.5),
@@ -74,8 +78,8 @@ cat(sprintf("paquetes: %d; prevalencia supuesta: %.2f; simulaciones: %d; remuest
 cat("Q-B, diferencia de AUC (margen -0.05):\n"); print(round(qb, 3))
 cat("\nQ-A, diferencia de kappa (margen -0.10):\n"); print(round(qa, 3))
 dir.create("analysis/resultados", showWarnings = FALSE)
-utils::write.csv(rbind(data.frame(pregunta = "Q-B", escenario = rownames(qb), qb, row.names = NULL, check.names = FALSE),
-                       data.frame(pregunta = "Q-A", escenario = rownames(qa), semiancho = qa[, "semiancho"],
+utils::write.csv(rbind(data.frame(pregunta = "Q-B", escenario = rownames(qb), kappa_entre_evaluadores = NA, qb, row.names = NULL, check.names = FALSE),
+                       data.frame(pregunta = "Q-A", escenario = rownames(qa), kappa_entre_evaluadores = qa[, "kappa_entre_evaluadores"], semiancho = qa[, "semiancho"],
                                   potencia_no_inferior = qa[, "potencia_no_inferior"], potencia_superior = NA,
                                   potencia_auc_motor_sobre_060 = NA,
                                   row.names = NULL)),
