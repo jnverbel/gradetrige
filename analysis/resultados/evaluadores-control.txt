@@ -1,0 +1,8 @@
+fecha: 2026-12-04 04:31:14 -05
+commit: 90cfd0ed5f0514f9122446fd9bbea6016f9ce09e
+arbol_con_cambios: FALSE
+control: consenso igual al motor; evaluadores simulados con ruido (no son datos)
+Q-A (sesion 2): diferencia de kappa 0.105 [0.053, 0.155]; no inferior (limite > -0.10): TRUE
+Q-B: AUC del motor 0.803 [0.731, 0.872]; sobre 0.60: TRUE; eventos 45 de 150
+Repetibilidad: la certeza de un evaluador cambia sin evidencia nueva en 0.491 de los repetidos (rango 0.200-0.700); el consenso, en 0.000
+direccion_deseable: paquetes Metapsy 154, con certeza distinta entre higher y lower (base o actualizacion): 0
