@@ -1,5 +1,5 @@
-fecha: 2026-12-04 04:31:14 -05
-commit: 90cfd0ed5f0514f9122446fd9bbea6016f9ce09e
+fecha: 2026-12-04 04:40:36 -05
+commit: 05d4aaca212209d02d218e3c7a1ff473cfc8ad06
 arbol_con_cambios: FALSE
 control: consenso igual al motor; evaluadores simulados con ruido (no son datos)
 Q-A (sesion 2): diferencia de kappa 0.105 [0.053, 0.155]; no inferior (limite > -0.10): TRUE
