@@ -1,8 +1,0 @@
-"pregunta","escenario","semiancho","potencia_no_inferior","potencia_superior"
-"Q-B","motor 0.75, humanos 0.75",0.066264266341148,0.3175,0.0275
-"Q-B","motor 0.75, humanos 0.70",0.0678041355252437,0.8,0.31
-"Q-B","motor 0.80, humanos 0.70",0.0663185601679947,0.995,0.8625
-"Q-B","motor 0.70, humanos 0.75",0.0681538647092817,0.03,0
-"Q-A","motor igual a un evaluador",0.0428042183524402,0.9875,NA
-"Q-A","motor algo peor",0.0465726777860731,0.76,NA
-"Q-A","motor claramente peor",0.0536313888405873,0.0225,NA
