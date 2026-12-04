@@ -1,0 +1,26 @@
+fecha: 2026-12-03 20:09:55 -05
+commit: efe284ed96d04eb4564a53e344c02eee6f6e31f4
+arbol_con_cambios: TRUE
+modo: desarrollo (150 revisiones de viabilidad)
+
+== adelante (principal)
+desenlaces_enlazados: 3
+desenlaces_con_estudios_nuevos (conjunto principal): 2
+revisiones: 3
+excluidos_contexto_distinto: 8
+excluidos_frase_posterior_compartida: 2
+excluidos_sin_candidato_posterior: 4
+excluidos_sin_enlace_unico_instantanea: 10
+sha256_adelante-elegibles: 677a35c896fe0599ed905b7e9282e58ac89bab43566f74dc35352f95036083d7
+sha256_adelante-certeza-base: f65ae23e3bb0c7e015d00296330bd3cfdc9a8608f332580c0311b10a73722fcc
+sha256_adelante-etiquetas-selladas: 13cd50919f78eca624add0d9ab80ec92000954943253d52ffc4006f01cc0d80d
+
+== atras (secundario)
+desenlaces_enlazados: 1
+excluidos_sin_enlace_unico_instantanea: 30
+excluidos_sin_frase_en_version_anterior: 29
+excluidos_sin_frase_o_datos_en_instantanea: 7
+excluidos_version_anterior_no_reproducida: 13
+sha256_atras-elegibles: 50efb45dbbf93afcb943e21389fb5eec8205eff069ac866b07d36882842611c5
+sha256_atras-certeza-base: ed71bc417a4d71608a2e05f35637ecdde7d204358df635c0cea7f17e6fb2d894
+sha256_atras-etiquetas-selladas: 78046d09aca6f42056074361ee4c039827c491c6c5489a80d92548a1f220b2cf
