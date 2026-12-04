@@ -50,11 +50,12 @@ pagina <- function(p, sesion) {
   linea(0.52, if (med == "RR") sprintf("Decision threshold: risk difference of %s (2 per 100) at a baseline risk of %s per 1,000",
                                        fmt(p$umbral), round(1000 * p$riesgo_basal))
               else sprintf("Decision threshold: SMD of %s in either direction", fmt(p$umbral)))
-  linea(0.38, sprintf("Risk of bias (stated, not to be rated): high %d, not high %d, not reported %d of %d studies. Indirectness and publication bias: not serious.",
+  linea(0.38, sprintf("Context only, not rated: risk of bias high in %d, not high in %d, not reported in %d of %d studies.",
                       sum(filas$alto_riesgo %in% TRUE), sum(filas$alto_riesgo %in% FALSE), sum(is.na(filas$alto_riesgo)), nrow(filas)))
   if (sesion == 1L) linea(0.20, sprintf("New studies about to be added: %d, with %s participants.",
                                         length(p$nuevos_tamanos), paste(round(p$nuevos_tamanos), collapse = ", ")))
-  linea(0.05, "Rate: imprecision (0, -1, -2), inconsistency (0, -1, -2), resulting certainty; reason in one line.")
+  linea(0.05, sprintf("Rate imprecision and inconsistency against the threshold above: 0, -1 or -2 each, with a one-line reason.%s",
+                      if (sesion == 1L) " Then the forecast (0-100)." else ""))
 }
 
 cuadernillo <- function(ids, sesion, ruta) {
