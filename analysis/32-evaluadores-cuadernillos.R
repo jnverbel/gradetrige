@@ -90,7 +90,7 @@ for (panel in c("A", "B")) {
   repetidos[[panel]] <- data.frame(panel = panel, paquete = rep_ids)
   # Session 2 shows every packet under a new random code, shared by the panel,
   # so no session-2 page can be matched to a session-1 answer by its identifier.
-  codigo_s2 <- stats::setNames(sprintf("%s-%03d", if (panel == "A") "R" else "T", sample(100:999, length(ids))), ids)
+  codigo_s2 <- stats::setNames(sprintf("%s%03d", if (panel == "A") "R" else "T", sample(100:999, length(ids))), ids)
   for (ev in 1:3) for (s in 1:2) {
     nombre <- sprintf("panel%s-evaluador%d-sesion%d", panel, ev, s)
     filas <- data.frame(mostrado = if (s == 1L) ids else unname(codigo_s2[ids]), paquete = ids,

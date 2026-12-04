@@ -12,7 +12,7 @@
 #   codigo (the identifier printed in that booklet), imprecision, inconsistencia
 #   (0, -1, -2; empty if not rated), razon_imprecision, razon_inconsistencia
 #   and, in session 1, pronostico (a number from 0 to 100).
-#   Session-2 booklets print a new code per packet, so codes are mapped back
+#   Session-2 booklets print a new code per packet (R123 in panel A, T123 in panel B), so codes are mapped back
 #   to packets through cuadernillos/ordenes.csv.
 # Consensus: analysis/data/evaluadores/respuestas/consenso.csv with columns
 #   paquete, sesion, imprecision, inconsistencia, one row per study packet and
@@ -117,6 +117,8 @@ valido <- function(x) all(is.na(x) | x %in% c(0, -1, -2))
 falla <- function(...) stop(sprintf(...), call. = FALSE)
 for (nm in names(resp)) {
   x <- resp[[nm]]; o <- ordenes[ordenes$cuadernillo == nm, ]
+  necesarias <- c("codigo", "imprecision", "inconsistencia", if (sesion_de(nm) == 1L) "pronostico")
+  if (length(setdiff(necesarias, names(x)))) falla("%s: missing columns: %s", nm, paste(setdiff(necesarias, names(x)), collapse = ", "))
   if (anyDuplicated(x$codigo)) falla("%s: duplicated codes", nm)
   if (!setequal(x$codigo, o$mostrado)) falla("%s: codes do not match the booklet", nm)
   if (!valido(x$imprecision) || !valido(x$inconsistencia)) falla("%s: levels must be 0, -1, -2 or empty", nm)
@@ -129,6 +131,7 @@ for (nm in names(resp)) {
   x$paquete <- o$paquete[match(x$codigo, o$mostrado)]
   resp[[nm]] <- x
 }
+if (length(setdiff(c("paquete", "sesion", "imprecision", "inconsistencia"), names(cons)))) falla("consensus: missing columns")
 if (!valido(cons$imprecision) || !valido(cons$inconsistencia)) falla("consensus: levels must be 0, -1, -2 or empty")
 if (anyDuplicated(cons[c("paquete", "sesion")])) falla("consensus: duplicated rows")
 falta <- setdiff(c(paste(estudio$paquete, 1), paste(estudio$paquete, 2)), paste(cons$paquete, cons$sesion))
@@ -178,8 +181,8 @@ acuerdo <- function(niveles, quitar = NULL) function(d) {
   })
   # A panel whose kappa cannot be computed in a replicate drops from that replicate's weights.
   pond <- function(v) { ok <- !is.na(v); if (!any(ok)) NA_real_ else sum(por_panel["n", ok] * v[ok]) / sum(por_panel["n", ok]) }
-  c(kappa_motor_evaluador = pond(por_panel["er", ]), kappa_entre_evaluadores = pond(por_panel["rr", ]),
-    dif_kappa = pond(por_panel["er", ] - por_panel["rr", ]))
+  er <- pond(por_panel["er", ]); rr <- pond(por_panel["rr", ])
+  c(kappa_motor_evaluador = er, kappa_entre_evaluadores = rr, dif_kappa = er - rr)
 }
 por_evaluador <- function(d) {
   unlist(lapply(split(d, d$panel), function(x) sapply(c("r1", "r2", "r3"), function(j) kappa_lineal(x$motor, x[[j]], 1:4))))

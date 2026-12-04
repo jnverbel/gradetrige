@@ -47,7 +47,7 @@ The retrospective validations (COVID-NMA, Metapsy) define a certainty change wit
   The packet shows only the number and size of the new studies, the same information the engine gets.
 - **Session-1 consensus.** Each panel agrees on a consensus for every packet by discussion after all its session-1 ratings are locked. The consensus is locked before any session-2 booklet is sent, so it cannot be influenced by the update.
 - **Session 2, at least two weeks later.** The same two ratings on the updated evidence (or on the baseline, for the repeats), in a new random order.
-  - Every packet carries a new random code in session 2 (R-nnn in panel A, T-nnn in panel B), so no page can be matched to a session-1 answer by its identifier.
+  - Every packet carries a new random code in session 2 (R followed by three digits in panel A, T in panel B), so no page can be matched to a session-1 answer by its identifier.
   - Session-1 booklets and response files are returned before session 2 and raters are asked not to keep copies. A rater who remembers a packet may still recognise a repeat (for example, by the new study that was announced and is missing); repeatability may then be underestimated, and the report says so.
 - **Session-2 consensus, anchored.** Each panel then meets with its locked session-1 consensus in view and answers, packet by packet: «given our baseline rating, do the updated data change the rating of either domain?». This is how a review team updates in practice, and it keeps disagreements between sessions from being counted as changes. The independent session-2 ratings, made blind to session 1, still serve Q-A.
 - **Independence.** Raters work alone until their ratings are locked. The independent ratings serve Q-A; the consensus serves as the truth for Q-B.
@@ -93,7 +93,7 @@ All analyses are in `analysis/33-evaluadores-analisis.R`, fixed before any respo
 ## 6. Size
 
 - **Basis.** In Metapsy, 60 of 193 engine-defined waves changed (31%); the simulation assumes that rate. The rate under human ratings is unknown.
-- **Simulation.** `analysis/31-evaluadores-tamano.R`: 1000 data sets by 400 bootstrap replicates, run at commit a52238d, results in `analysis/resultados/evaluadores-tamano-{150,85}.csv`. The simulated raters agree among themselves with a weighted kappa of about 0.57. Power with the 150 session-2 packets:
+- **Simulation.** `analysis/31-evaluadores-tamano.R`: 1000 data sets by 400 bootstrap replicates, results committed in 2fbb4ab (the simulation code is unchanged since a85e8d4), results in `analysis/resultados/evaluadores-tamano-{150,85}.csv`. The simulated raters agree among themselves with a weighted kappa of about 0.57. Power with the 150 session-2 packets:
 
 | Question | Scenario | Power |
 |---|---|---|
@@ -119,7 +119,7 @@ All analyses are in `analysis/33-evaluadores-analisis.R`, fixed before any respo
    - The analysis is in `analysis/33-evaluadores-analisis.R` and the booklets in `analysis/32-evaluadores-cuadernillos.R`, with the corrections of two clean reviews in commits a85e8d4 and 90cfd0e; the booklets are recorded in dddc9c9.
    - A rehearsal on simulated responses runs end to end, including empty cells.
    - A control in which the consensus equals the engine (`--control`) gives an engine AUC of 0.80 with 45 of 150 changes, and no consensus change on the repeats, so the code measures what it claims. It is recorded in `analysis/resultados/evaluadores-control.txt`.
-   - The input checks stop the run, with a message, on a forecast that is not a number from 0 to 100 and on a missing consensus row (checked with deliberately bad files).
+   - The input checks stop the run, with a message, on a forecast that is not a number from 0 to 100 and on a missing consensus row or column (checked by hand with deliberately bad files; that check is not recorded).
 4. Register this protocol on OSF with the engine commit, the packet hashes and the booklet hashes.
 5. Recruit the raters and run the calibration exercise.
 6. Run session 1; lock its consensus; send session 2 after at least two weeks; form its consensus.
