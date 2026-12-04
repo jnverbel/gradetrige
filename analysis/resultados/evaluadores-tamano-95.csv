@@ -1,8 +1,8 @@
-"pregunta","escenario","semiancho","potencia_no_inferior","potencia_superior"
-"Q-B","motor 0.75, humanos 0.75",0.118832661785314,0.115,0.02
-"Q-B","motor 0.75, humanos 0.70",0.124102369677142,0.41,0.145
-"Q-B","motor 0.80, humanos 0.70",0.118357395227193,0.725,0.38
-"Q-B","motor 0.70, humanos 0.75",0.123665481293168,0.03,0.005
-"Q-A","motor igual a un evaluador",0.076466664172349,0.6725,NA
-"Q-A","motor algo peor",0.0814376809313502,0.3875,NA
-"Q-A","motor claramente peor",0.0944531317092951,0.0475,NA
+"pregunta","escenario","semiancho","potencia_no_inferior","potencia_superior","potencia_auc_motor_sobre_060"
+"Q-B","motor 0.75, humanos 0.75",0.118832661785314,0.115,0.02,0.71
+"Q-B","motor 0.75, humanos 0.70",0.124102369677142,0.41,0.145,0.755
+"Q-B","motor 0.80, humanos 0.70",0.118357395227193,0.725,0.38,0.955
+"Q-B","motor 0.70, humanos 0.75",0.123665481293168,0.03,0.005,0.4
+"Q-A","motor igual a un evaluador",0.076466664172349,0.6725,NA,NA
+"Q-A","motor algo peor",0.0814376809313502,0.3875,NA,NA
+"Q-A","motor claramente peor",0.0944531317092951,0.0475,NA,NA
