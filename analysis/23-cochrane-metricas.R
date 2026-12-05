@@ -84,6 +84,8 @@ if (FUENTE == "tabla") {
     auc_dos_dominios = auc(z$p_cambio_certeza, z$y_dos),
     auc_dos_cambio_ic = auc(z$p_cambio_ic, z$y_dos),
     auc_dos_razon_participantes = auc(z$razon_participantes, z$y_dos),
+    dif_auc_dos_vs_razon_participantes = auc(z$p_cambio_certeza, z$y_dos) - auc(z$razon_participantes, z$y_dos),
+    dif_auc_dos_vs_cambio_ic = auc(z$p_cambio_certeza, z$y_dos) - auc(z$p_cambio_ic, z$y_dos),
     auc_dos_cambio_motor_observado = auc(as.numeric((z$imp_motor_posterior + z$inc_motor_posterior) !=
                                                       (z$imp_motor_base + z$inc_motor_base)), z$y_dos),
     kappa_imprecision_base = kap(-z$imp_motor_base, z$base_imprecision),

@@ -28,6 +28,10 @@
 # full-text PDFs (analysis/24-cochrane-pdf.R, lib-cochrane-sof.R) instead of the
 # abstracts, and also keeps the levels each version's footnotes give per domain;
 # its outputs go to <conjunto>-tabla/ and a registro with the same suffix.
+# In that mode a third origin joins the two above:
+#   "reconstruida": the version before the 2019 snapshot version -> the
+#                   snapshot version, the earlier data rebuilt from study years
+#                   (lib-cochrane-reconstruida.R, protocol section 4)
 # "desarrollo" uses the Revtriage development reviews only; "confirmatorio"
 # its validation and final reviews, minus the 150 feasibility reviews.
 
@@ -37,6 +41,7 @@ suppressPackageStartupMessages({
 })
 source("analysis/lib-cochrane.R")
 source("analysis/lib-cochrane-sof.R")
+source("analysis/lib-cochrane-reconstruida.R")
 
 arg <- function(flag, default) {
   a <- commandArgs(TRUE); i <- match(flag, a)
@@ -72,6 +77,11 @@ p19$origen <- "pares_2019"; p19$ver_a <- p19$from_version; p19$ver_b <- p19$to_v
 cols <- c("case_id", "review_id", "set", "later_analysis", "type", "k_prev", "k_new", "n_new",
           "retained", "origen", "ver_a", "ver_b", "pair")
 casos <- rbind(ins[cols], p19[cols])
+filas_rec <- NULL
+if (FUENTE == "tabla") {
+  rec <- casos_reconstruidos(RT, ST)
+  casos <- rbind(casos, rec$casos[cols]); filas_rec <- rec$filas; rm(rec)
+}
 casos <- casos[casos$type == "DICH", ]
 casos <- if (CONJUNTO == "desarrollo") casos[casos$set == "development", ] else
   casos[casos$set != "development" & !casos$review_id %in% muestra_viab, ]
@@ -117,6 +127,10 @@ if (nrow(cp)) {
   }))
 }
 filas_de <- function(caso, cual) {
+  if (caso$origen == "reconstruida") {
+    x <- filas_rec[filas_rec$clave == caso$case_id, ]
+    return(if (cual == "a") x[!x$nueva, ] else x)
+  }
   if (caso$origen == "instantanea") {
     if (cual == "a") snap[snap$clave == caso$case_id, ] else posteriores[posteriores$clave == caso$later_analysis, ]
   } else {

@@ -30,13 +30,23 @@
 # Every variant is reported. The confirmatory set is never read here.
 #
 # Usage, from the repository root: Rscript analysis/25-cochrane-ajuste.R
+#
+# Confirmatory mode (docs/2026-12-04-plan-confirmatorio-cochrane-tablas.md):
+#   Rscript analysis/25-cochrane-ajuste.R --conjunto confirmatorio
+# runs only the two configurations fixed by the plan, rd_1pct (primary, the
+# untuned engine, also run by 22-cochrane-motor.R) and rr_075 (secondary, the
+# development choice), both with i2_pi; nothing is chosen. Each measure gets a
+# 95% interval by bootstrap over reviews.
 
 suppressPackageStartupMessages({
   pkgload::load_all(".", quiet = TRUE)
   library(digest)
 })
 source("analysis/lib-metricas.R")
-dir_c <- file.path("analysis", "data", "cochrane", "desarrollo-tabla")
+a <- commandArgs(TRUE); i <- match("--conjunto", a)
+CONJUNTO <- if (is.na(i)) "desarrollo" else a[i + 1L]
+if (!CONJUNTO %in% c("desarrollo", "confirmatorio")) stop("--conjunto desarrollo|confirmatorio", call. = FALSE)
+dir_c <- file.path("analysis", "data", "cochrane", paste0(CONJUNTO, "-tabla"))
 eleg <- readRDS(file.path(dir_c, "elegibles.rds"))
 base <- readRDS(file.path(dir_c, "certeza-base.rds"))
 sello <- readRDS(file.path(dir_c, "etiquetas-selladas.rds"))
@@ -86,6 +96,45 @@ corre <- function(v) {
                imp0 = -r0$domains$imprecision, inc0 = -r0$domains$inconsistency,
                imp1 = -r1$domains$imprecision, inc1 = -r1$domains$inconsistency)
   }))
+}
+
+if (CONJUNTO == "confirmatorio") {
+  set.seed(20261204)
+  B <- 2000L
+  variantes <- data.frame(ronda = 0L, imprecision = c("rd_1pct", "rr_075"), inconsistencia = "i2_pi",
+                          stringsAsFactors = FALSE)
+  f <- function(z) {
+    zd <- z[!is.na(z$y_dos), ]
+    c(n = nrow(z), n_dos = nrow(zd), eventos_dos = sum(zd$y_dos),
+      auc_dos_dominios = auc(zd$p, zd$y_dos), auc_total = auc(z$p, z$y_total),
+      kappa_imp_base = kap(z$imp0, z$base_imprecision), kappa_imp_post = kap(z$imp1, z$resultado_imprecision),
+      kappa_inc_base = kap(z$inc0, z$base_inconsistencia), kappa_inc_post = kap(z$inc1, z$resultado_inconsistencia),
+      acuerdo_imp_base = mean(pmin(2, z$imp0) == pmin(2, z$base_imprecision), na.rm = TRUE))
+  }
+  res <- do.call(rbind, lapply(seq_len(nrow(variantes)), function(i) {
+    v <- variantes[i, ]
+    x <- merge(merge(corre(v), base), sello)
+    x$y_total <- x$certeza_resultado != x$certeza_base
+    x$y_dos <- (x$resultado_imprecision + x$resultado_inconsistencia) != (x$base_imprecision + x$base_inconsistencia)
+    t <- ic_cluster(x[c("grupo", "p", "y_total", "y_dos", "imp0", "imp1", "inc0", "inc1", "base_imprecision",
+                        "resultado_imprecision", "base_inconsistencia", "resultado_inconsistencia")], f)
+    data.frame(imprecision = v$imprecision, inconsistencia = v$inconsistencia, t)
+  }))
+  ruta <- file.path("analysis", "resultados", "cochrane-confirmatorio-variantes.csv")
+  utils::write.csv(res, ruta, row.names = FALSE)
+  git <- function(...) tryCatch(system2("git", c(...), stdout = TRUE), error = function(e) "?")
+  writeLines(c(
+    sprintf("fecha: %s", format(Sys.time(), "%Y-%m-%d %H:%M:%S %Z")),
+    sprintf("commit: %s", git("rev-parse", "HEAD")),
+    sprintf("arbol_con_cambios: %s",
+            length(git("status", "--porcelain", "--", "analysis", "R", "src", "inst", "':!analysis/resultados'")) > 0),
+    sprintf("sha256_%s: %s", c("elegibles", "certeza-base", "etiquetas-selladas"),
+            vapply(file.path(dir_c, c("elegibles.rds", "certeza-base.rds", "etiquetas-selladas.rds")),
+                   function(f) digest(file = f, algo = "sha256"), "")),
+    sprintf("sha256_resultado: %s", digest(file = ruta, algo = "sha256"))
+  ), file.path("analysis", "resultados", "cochrane-confirmatorio-variantes-registro.txt"))
+  print(res, digits = 3, row.names = FALSE)
+  quit(save = "no")
 }
 
 res <- do.call(rbind, lapply(seq_len(nrow(variantes)), function(i) {
