@@ -10,7 +10,9 @@
 # Usage, from the repository root:
 #   Rscript analysis/24-cochrane-pdf.R --prueba [--doi 10.1002/14651858.CD006219.pub4]
 #   Rscript analysis/24-cochrane-pdf.R --conjunto desarrollo|confirmatorio [--revtriage ../Revtriage]
-#     [--reconstruida [--staleness ../Staleness/corpus/data]]
+#     [--reconstruida | --pares-pdf] [--staleness ../Staleness/corpus/data]
+# --pares-pdf downloads both versions of the "pdf" origin pairs
+# (lib-cochrane-pares-pdf.R); status file suffix -pares-pdf.
 # --reconstruida also downloads both versions of the "reconstruida" cases
 # (lib-cochrane-reconstruida.R); its status file gets the suffix -reconstruida.
 # Already downloaded files are skipped, so a stopped run can be resumed.
@@ -73,6 +75,14 @@ if (REC) {
     cr[cr$set != "development" & !cr$review_id %in% muestra_viab, ]
   casos <- cr[c("review_id", "set", "ver_a", "ver_b")]
 }
+PP <- "--pares-pdf" %in% a
+if (PP) {
+  source("analysis/lib-cochrane-pares-pdf.R")
+  pp <- pares_pdf(RT, normalizePath(arg("--staleness", "../Staleness/corpus/data")))
+  pp <- if (CONJUNTO == "desarrollo") pp[pp$set == "development", ] else
+    pp[pp$set != "development" & !pp$review_id %in% muestra_viab, ]
+  casos <- pp[c("review_id", "set", "ver_a", "ver_b")]
+}
 v <- unique(rbind(data.frame(r = casos$review_id, v = casos$ver_a), data.frame(r = casos$review_id, v = casos$ver_b)))
 dois <- sort(unique(doi_de(v$r, v$v)))
 cat(sprintf("conjunto %s: %d versiones de %d revisiones\n", CONJUNTO, length(dois), length(unique(v$r))))
@@ -86,5 +96,5 @@ for (i in seq_along(dois)) {
     stop("Cinco rechazos seguidos sin ninguna descarga: revisar el token o el acceso", call. = FALSE)
 }
 utils::write.csv(data.frame(doi = names(estado), estado = unname(estado)),
-                 file.path(dir_pdf, sprintf("estado-%s%s.csv", CONJUNTO, if (REC) "-reconstruida" else "")), row.names = FALSE)
+                 file.path(dir_pdf, sprintf("estado-%s%s.csv", CONJUNTO, if (REC) "-reconstruida" else if (PP) "-pares-pdf" else "")), row.names = FALSE)
 print(table(estado))
