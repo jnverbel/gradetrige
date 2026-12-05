@@ -1,0 +1,8 @@
+fecha: 2026-12-04 20:16:52 -05
+commit: 91ebe82be73a5883338c02adc8d03ea54044ad8f
+arbol_con_cambios: TRUE
+conjunto: desarrollo
+sha256_predicciones: 31e0e6ba00b9225054bd0ac451562679474e0239bae25357f533cad1c69eacbd
+sha256_certeza-base: 1734dc64ebd58a5196e78d60eae1f5951959caf5b39560817aefe012fc2741bc
+sha256_etiquetas-selladas: 2aa4bf510d6dc58cad3c31f7358cb9aabfa810cf552a3e2389fbc58b829b0ae0
+desenlaces: 83; cambios de certeza: 29

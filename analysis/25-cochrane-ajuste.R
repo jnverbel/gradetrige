@@ -10,6 +10,15 @@
 #   rr_075         no baseline risk: relative fallback, RR 0.75 / 1.33
 # each crossed with inconsistency methods i2_pi (default) and core_grade3 for
 # the domain ratings (the surveillance forecast always uses i2_pi).
+# Round 2, added after round 1 was seen: round 1 showed the engine rating down
+# narrow intervals that cross RR 1 (for example 0.96 to 1.05), which the
+# authors leave precise as "little or no difference". That is the minimally
+# contextualised approach, which the engine offers as target = "mid": without
+# a baseline risk its thresholds are the relative fallback. Two variants, with
+# i2_pi (round 1 already favoured it for inconsistency):
+#   mid_rr080      target "mid", RR 0.80 / 1.25
+#   mid_rr075      target "mid", RR 0.75 / 1.33
+# Both rounds are reported; the same criterion picks among all eight.
 # Profile: the authors' footnote levels for risk of bias, indirectness and
 # publication bias in the earlier version, as in 22-cochrane-motor.R.
 #
@@ -47,12 +56,15 @@ kap <- function(a, b) {   # linear-weighted kappa on 0, 1, 2 levels down
   (sum(w * o) - sum(w * e)) / (1 - sum(w * e))
 }
 
-variantes <- expand.grid(imprecision = c("rd_1pct", "rr_080", "rr_075"), inconsistencia = c("i2_pi", "core_grade3"),
-                         stringsAsFactors = FALSE)
+variantes <- rbind(
+  cbind(ronda = 1L, expand.grid(imprecision = c("rd_1pct", "rr_080", "rr_075"), inconsistencia = c("i2_pi", "core_grade3"),
+                                stringsAsFactors = FALSE)),
+  data.frame(ronda = 2L, imprecision = c("mid_rr080", "mid_rr075"), inconsistencia = "i2_pi", stringsAsFactors = FALSE))
 
 corre <- function(v) {
   reglas <- load_grade_rules("default")
-  if (v$imprecision == "rr_075") reglas$magnitude_ratio_fallback$mid_rr <- 0.75
+  if (v$imprecision %in% c("rr_075", "mid_rr075")) reglas$magnitude_ratio_fallback$mid_rr <- 0.75
+  obj <- if (startsWith(v$imprecision, "mid_")) "mid" else "null"
   reglas_inc <- reglas; reglas_inc$inconsistency$method <- v$inconsistencia
   do.call(rbind, lapply(names(eleg), function(id) {
     z <- eleg[[id]]; fb <- base[base$case_id == id, ]
@@ -66,9 +78,9 @@ corre <- function(v) {
     nv <- if (anyNA(nv)) c(0L, 0L, 0L) else -pmin(2L, as.integer(nv))
     perfil <- grade_profile("high", risk_of_bias = nv[1], indirectness = nv[2], publication_bias = nv[3],
                             baseline_risk = riesgo)
-    r0 <- rate_grade_outcome(m0, perfil, rules = reglas_inc, target = "null")
-    r1 <- rate_grade_outcome(m1, perfil, rules = reglas_inc, target = "null")
-    s <- surveil_outcome(m0, n_new = z$n_new, profile = perfil, rules = reglas, target = "null", engine = "cpp")
+    r0 <- rate_grade_outcome(m0, perfil, rules = reglas_inc, target = obj)
+    r1 <- rate_grade_outcome(m1, perfil, rules = reglas_inc, target = obj)
+    s <- surveil_outcome(m0, n_new = z$n_new, profile = perfil, rules = reglas, target = obj, engine = "cpp")
     bm <- s$prediction$certainty_baseline
     data.frame(case_id = id, grupo = z$review_id, p = 1 - unname(s$prediction$p_certainty[bm]),
                imp0 = -r0$domains$imprecision, inc0 = -r0$domains$inconsistency,

@@ -1,0 +1,5 @@
+fecha: 2026-12-04 20:21:34 -05
+commit: c48f5377cd7aed7c078ad9f7c50fa33724e7ac98
+arbol_con_cambios: TRUE
+sha256_elegibles_leidos: dcae82e610c5fa30a5ac1d86a0e863b723f164599baa88de0bee33f4e12ae707
+elegida: imprecision=rr_075, inconsistencia=i2_pi
