@@ -23,7 +23,11 @@
 #
 # Usage, from the repository root:
 #   Rscript analysis/21-cochrane-casos.R --conjunto desarrollo|confirmatorio \
-#     [--revtriage ../Revtriage] [--staleness ../Staleness/corpus/data]
+#     [--fuente resumen|tabla] [--revtriage ../Revtriage] [--staleness ../Staleness/corpus/data]
+# --fuente tabla reads the statements from the summary of findings tables of the
+# full-text PDFs (analysis/24-cochrane-pdf.R, lib-cochrane-sof.R) instead of the
+# abstracts, and also keeps the levels each version's footnotes give per domain;
+# its outputs go to <conjunto>-tabla/ and a registro with the same suffix.
 # "desarrollo" uses the Revtriage development reviews only; "confirmatorio"
 # its validation and final reviews, minus the 150 feasibility reviews.
 
@@ -32,6 +36,7 @@ suppressPackageStartupMessages({
   library(digest)
 })
 source("analysis/lib-cochrane.R")
+source("analysis/lib-cochrane-sof.R")
 
 arg <- function(flag, default) {
   a <- commandArgs(TRUE); i <- match(flag, a)
@@ -39,6 +44,9 @@ arg <- function(flag, default) {
 }
 CONJUNTO <- arg("--conjunto", NA)
 if (!CONJUNTO %in% c("desarrollo", "confirmatorio")) stop("--conjunto desarrollo|confirmatorio", call. = FALSE)
+FUENTE <- arg("--fuente", "resumen")
+if (!FUENTE %in% c("resumen", "tabla")) stop("--fuente resumen|tabla", call. = FALSE)
+SUFIJO <- if (FUENTE == "tabla") "-tabla" else ""
 RT <- normalizePath(arg("--revtriage", "../Revtriage"))
 ST <- normalizePath(arg("--staleness", "../Staleness/corpus/data"))
 RAIZ_RT <- file.path("analysis", "data", "cochrane-updates")
@@ -47,7 +55,7 @@ lib <- new.env()
 en_rt(sys.source(file.path("analysis", "lib-out-of-time.R"), envir = lib))
 
 muestra_viab <- readLines("analysis/exploratorio/muestra-viabilidad-150-revisiones.txt")
-salida <- file.path("analysis", "data", "cochrane", CONJUNTO)
+salida <- file.path("analysis", "data", "cochrane", paste0(CONJUNTO, SUFIJO))
 dir.create(salida, recursive = TRUE, showWarnings = FALSE)
 
 # ---- cases --------------------------------------------------------------------
@@ -126,7 +134,10 @@ resumen <- function(r, v) { a <- V$abstract[V$review_id == r & as.integer(V$vers
 frases <- new.env()
 frases_cache <- function(r, v) {
   k <- paste(r, v)
-  if (is.null(frases[[k]])) frases[[k]] <- list(f = frases_de(resumen(r, v)))
+  if (is.null(frases[[k]])) frases[[k]] <- list(f = if (FUENTE == "resumen") frases_de(resumen(r, v)) else {
+    pdf <- file.path("analysis", "data", "cochrane", "pdf", sprintf("%s%s.pdf", r, if (v > 1) paste0(".pub", v) else ""))
+    if (file.exists(pdf)) frases_sof(pdf) else NULL
+  })
   frases[[k]]$f
 }
 
@@ -167,6 +178,14 @@ base_cert <- data.frame(case_id = casos$case_id[enl],
                         certeza_base = vapply(which(enl), function(i) frases_cache(casos$review_id[i], casos$ver_a[i])$certeza[fa[i]], ""))
 sello <- data.frame(case_id = casos$case_id[enl],
                     certeza_resultado = vapply(which(enl), function(i) frases_cache(casos$review_id[i], casos$ver_b[i])$certeza[fb[i]], ""))
+if (FUENTE == "tabla") {   # levels per domain stated in each version's footnotes
+  dominios <- function(v, idx) do.call(rbind, lapply(which(enl), function(i)
+    frases_cache(casos$review_id[i], casos[[v]][i])[idx[i], names(DOMINIOS)]))
+  if (any(enl)) {
+    base_cert <- cbind(base_cert, stats::setNames(dominios("ver_a", fa), paste0("base_", names(DOMINIOS))))
+    sello <- cbind(sello, stats::setNames(dominios("ver_b", fb), paste0("resultado_", names(DOMINIOS))))
+  }
+}
 rutas <- file.path(salida, c("elegibles.rds", "certeza-base.rds", "etiquetas-selladas.rds"))
 saveRDS(elegibles, rutas[1]); saveRDS(base_cert, rutas[2]); saveRDS(sello, rutas[3])
 
@@ -180,6 +199,7 @@ registro <- c(
   sprintf("arbol_con_cambios: %s", length(git("status", "--porcelain", "--", "analysis", "R", "src", "inst", "':!analysis/resultados'")) > 0),
   sprintf("commit_revtriage: %s", en_rt(git("rev-parse", "HEAD"))),
   sprintf("conjunto: %s", CONJUNTO),
+  sprintf("fuente: %s", FUENTE),
   sprintf("casos_binarios: %d (revisiones %d)", nrow(casos), length(unique(casos$review_id))),
   sprintf("por_origen: %s", paste(names(table(casos$origen)), table(casos$origen), sep = "=", collapse = ", ")),
   sprintf("%s: %d", names(tab), as.integer(tab)),
@@ -188,5 +208,5 @@ registro <- c(
   sprintf("sha256_%s: %s", sub("\\.rds$", "", basename(rutas)), vapply(rutas, function(f) digest(file = f, algo = "sha256"), ""))
 )
 dir.create("analysis/resultados", showWarnings = FALSE)
-writeLines(registro, file.path("analysis", "resultados", sprintf("cochrane-casos-%s-registro.txt", CONJUNTO)))
+writeLines(registro, file.path("analysis", "resultados", sprintf("cochrane-casos-%s%s-registro.txt", CONJUNTO, SUFIJO)))
 cat(registro, sep = "\n")
