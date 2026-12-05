@@ -2,7 +2,12 @@
 # (protocol section 7). Descriptive: no hypothesis is tested.
 #
 # Usage, from the repository root:
-#   Rscript analysis/23-cochrane-metricas.R --conjunto desarrollo|confirmatorio
+#   Rscript analysis/23-cochrane-metricas.R --conjunto desarrollo|confirmatorio [--fuente resumen|tabla]
+# With --fuente tabla two more outcomes come from the authors' footnotes:
+#   y_dos: the levels the authors downgrade for imprecision plus inconsistency
+#          change between versions (the part of certainty the engine judges);
+#   agreement, per domain, between the engine and the authors (0, 1, 2 levels
+#   down), in the earlier version and in the later one.
 
 suppressPackageStartupMessages(library(digest))
 source("analysis/lib-metricas.R")
@@ -12,7 +17,10 @@ B <- 2000L
 a <- commandArgs(TRUE); i <- match("--conjunto", a)
 CONJUNTO <- if (is.na(i)) NA else a[i + 1L]
 if (!CONJUNTO %in% c("desarrollo", "confirmatorio")) stop("--conjunto desarrollo|confirmatorio", call. = FALSE)
-dir_c <- file.path("analysis", "data", "cochrane", CONJUNTO)
+j <- match("--fuente", a); FUENTE <- if (is.na(j)) "resumen" else a[j + 1L]
+if (!FUENTE %in% c("resumen", "tabla")) stop("--fuente resumen|tabla", call. = FALSE)
+SUFIJO <- if (FUENTE == "tabla") "-tabla" else ""
+dir_c <- file.path("analysis", "data", "cochrane", paste0(CONJUNTO, SUFIJO))
 NIVELES <- c("very_low", "low", "moderate", "high")
 
 pred <- readRDS(file.path(dir_c, "predicciones.rds"))
@@ -59,8 +67,42 @@ for (nm in names(subconjuntos)) {
   tablas[[nm]] <- t
 }
 tab <- do.call(rbind, tablas)[, c("subconjunto", "metrica", "estimacion", "ic_inf", "ic_sup")]
+if (FUENTE == "tabla") {
+  kap <- function(a, b) {   # linear-weighted kappa on 0, 1, 2 levels down
+    ok <- !is.na(a) & !is.na(b); a <- pmin(2, a[ok]); b <- pmin(2, b[ok])
+    if (length(a) < 5) return(NA_real_)
+    w <- 1 - abs(outer(0:2, 0:2, "-")) / 2
+    o <- table(factor(a, 0:2), factor(b, 0:2)) / length(a); e <- outer(rowSums(o), colSums(o))
+    if (sum(w * e) == 1) return(NA_real_)
+    (sum(w * o) - sum(w * e)) / (1 - sum(w * e))
+  }
+  d$dos_base <- d$base_imprecision + d$base_inconsistencia
+  d$dos_res <- d$resultado_imprecision + d$resultado_inconsistencia
+  d$y_dos <- d$dos_res != d$dos_base
+  x <- d[!is.na(d$y_dos), ]
+  g <- function(z) c(
+    auc_dos_dominios = auc(z$p_cambio_certeza, z$y_dos),
+    auc_dos_cambio_ic = auc(z$p_cambio_ic, z$y_dos),
+    auc_dos_razon_participantes = auc(z$razon_participantes, z$y_dos),
+    auc_dos_cambio_motor_observado = auc(as.numeric((z$imp_motor_posterior + z$inc_motor_posterior) !=
+                                                      (z$imp_motor_base + z$inc_motor_base)), z$y_dos),
+    kappa_imprecision_base = kap(-z$imp_motor_base, z$base_imprecision),
+    kappa_inconsistencia_base = kap(-z$inc_motor_base, z$base_inconsistencia),
+    kappa_imprecision_posterior = kap(-z$imp_motor_posterior, z$resultado_imprecision),
+    kappa_inconsistencia_posterior = kap(-z$inc_motor_posterior, z$resultado_inconsistencia),
+    acuerdo_imprecision_base = mean(pmin(2, -z$imp_motor_base) == pmin(2, z$base_imprecision), na.rm = TRUE),
+    acuerdo_inconsistencia_base = mean(pmin(2, -z$inc_motor_base) == pmin(2, z$base_inconsistencia), na.rm = TRUE)
+  )
+  t2 <- ic_cluster(x[c("grupo", "y_dos", "p_cambio_certeza", "p_cambio_ic", "razon_participantes", "imp_motor_base",
+                       "inc_motor_base", "imp_motor_posterior", "inc_motor_posterior", "base_imprecision",
+                       "base_inconsistencia", "resultado_imprecision", "resultado_inconsistencia")], g)
+  t2$subconjunto <- "dominios"
+  tab <- rbind(tab, t2[, names(tab)],
+               data.frame(subconjunto = "dominios", metrica = c("n_dominios", "eventos_dos_dominios"),
+                          estimacion = c(nrow(x), sum(x$y_dos)), ic_inf = NA, ic_sup = NA))
+}
 dir.create("analysis/resultados", showWarnings = FALSE)
-ruta <- file.path("analysis", "resultados", sprintf("cochrane-%s-metricas.csv", CONJUNTO))
+ruta <- file.path("analysis", "resultados", sprintf("cochrane-%s%s-metricas.csv", CONJUNTO, SUFIJO))
 utils::write.csv(tab, ruta, row.names = FALSE)
 
 git <- function(...) tryCatch(system2("git", c(...), stdout = TRUE), error = function(e) "?")
@@ -74,5 +116,5 @@ writeLines(c(
           vapply(file.path(dir_c, c("predicciones.rds", "certeza-base.rds", "etiquetas-selladas.rds")),
                  function(f) digest(file = f, algo = "sha256"), "")),
   sprintf("desenlaces: %d; cambios de certeza: %d", nrow(d), sum(d$y))
-), file.path("analysis", "resultados", sprintf("cochrane-metricas-%s-registro.txt", CONJUNTO)))
+), file.path("analysis", "resultados", sprintf("cochrane-metricas-%s%s-registro.txt", CONJUNTO, SUFIJO)))
 print(tab, digits = 3, row.names = FALSE)

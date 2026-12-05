@@ -1,0 +1,104 @@
+# Cochrane full-text set: choose the engine configuration on the DEVELOPMENT
+# set only, among a short list fixed before this script was first run.
+#
+# The default engine, given a baseline risk, judges imprecision against a risk
+# difference of 1 per 100 (Core GRADE 2, absolute thresholds). Cochrane review
+# teams mostly followed the earlier GRADE handbook rule: "appreciable benefit or
+# harm" as a relative change of 25%. The variants:
+#   rd_1pct        default: baseline risk given, absolute thresholds (RD 0.01)
+#   rr_080         no baseline risk: relative fallback, RR 0.80 / 1.25
+#   rr_075         no baseline risk: relative fallback, RR 0.75 / 1.33
+# each crossed with inconsistency methods i2_pi (default) and core_grade3 for
+# the domain ratings (the surveillance forecast always uses i2_pi).
+# Profile: the authors' footnote levels for risk of bias, indirectness and
+# publication bias in the earlier version, as in 22-cochrane-motor.R.
+#
+# Criterion fixed in advance: the highest mean of the two primary measures,
+# (a) the AUC of the forecast for a change in the authors' imprecision plus
+#     inconsistency levels, and
+# (b) the linear-weighted kappa between engine and authors on imprecision in
+#     the earlier version.
+# Every variant is reported. The confirmatory set is never read here.
+#
+# Usage, from the repository root: Rscript analysis/25-cochrane-ajuste.R
+
+suppressPackageStartupMessages({
+  pkgload::load_all(".", quiet = TRUE)
+  library(digest)
+})
+source("analysis/lib-metricas.R")
+dir_c <- file.path("analysis", "data", "cochrane", "desarrollo-tabla")
+eleg <- readRDS(file.path(dir_c, "elegibles.rds"))
+base <- readRDS(file.path(dir_c, "certeza-base.rds"))
+sello <- readRDS(file.path(dir_c, "etiquetas-selladas.rds"))
+NIVELES <- c("very_low", "low", "moderate", "high")
+
+efectos <- function(x, medida) {
+  es <- metafor::escalc(measure = medida, ai = x$e1, n1i = x$n1, ci = x$e2, n2i = x$n2,
+                        add = 0.5, to = "only0", drop00 = TRUE)
+  ok <- is.finite(es$yi) & is.finite(es$vi) & es$vi > 0
+  data.frame(yi = as.numeric(es$yi[ok]), sei = sqrt(as.numeric(es$vi[ok])), ni = (x$n1 + x$n2)[ok])
+}
+kap <- function(a, b) {   # linear-weighted kappa on 0, 1, 2 levels down
+  ok <- !is.na(a) & !is.na(b); a <- pmin(2, a[ok]); b <- pmin(2, b[ok])
+  w <- 1 - abs(outer(0:2, 0:2, "-")) / 2
+  o <- table(factor(a, 0:2), factor(b, 0:2)) / length(a); e <- outer(rowSums(o), colSums(o))
+  if (sum(w * e) == 1) return(NA_real_)
+  (sum(w * o) - sum(w * e)) / (1 - sum(w * e))
+}
+
+variantes <- expand.grid(imprecision = c("rd_1pct", "rr_080", "rr_075"), inconsistencia = c("i2_pi", "core_grade3"),
+                         stringsAsFactors = FALSE)
+
+corre <- function(v) {
+  reglas <- load_grade_rules("default")
+  if (v$imprecision == "rr_075") reglas$magnitude_ratio_fallback$mid_rr <- 0.75
+  reglas_inc <- reglas; reglas_inc$inconsistency$method <- v$inconsistencia
+  do.call(rbind, lapply(names(eleg), function(id) {
+    z <- eleg[[id]]; fb <- base[base$case_id == id, ]
+    e0 <- efectos(z$base, z$medida); e1 <- efectos(z$posterior, z$medida)
+    if (nrow(e0) < 2 || nrow(e1) < 2) return(NULL)
+    m0 <- analyse_meta(e0$yi, e0$sei, ni = e0$ni, measure = z$medida)
+    m1 <- analyse_meta(e1$yi, e1$sei, ni = e1$ni, measure = z$medida)
+    riesgo <- sum(z$base$e2) / sum(z$base$n2)
+    if (v$imprecision != "rd_1pct" || !is.finite(riesgo) || riesgo <= 0 || riesgo >= 1) riesgo <- NULL
+    nv <- c(fb$base_riesgo_sesgo, fb$base_indirecto, fb$base_publicacion)
+    nv <- if (anyNA(nv)) c(0L, 0L, 0L) else -pmin(2L, as.integer(nv))
+    perfil <- grade_profile("high", risk_of_bias = nv[1], indirectness = nv[2], publication_bias = nv[3],
+                            baseline_risk = riesgo)
+    r0 <- rate_grade_outcome(m0, perfil, rules = reglas_inc, target = "null")
+    r1 <- rate_grade_outcome(m1, perfil, rules = reglas_inc, target = "null")
+    s <- surveil_outcome(m0, n_new = z$n_new, profile = perfil, rules = reglas, target = "null", engine = "cpp")
+    bm <- s$prediction$certainty_baseline
+    data.frame(case_id = id, grupo = z$review_id, p = 1 - unname(s$prediction$p_certainty[bm]),
+               imp0 = -r0$domains$imprecision, inc0 = -r0$domains$inconsistency,
+               imp1 = -r1$domains$imprecision, inc1 = -r1$domains$inconsistency)
+  }))
+}
+
+res <- do.call(rbind, lapply(seq_len(nrow(variantes)), function(i) {
+  v <- variantes[i, ]
+  x <- merge(merge(corre(v), base), sello)
+  x$y_total <- x$certeza_resultado != x$certeza_base
+  x$y_dos <- (x$resultado_imprecision + x$resultado_inconsistencia) != (x$base_imprecision + x$base_inconsistencia)
+  xd <- x[!is.na(x$y_dos), ]
+  data.frame(v, n = nrow(x), n_dos = nrow(xd),
+             auc_dos_dominios = auc(xd$p, xd$y_dos), auc_total = auc(x$p, x$y_total),
+             kappa_imp_base = kap(x$imp0, x$base_imprecision), kappa_imp_post = kap(x$imp1, x$resultado_imprecision),
+             kappa_inc_base = kap(x$inc0, x$base_inconsistencia), kappa_inc_post = kap(x$inc1, x$resultado_inconsistencia),
+             acuerdo_imp_base = mean(pmin(2, x$imp0) == pmin(2, x$base_imprecision), na.rm = TRUE))
+}))
+res$criterio <- (res$auc_dos_dominios + res$kappa_imp_base) / 2
+res <- res[order(-res$criterio), ]
+ruta <- file.path("analysis", "resultados", "cochrane-desarrollo-ajuste.csv")
+utils::write.csv(res, ruta, row.names = FALSE)
+git <- function(...) tryCatch(system2("git", c(...), stdout = TRUE), error = function(e) "?")
+writeLines(c(
+  sprintf("fecha: %s", format(Sys.time(), "%Y-%m-%d %H:%M:%S %Z")),
+  sprintf("commit: %s", git("rev-parse", "HEAD")),
+  sprintf("arbol_con_cambios: %s",
+          length(git("status", "--porcelain", "--", "analysis", "R", "src", "inst", "':!analysis/resultados'")) > 0),
+  sprintf("sha256_elegibles_leidos: %s", digest(file = file.path(dir_c, "elegibles.rds"), algo = "sha256")),
+  sprintf("elegida: imprecision=%s, inconsistencia=%s", res$imprecision[1], res$inconsistencia[1])
+), file.path("analysis", "resultados", "cochrane-desarrollo-ajuste-registro.txt"))
+print(res, digits = 3, row.names = FALSE)
