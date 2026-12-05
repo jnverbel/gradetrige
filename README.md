@@ -213,6 +213,9 @@ R CMD build . && R CMD check --as-cran --no-manual gradetrige_*.tar.gz
   literal rules, operationalised judgements and own decisions (in Spanish).
 - [`docs/2026-12-02-reproduccion-validacion-retrospectiva.md`](docs/2026-12-02-reproduccion-validacion-retrospectiva.md):
   reproduction of the retrospective validation from `analysis/` (in Spanish).
+- [`docs/2026-12-04-revision-acuerdo-y-prediccion-grade.md`](docs/2026-12-04-revision-acuerdo-y-prediccion-grade.md):
+  literature review of agreement between GRADE raters, automated GRADE tools
+  and prediction of changes in certainty (in Spanish).
 
 ## License
 
