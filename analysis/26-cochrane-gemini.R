@@ -14,7 +14,7 @@
 # the command line, in a log or in the repository.
 #
 # Usage, from the repository root:
-#   Rscript analysis/26-cochrane-gemini.R --conjunto desarrollo|confirmatorio --corrida 1|2 [--ver-ejemplo]
+#   Rscript analysis/26-cochrane-gemini.R --conjunto desarrollo|confirmatorio --corrida 1|2 [--max N] [--ver-ejemplo]
 # --corrida 2 repeats the same requests, to measure repeatability (the API
 # documents no seed). --ver-ejemplo prints the request of the first case and
 # sends nothing. Answers already saved for a case are not requested again.
@@ -94,6 +94,7 @@ pide <- function(id) {
 ruta <- file.path(dir_c, sprintf("gemini-corrida%s.rds", CORRIDA))
 hecho <- if (file.exists(ruta)) readRDS(ruta) else NULL
 pend <- setdiff(names(eleg), hecho$case_id[!is.na(hecho$p_gemini)])
+MAX <- as.integer(arg("--max", NA)); if (!is.na(MAX)) pend <- utils::head(pend, MAX)
 hecho <- hecho[!hecho$case_id %in% pend, ]
 cat(sprintf("%s, corrida %s: %d casos, %d por pedir\n", CONJUNTO, CORRIDA, length(eleg), length(pend)))
 for (i in seq_along(pend)) {

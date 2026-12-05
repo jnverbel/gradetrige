@@ -1,20 +1,20 @@
-fecha: 2026-12-04 20:14:40 -05
-commit: 91ebe82be73a5883338c02adc8d03ea54044ad8f
-arbol_con_cambios: FALSE
+fecha: 2026-12-05 00:18:53 -05
+commit: 11156d7f9b58fd25762e1a53955593d2aa1576c3
+arbol_con_cambios: TRUE
 commit_revtriage: b0795c08cadcab6f0ef7e20598ab8118a5ff1951
 conjunto: desarrollo
 fuente: tabla
-casos_binarios: 540 (revisiones 151)
-por_origen: instantanea=456, pares_2019=84
-enlazado: 83
-frase_compartida: 17
-sin_frase_en_algun_resumen: 156
+casos_binarios: 1458 (revisiones 354)
+por_origen: instantanea=456, pares_2019=84, reconstruida=918
+enlazado: 121
+frase_compartida: 19
+sin_frase_en_algun_resumen: 749
 sin_eventos: 0
-version_anterior_sin_frase_unica: 254
-version_posterior_sin_frase_unica: 30
+version_anterior_sin_frase_unica: 535
+version_posterior_sin_frase_unica: 34
 medida_distinta: 0
-elegibles: 83 de 51 revisiones
-elegibles_por_origen: instantanea=57, pares_2019=26
-sha256_elegibles: dcae82e610c5fa30a5ac1d86a0e863b723f164599baa88de0bee33f4e12ae707
-sha256_certeza-base: 1734dc64ebd58a5196e78d60eae1f5951959caf5b39560817aefe012fc2741bc
-sha256_etiquetas-selladas: 2aa4bf510d6dc58cad3c31f7358cb9aabfa810cf552a3e2389fbc58b829b0ae0
+elegibles: 121 de 75 revisiones
+elegibles_por_origen: instantanea=57, pares_2019=26, reconstruida=38
+sha256_elegibles: 40ee6a3210fd26eab3dd64c445129030e8cae7a97aeacce46cd98052b8ce2f08
+sha256_certeza-base: 8ab81703c0b740f9e08e7912c780987fd70bcebaf773ae5d18290b66d95b9668
+sha256_etiquetas-selladas: 877098b9c8c07ad63133dbeb9dbe15923103de9ba699f87d2f5666e0f93697f9
