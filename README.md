@@ -233,7 +233,10 @@ R CMD build . && R CMD check --as-cran --no-manual gradetrige_*.tar.gz
   literature review of agreement between GRADE raters, automated GRADE tools
   and prediction of changes in certainty (in Spanish).
 - [`docs/2026-12-05-plan-confirmatorio-cochrane-tablas.md`](docs/2026-12-05-plan-confirmatorio-cochrane-tablas.md):
-  confirmatory analysis plan for the Cochrane Summary-of-Findings validation
+  confirmatory analysis plan and Amendment 1 (four-origin PDF extension) for
+  the Cochrane Summary-of-Findings validation (in Spanish).
+- [`docs/2026-12-05-evaluacion-objetivo-y-aporte-gradetrige.html`](docs/2026-12-05-evaluacion-objetivo-y-aporte-gradetrige.html):
+  interactive comparative evaluation of proposed goals versus empirical results
   (in Spanish).
 
 ## License

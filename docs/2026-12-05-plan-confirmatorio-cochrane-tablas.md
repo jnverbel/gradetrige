@@ -43,3 +43,10 @@ No se selecciona ninguna configuración en el conjunto confirmatorio. Se evalúa
 3. `Rscript analysis/26-cochrane-gemini.R --conjunto confirmatorio --corrida 1` y `--corrida 2` (predicciones del comparador Gemini sin leer `etiquetas-selladas.rds`).
 4. `Rscript analysis/23-cochrane-metricas.R --conjunto confirmatorio --fuente tabla` (única apertura de etiquetas para métricas primarias y comparadores).
 5. `Rscript analysis/25-cochrane-ajuste.R --conjunto confirmatorio` (evaluación confirmatoria con IC por conglomerados de las dos variantes fijas `rd_1pct` y `rr_075`).
+
+## 6. Enmienda 1 (6 de diciembre de 2026): extensión al cuarto origen (`pdf`)
+
+- **Motivo:** la corrida confirmatoria inicial de tres orígenes (5 de diciembre de 2026, rama `main`, commit `aa3d6c8`) enlazó 118 desenlaces de 64 revisiones con **39 eventos**, por debajo del umbral de 50 eventos fijado para prueba confirmatoria formal.
+- **Extensión:** tras completar la descarga de los PDF de `pares-pdf` (1.516 versiones confirmatorias y 1.517 de desarrollo, 100 % descargadas sin errores), se integra el cuarto origen `pdf` (`analysis/lib-cochrane-casos-pdf.R`) en `analysis/21-cochrane-casos.R` aplicando las mismas reglas de emparejamiento de Revtriage (análisis binarios RR/OR verificados con al menos 3 estudios previos, retención >= 80 %, al menos 1 estudio nuevo, emparejamiento único sin empates y exclusión de pares ya cubiertos por los tres orígenes previos).
+- **Qué se mantiene fijo:** no se modifica ninguna regla del motor, ni los comparadores, ni las dos configuraciones fijas (`rd_1pct` primaria y `rr_075` secundaria, confirmadas de nuevo en desarrollo con 4 orígenes: 147 elegibles, 146 analizados, 63 eventos).
+- **Divulgación:** los 118 desenlaces de los tres orígenes previos ya fueron abiertos el 5 de diciembre; los casos del nuevo origen `pdf` en el conjunto confirmatorio no se han leído ni abierto antes de esta enmienda. Se informan tanto el conjunto combinado de cuatro orígenes como el desglose por origen (incluido el subconjunto `pdf` por separado).

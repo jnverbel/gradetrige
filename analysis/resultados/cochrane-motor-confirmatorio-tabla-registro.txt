@@ -1,10 +1,10 @@
-fecha: 2026-12-05 19:18:42 -05
-commit: 398e7c6cb66846041f477caabdade32d18684207
+fecha: 2026-12-06 07:20:52 -05
+commit: aa3d6c861ac5a1a178385e5db164f17be146c1db
 arbol_con_cambios: TRUE
 conjunto: confirmatorio
 fuente: tabla
-sha256_elegibles_leidos: 653fca4bb17442fad4dd183e5dc091f2167c0ca9138840326d88d56ca1c0d97e
-casos: 118; analizados: 118
+sha256_elegibles_leidos: eb20d7be8e1a41297c3c497fcb3871826aea471d121f0c3f421707b0096ac8ea
+casos: 138; analizados: 138
 calibracion_exacta: 2
-calibracion_notas: 116
-sha256_predicciones: 431fbe71bf3df062bcbf37982218bbea8e24f49d765cbe09e7e888371e1c87cd
+calibracion_notas: 136
+sha256_predicciones: 17a83eb265b587ed218577e6fe96390dc957f75f9f70e294a646a49740ffcbc5

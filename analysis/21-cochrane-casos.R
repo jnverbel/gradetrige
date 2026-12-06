@@ -42,6 +42,7 @@ suppressPackageStartupMessages({
 source("analysis/lib-cochrane.R")
 source("analysis/lib-cochrane-sof.R")
 source("analysis/lib-cochrane-reconstruida.R")
+source("analysis/lib-cochrane-casos-pdf.R")
 
 arg <- function(flag, default) {
   a <- commandArgs(TRUE); i <- match(flag, a)
@@ -78,6 +79,7 @@ cols <- c("case_id", "review_id", "set", "later_analysis", "type", "k_prev", "k_
           "retained", "origen", "ver_a", "ver_b", "pair")
 casos <- rbind(ins[cols], p19[cols])
 filas_rec <- NULL
+filas_pdf <- NULL
 if (FUENTE == "tabla") {
   rec <- casos_reconstruidos(RT, ST)
   casos <- rbind(casos, rec$casos[cols]); filas_rec <- rec$filas; rm(rec)
@@ -85,6 +87,25 @@ if (FUENTE == "tabla") {
 casos <- casos[casos$type == "DICH", ]
 casos <- if (CONJUNTO == "desarrollo") casos[casos$set == "development", ] else
   casos[casos$set != "development" & !casos$review_id %in% muestra_viab, ]
+if (FUENTE == "tabla") {
+  cat("Leyendo pares desde tablas de análisis en PDF...\n")
+  frases_pre <- new.env()
+  tiene_sof_pre <- function(r, v) {
+    k <- paste(r, v)
+    if (is.null(frases_pre[[k]])) {
+      pdf <- file.path("analysis", "data", "cochrane", "pdf", sprintf("%s%s.pdf", r, if (v > 1) paste0(".pub", v) else ""))
+      frases_pre[[k]] <- list(f = if (file.exists(pdf)) frases_sof(pdf) else NULL)
+    }
+    !is.null(frases_pre[[k]]$f)
+  }
+  pares_ex <- unique(paste(casos$review_id, casos$ver_a, casos$ver_b, sep = "|"))
+  cpdf <- casos_pdf(RT, ST, CONJUNTO, muestra_viab, pares_existentes = pares_ex, tiene_sof = tiene_sof_pre)
+  if (nrow(cpdf$casos)) {
+    casos <- rbind(casos, cpdf$casos[cols])
+    filas_pdf <- cpdf$filas
+  }
+  rm(cpdf)
+}
 stopifnot(!anyDuplicated(casos$case_id), !anyNA(casos$ver_a), !anyNA(casos$ver_b))
 cat(sprintf("casos binarios del conjunto %s: %d de %d revisiones\n", CONJUNTO, nrow(casos),
             length(unique(casos$review_id))))
@@ -131,6 +152,11 @@ filas_de <- function(caso, cual) {
     x <- filas_rec[filas_rec$clave == caso$case_id, ]
     return(if (cual == "a") x[!x$nueva, ] else x)
   }
+  if (caso$origen == "pdf") {
+    v <- if (cual == "a") caso$ver_a else caso$ver_b
+    k <- if (cual == "a") caso$case_id else caso$later_analysis
+    return(filas_pdf[filas_pdf$clave == k & filas_pdf$version == v, ])
+  }
   if (caso$origen == "instantanea") {
     if (cual == "a") snap[snap$clave == caso$case_id, ] else posteriores[posteriores$clave == caso$later_analysis, ]
   } else {
@@ -145,7 +171,7 @@ cat("Leyendo resúmenes...\n")
 V <- stream_in(file(file.path(ST, "versions.jsonl")), verbose = FALSE)
 V <- V[!V$is_protocol & V$review_id %in% casos$review_id, c("review_id", "version", "date", "abstract")]
 resumen <- function(r, v) { a <- V$abstract[V$review_id == r & as.integer(V$version) == v]; if (length(a)) a[1] else NA }
-frases <- new.env()
+frases <- if (exists("frases_pre")) frases_pre else new.env()
 frases_cache <- function(r, v) {
   k <- paste(r, v)
   if (is.null(frases[[k]])) frases[[k]] <- list(f = if (FUENTE == "resumen") frases_de(resumen(r, v)) else {

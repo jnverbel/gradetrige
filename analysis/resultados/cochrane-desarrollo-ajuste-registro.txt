@@ -1,5 +1,5 @@
-fecha: 2026-12-05 19:06:05 -05
-commit: 398e7c6cb66846041f477caabdade32d18684207
+fecha: 2026-12-06 06:58:37 -05
+commit: aa3d6c861ac5a1a178385e5db164f17be146c1db
 arbol_con_cambios: TRUE
-sha256_elegibles_leidos: 40ee6a3210fd26eab3dd64c445129030e8cae7a97aeacce46cd98052b8ce2f08
+sha256_elegibles_leidos: 8b28be8fcd4e77181c8ec058cc89eef744e9fe340fe7506acb2141df57692e6d
 elegida: imprecision=rr_075, inconsistencia=i2_pi

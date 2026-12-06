@@ -42,7 +42,7 @@ kappa_lineal <- function(a, b) {
 tablas <- list()
 subconjuntos <- list(todos = rep(TRUE, nrow(d)), calibracion_exacta = d$calibracion == "exacta",
                      instantanea = d$origen == "instantanea", pares_2019 = d$origen == "pares_2019",
-                     reconstruida = d$origen == "reconstruida")
+                     reconstruida = d$origen == "reconstruida", pdf = d$origen == "pdf")
 for (nm in names(subconjuntos)) {
   x <- d[subconjuntos[[nm]], ]
   if (nrow(x) < 5 || length(unique(x$y)) < 2) {
