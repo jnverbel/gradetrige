@@ -2,7 +2,7 @@
 % Please edit documentation in R/grade-engine.R
 \name{rate_grade_outcome}
 \alias{rate_grade_outcome}
-\title{Rate a Single Meta-Analysis Under Core GRADE 2 & 3 and Santesso (GRADE 26)}
+\title{Rate a Single Meta-Analysis with a Deterministic Operationalisation of GRADE}
 \usage{
 rate_grade_outcome(
   meta,
@@ -35,9 +35,21 @@ non-statistical penalties, \code{baseline_risk}, and \code{mid_lower} / \code{mi
 A list of class \code{"gradetrige_rating"}.
 }
 \description{
-Applies deterministic Core GRADE 2 & 3 imprecision and inconsistency rules
-alongside non-statistical baseline penalties (\code{risk_of_bias},
-\code{indirectness}, \code{publication_bias}) to a single observed meta-analysis,
-returning its GRADE certainty tier, domain breakdown, and standardized
-Santesso informative statement.
+Applies a deterministic operationalisation of Core GRADE 2 & 3 imprecision
+and inconsistency guidance alongside non-statistical baseline penalties
+(\code{risk_of_bias}, \code{indirectness}, \code{publication_bias}) to a single observed
+meta-analysis, returning its GRADE certainty tier, domain breakdown, and
+standardized Santesso (GRADE 26) informative statement.
+}
+\details{
+Several rules turn a guideline "consider" into an automatic step
+or add thresholds that the guidance leaves to the review team. The main
+ones are configurable: the inconsistency method (\code{inconsistency$method}
+in the rule YAML: \code{"i2_pi"}, fixed I2 thresholds plus prediction-interval
+position, or \code{"core_grade3"}, CI overlap and point estimates on opposite
+sides of the threshold), the moderate and large effect thresholds
+(\code{magnitude_moderate} and \code{magnitude_large} in \code{\link[=grade_profile]{grade_profile()}}, or the
+rule defaults \code{magnitude_mid_multipliers}), and the relative fallback
+used without baseline risk (\code{magnitude_ratio_fallback}). When default
+magnitude thresholds are used, \code{assumption_warnings} says so.
 }

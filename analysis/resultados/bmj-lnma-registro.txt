@@ -1,0 +1,7 @@
+fecha: 2026-12-05 19:08:06 -05
+commit: 398e7c6cb66846041f477caabdade32d18684207
+filas_red_total: 173; evaluadas: 173
+filas_primario_v1_v2_v4: 74; filas_v5: 99
+transiciones_totales: 39; con_suplemento_ambas_versiones: 18
+sha256_q2: a8c222990811943166b20ef9ee3e2ce345cf7dc877afc1acf01cc542f72c35b7
+sha256_q3: dab65591cfb5470b970825767fbdca270e4642e5fb88abff072aa29612191fc6

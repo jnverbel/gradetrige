@@ -1,0 +1,9 @@
+fecha: 2026-12-03 20:20:07 -05
+commit: 59d538d5895df0d496fb29a2188c15597ad27a23
+arbol_con_cambios: FALSE
+conjunto: desarrollo
+sha256_elegibles_leidos: 0aa30c5e1c8fdc327764773e1603a76ac33911b773e9bf72c84f41131cb89b55
+casos: 33; analizados: 33
+calibracion_exacta: 22
+calibracion_motor_por_debajo: 11
+sha256_predicciones: fd648a8d883481838c0cd778ce1fae5a879892f091f6611f26a65c06b6b65588

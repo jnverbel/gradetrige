@@ -1,0 +1,10 @@
+"pregunta","escenario","kappa_entre_evaluadores","semiancho","potencia_no_inferior","potencia_superior","potencia_auc_motor_sobre_060"
+"Q-B","motor 0.75, humanos 0.75",NA,0.0940610674599806,0.214,0.036,0.903
+"Q-B","motor 0.75, humanos 0.70",NA,0.0973029102093009,0.512,0.174,0.897
+"Q-B","motor 0.80, humanos 0.70",NA,0.0934144318419685,0.888,0.556,0.997
+"Q-B","motor 0.70, humanos 0.75",NA,0.0976902809049204,0.033,0.005,0.558
+"Q-B","motor 0.75, error de la verdad 10%",NA,0.0941022577146993,0.213,0.029,0.497
+"Q-B","motor 0.75, error de la verdad 20%",NA,0.0946500395871137,0.178,0.024,0.134
+"Q-A","motor igual a un evaluador",0.571370113555634,0.0604415512586224,0.875,NA,NA
+"Q-A","motor algo peor",0.57195619399615,0.0657466124374611,0.506,NA,NA
+"Q-A","motor claramente peor",0.576128091461914,0.0753263856621674,0.035,NA,NA

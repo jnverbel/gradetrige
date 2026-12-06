@@ -1,15 +1,17 @@
 # Segunda Validación Retrospectiva en Datos Abiertos: Metapsy (Salud Mental — Desenlaces Continuos `SMD`)
 
+> **Estado (2-dic-2026): cifras pendientes de reproducción.** Ningún script versionado produce todavía estos resultados; no se citan ni se comparten hasta que `analysis/` los reproduzca. Ver `docs/2026-12-02-evaluacion-y-blindaje-frente-a-revisores.md`.
+
 Fecha: 2 de diciembre de 2026  
 Versión evaluada: `gradetrige 0.1.0`  
-Fuente abierta: Metapsy Project — `data-depression-psyctr` (Cuijpers et al., Vrije Universiteit Amsterdam; repositorio abierto `metapsy-project/data-depression-psyctr`, archivo Zenodo DOI `10.5281/zenodo.7252877`).
+Fuente abierta: Metapsy Project — `data-depression-psyctr` (Cuijpers et al., Vrije Universiteit Amsterdam; repositorio abierto `metapsy-project/data-depression-psyctr`, archivo Zenodo DOI `10.5281/zenodo.7254845`).
 
 ## 1. Propósito y diseño
 
 Para verificar que el desempeño de `gradetrige` no se limita a mortalidad binaria en COVID-19 (`RR`), se ejecutó una segunda validación retrospectiva completamente independiente en **psicoterapia para depresión adulta** con **desenlaces continuos** (diferencia de medias estandarizada `SMD`, Hedges' *g*, `desirable_direction = "higher"`).
 
 - **Cobertura:** 21 comparaciones psicoterapia frente a control con al menos 6 ensayos aleatorizados únicos post-tratamiento (`cbt_vs_cau`, `cbt_vs_wl`, `bat_vs_cau`, `ipt_vs_cau`, `3rd_vs_wl`, `pst_vs_cau`, `dyn_vs_cau`, entre otras), totalizando **513 ensayos aleatorizados únicos** y **54.670 participantes**.
-- **Umbral de importancia clínica (MID):** `±0,24` SMD, tomado directamente del umbral clínico publicado para psicoterapia en depresión (Cuijpers et al., *World Psychiatry* 2014).
+- **Umbral de importancia clínica (MID):** `±0,24` SMD, tomado directamente del umbral clínico publicado para psicoterapia en depresión (Cuijpers et al., *Depress Anxiety* 2014;31(5):374-378).
 - **Puntos de corte cronológicos:** 115 olas de actualización ordenadas por año de publicación (`year`), entregando a `surveil_outcome()` únicamente los ensayos basales y los tamaños muestrales (`n_new`) de los ensayos recién llegados antes de revelar sus tamaños de efecto.
 
 ## 2. Resultados principales

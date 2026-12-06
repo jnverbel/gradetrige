@@ -13,6 +13,6 @@ A list with \code{schema}, \code{description}, \code{file_sha256}, and \code{cas
 \description{
 Returns the bundled set of anonymised historical-style meta-analysis and
 surveillance benchmark cases (\code{inst/extdata/benchmark/reference-cases.json})
-covering Core GRADE 2/3 decision rules, Santesso statement transitions,
+covering the engine's operationalisation of Core GRADE 2/3 decision rules, Santesso statement transitions,
 qualitative safety overrides, and applicability-domain boundaries.
 }
