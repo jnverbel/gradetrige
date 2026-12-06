@@ -1,0 +1,56 @@
+"cohorte","disciplina","medida","grupos","metrica","estimacion","ic_inf","ic_sup"
+"covid-nma-clinical-improvement","Infectious disease (benefit)","RR",6,"n",33,17,50
+"covid-nma-clinical-improvement","Infectious disease (benefit)","RR",6,"eventos",7,3,12
+"covid-nma-clinical-improvement","Infectious disease (benefit)","RR",6,"prevalencia",0.212121212121212,0.0816326530612245,0.363920454545453
+"covid-nma-clinical-improvement","Infectious disease (benefit)","RR",6,"auc_gradetrige",0.818681318681319,0.7421875,0.934782608695652
+"covid-nma-clinical-improvement","Infectious disease (benefit)","RR",6,"brier",0.132919184540712,0.0870993930203234,0.194444528523354
+"covid-nma-clinical-improvement","Infectious disease (benefit)","RR",6,"bss",0.204675868325081,-0.462363736018535,0.530588190274047
+"covid-nma-clinical-improvement","Infectious disease (benefit)","RR",6,"auc_ci_flip",0.590659340659341,0.197115384615385,0.84375
+"covid-nma-clinical-improvement","Infectious disease (benefit)","RR",6,"auc_razon_n",0.675824175824176,0.592592592592593,0.828616071428571
+"covid-nma-clinical-improvement","Infectious disease (benefit)","RR",6,"auc_razon_k",0.774725274725275,0.666666666666667,0.952404761904762
+"covid-nma-clinical-improvement","Infectious disease (benefit)","RR",6,"dif_vs_ci_flip",0.228021978021978,-0.0821819673382173,0.705882352941177
+"covid-nma-clinical-improvement","Infectious disease (benefit)","RR",6,"dif_vs_razon_n",0.142857142857143,-0.0384615384615384,0.3
+"covid-nma-adverse-events","Infectious disease (safety)","RR",9,"n",55,32,79
+"covid-nma-adverse-events","Infectious disease (safety)","RR",9,"eventos",14,9,19
+"covid-nma-adverse-events","Infectious disease (safety)","RR",9,"prevalencia",0.254545454545455,0.192307692307692,0.370396825396825
+"covid-nma-adverse-events","Infectious disease (safety)","RR",9,"auc_gradetrige",0.799651567944251,0.659930942073799,0.923076923076923
+"covid-nma-adverse-events","Infectious disease (safety)","RR",9,"brier",0.15186941422421,0.103721053112716,0.204456956048489
+"covid-nma-adverse-events","Infectious disease (safety)","RR",9,"bss",0.19964289542119,-0.113200325125101,0.483496016003318
+"covid-nma-adverse-events","Infectious disease (safety)","RR",9,"auc_ci_flip",0.612369337979094,0.456445099615831,0.748876499613003
+"covid-nma-adverse-events","Infectious disease (safety)","RR",9,"auc_razon_n",0.702090592334495,0.499878246753247,0.827951127819549
+"covid-nma-adverse-events","Infectious disease (safety)","RR",9,"auc_razon_k",0.729094076655052,0.535957320295983,0.851140916841045
+"covid-nma-adverse-events","Infectious disease (safety)","RR",9,"dif_vs_ci_flip",0.187282229965157,0.0583317669172932,0.348214285714286
+"covid-nma-adverse-events","Infectious disease (safety)","RR",9,"dif_vs_razon_n",0.0975609756097561,0.00418885676607839,0.253473121453327
+"covid-nma-time-to-improvement","Infectious disease (time-to-event)","HR",6,"n",14,8,21
+"covid-nma-time-to-improvement","Infectious disease (time-to-event)","HR",6,"eventos",7,2,13
+"covid-nma-time-to-improvement","Infectious disease (time-to-event)","HR",6,"prevalencia",0.5,0.153846153846154,0.833333333333333
+"covid-nma-time-to-improvement","Infectious disease (time-to-event)","HR",6,"auc_gradetrige",0.836734693877551,0.416666666666667,1
+"covid-nma-time-to-improvement","Infectious disease (time-to-event)","HR",6,"brier",0.169862700548907,0.0699923419786075,0.360430149855606
+"covid-nma-time-to-improvement","Infectious disease (time-to-event)","HR",6,"bss",0.320549197804372,-1.40816771817376,0.688574602519891
+"covid-nma-time-to-improvement","Infectious disease (time-to-event)","HR",6,"auc_ci_flip",0.377551020408163,0.0909090909090909,0.768518518518518
+"covid-nma-time-to-improvement","Infectious disease (time-to-event)","HR",6,"auc_razon_n",0.591836734693878,0.427272727272727,0.8
+"covid-nma-time-to-improvement","Infectious disease (time-to-event)","HR",6,"auc_razon_k",0.63265306122449,0.333333333333333,0.890909090909091
+"covid-nma-time-to-improvement","Infectious disease (time-to-event)","HR",6,"dif_vs_ci_flip",0.459183673469388,-0.06,0.75
+"covid-nma-time-to-improvement","Infectious disease (time-to-event)","HR",6,"dif_vs_razon_n",0.244897959183674,-0.0555555555555555,0.509090909090909
+"metapsy-15-conditions","Multi-condition mental health (PTSD, GAD, OCD, insomnia, psychosis, etc.)","SMD",80,"n",479,395.95,564
+"metapsy-15-conditions","Multi-condition mental health (PTSD, GAD, OCD, insomnia, psychosis, etc.)","SMD",80,"eventos",138,112,165
+"metapsy-15-conditions","Multi-condition mental health (PTSD, GAD, OCD, insomnia, psychosis, etc.)","SMD",80,"prevalencia",0.288100208768267,0.248828703919467,0.332564521101066
+"metapsy-15-conditions","Multi-condition mental health (PTSD, GAD, OCD, insomnia, psychosis, etc.)","SMD",80,"auc_gradetrige",0.858238769178461,0.822194608566279,0.889693461279184
+"metapsy-15-conditions","Multi-condition mental health (PTSD, GAD, OCD, insomnia, psychosis, etc.)","SMD",80,"brier",0.133961782963951,0.114671991506272,0.155328267354285
+"metapsy-15-conditions","Multi-condition mental health (PTSD, GAD, OCD, insomnia, psychosis, etc.)","SMD",80,"bss",0.346841654022017,0.273658245680691,0.413841696148913
+"metapsy-15-conditions","Multi-condition mental health (PTSD, GAD, OCD, insomnia, psychosis, etc.)","SMD",80,"auc_ci_flip",0.543180755663224,0.479983579327929,0.604555090027625
+"metapsy-15-conditions","Multi-condition mental health (PTSD, GAD, OCD, insomnia, psychosis, etc.)","SMD",80,"auc_razon_n",0.641686854519954,0.585759670112131,0.695234502037406
+"metapsy-15-conditions","Multi-condition mental health (PTSD, GAD, OCD, insomnia, psychosis, etc.)","SMD",80,"auc_razon_k",0.64726507713885,0.58536485148612,0.704405572959981
+"metapsy-15-conditions","Multi-condition mental health (PTSD, GAD, OCD, insomnia, psychosis, etc.)","SMD",80,"dif_vs_ci_flip",0.315058013515237,0.244741128474841,0.384738589940491
+"metapsy-15-conditions","Multi-condition mental health (PTSD, GAD, OCD, insomnia, psychosis, etc.)","SMD",80,"dif_vs_razon_n",0.216551914658507,0.168981167395406,0.268600763018873
+"cochrane-continuous-multidiscipline","Multi-discipline Cochrane reviews (surgery, cardiology, neurology, etc.)","SMD",134,"n",282,244,325
+"cochrane-continuous-multidiscipline","Multi-discipline Cochrane reviews (surgery, cardiology, neurology, etc.)","SMD",134,"eventos",143,116,172
+"cochrane-continuous-multidiscipline","Multi-discipline Cochrane reviews (surgery, cardiology, neurology, etc.)","SMD",134,"prevalencia",0.50709219858156,0.44029490577998,0.570979262672811
+"cochrane-continuous-multidiscipline","Multi-discipline Cochrane reviews (surgery, cardiology, neurology, etc.)","SMD",134,"auc_gradetrige",0.740353172007848,0.677322879009023,0.799103641705269
+"cochrane-continuous-multidiscipline","Multi-discipline Cochrane reviews (surgery, cardiology, neurology, etc.)","SMD",134,"brier",0.211177879540999,0.183452847598608,0.239782881228311
+"cochrane-continuous-multidiscipline","Multi-discipline Cochrane reviews (surgery, cardiology, neurology, etc.)","SMD",134,"bss",0.155118494107842,0.0359887577896122,0.264238830744703
+"cochrane-continuous-multidiscipline","Multi-discipline Cochrane reviews (surgery, cardiology, neurology, etc.)","SMD",134,"auc_ci_flip",0.599914474015193,0.52739684578014,0.670327859499426
+"cochrane-continuous-multidiscipline","Multi-discipline Cochrane reviews (surgery, cardiology, neurology, etc.)","SMD",134,"auc_razon_n",0.679202092871158,0.611776194852941,0.747927608023819
+"cochrane-continuous-multidiscipline","Multi-discipline Cochrane reviews (surgery, cardiology, neurology, etc.)","SMD",134,"auc_razon_k",0.664964531871007,0.598337068160598,0.72990134085082
+"cochrane-continuous-multidiscipline","Multi-discipline Cochrane reviews (surgery, cardiology, neurology, etc.)","SMD",134,"dif_vs_ci_flip",0.140438697992655,0.064358797596935,0.215735129531702
+"cochrane-continuous-multidiscipline","Multi-discipline Cochrane reviews (surgery, cardiology, neurology, etc.)","SMD",134,"dif_vs_razon_n",0.0611510791366906,-0.00607683666250213,0.126550062189055

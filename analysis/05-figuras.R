@@ -193,3 +193,71 @@ if (file.exists(f_dev) && file.exists(f_con) && file.exists(f_var)) {
   dev.off()
   cat("Figura 5 generada en docs/figuras/fig5-cochrane-confirmatory.png\n")
 }
+
+# ---- Figure 6: Expanded Multi-Discipline Validation & MID Sensitivity ---------
+f_amp <- "analysis/resultados/validacion-ampliada-metricas.csv"
+f_mid <- "analysis/resultados/sensibilidad-mid-olas.csv"
+if (file.exists(f_amp) && file.exists(f_mid)) {
+  amp <- utils::read.csv(f_amp, stringsAsFactors = FALSE)
+  mid <- utils::read.csv(f_mid, stringsAsFactors = FALSE)
+
+  png("docs/figuras/fig6-mid-sensitivity-and-expanded.png", width = 2950, height = 1280, res = 300)
+  par(mfrow = c(1, 2), mar = c(4.6, 8.8, 3.6, 1.8), family = "sans")
+
+  # Panel A: Expanded multi-discipline validation (gradetrige vs CI null-flip)
+  cohs <- c("metapsy-15-conditions", "cochrane-continuous-multidiscipline",
+            "covid-nma-adverse-events", "covid-nma-clinical-improvement", "covid-nma-time-to-improvement")
+  labs <- c("Metapsy 15 cond.\n(SMD, n=479)", "Cochrane multi-disc.\n(SMD, n=282)",
+            "COVID-NMA safety\n(RR, n=55)", "COVID-NMA benefit\n(RR, n=33)", "COVID-NMA time\n(HR, n=14)")
+  get_a <- function(coh, met) {
+    x <- amp[amp$cohorte == coh & amp$metrica == met, ]
+    c(est = x$estimacion[1], lo = x$ic_inf[1], hi = x$ic_sup[1])
+  }
+  gt <- t(vapply(cohs, function(c) get_a(c, "auc_gradetrige"), numeric(3)))
+  cf <- t(vapply(cohs, function(c) get_a(c, "auc_ci_flip"), numeric(3)))
+  y <- rev(seq_along(cohs))
+  plot(c(0.15, 1.02), c(0.4, 5.65), type = "n", xlab = "AUC (95% cluster-bootstrap CI)",
+       ylab = "", yaxt = "n", xaxt = "n", las = 1, cex.lab = 1.0)
+  axis(1, at = seq(0.2, 1.0, by = 0.2), cex.axis = 0.94)
+  grid(nx = NULL, ny = NA, col = "#E5E7EB", lty = 1)
+  abline(v = 0.5, lty = 2, col = "#9CA3AF", lwd = 1.3)
+  segments(gt[, "lo"], y + 0.14, gt[, "hi"], y + 0.14, col = col_acc, lwd = 2.4)
+  points(gt[, "est"], y + 0.14, pch = 19, col = col_acc, cex = 1.35)
+  segments(cf[, "lo"], y - 0.14, cf[, "hi"], y - 0.14, col = col_sec, lwd = 2.0)
+  points(cf[, "est"], y - 0.14, pch = 17, col = col_sec, cex = 1.2)
+  axis(2, at = y, labels = labs, las = 1, tick = FALSE, cex.axis = 0.85)
+  legend("topleft", legend = c("gradetrige", "CI null-flip"), col = c(col_acc, col_sec),
+         pch = c(19, 17), lwd = c(2.4, 2.0), bg = "#FFFFFF", box.col = "#D1D5DB", cex = 0.82)
+  mtext("A. Expanded multi-discipline validation", side = 3, line = 1.5, adj = 0, font = 2, cex = 0.94)
+  mtext("863 additional waves across RR, HR and SMD", side = 3, line = 0.3, adj = 0, cex = 0.80, col = "#4B5563")
+
+  # Panel B: MID sensitivity (Metapsy SMD & COVID-NMA RR)
+  par(mar = c(4.6, 4.6, 3.6, 1.8))
+  sm <- mid[mid$fuente == "metapsy" & mid$metrica == "auc_gradetrige", ]
+  sc <- mid[mid$fuente == "metapsy" & mid$metrica == "auc_ci_flip", ]
+  sm_cov <- mid[mid$fuente == "covid-nma" & mid$metrica == "auc_gradetrige", ]
+  x_pos <- seq_len(nrow(sm))
+  plot(c(0.8, 5.2), c(0.50, 1.02), type = "n", xlab = "Clinical MID threshold (Metapsy SMD / COVID-NMA RD)",
+       ylab = "AUC (95% cluster-bootstrap CI)", xaxt = "n", las = 1, cex.lab = 0.96, cex.axis = 0.94)
+  grid(col = "#E5E7EB", lty = 1)
+  axis(1, at = x_pos, labels = c("0.15\n(1%)", "0.20\n(2%)", "0.24\n(3%)", "0.30\n(5%)", "0.50\n(--)"), cex.axis = 0.82)
+  # Metapsy gradetrige
+  segments(x_pos - 0.08, sm$ic_inf, x_pos - 0.08, sm$ic_sup, col = col_acc, lwd = 2.0)
+  lines(x_pos - 0.08, sm$estimacion, col = col_acc, lwd = 2.2)
+  points(x_pos - 0.08, sm$estimacion, pch = 19, col = col_acc, cex = 1.3)
+  # Metapsy CI null-flip
+  lines(x_pos - 0.08, sc$estimacion, col = col_sec, lwd = 1.8, lty = 2)
+  points(x_pos - 0.08, sc$estimacion, pch = 17, col = col_sec, cex = 1.1)
+  # COVID-NMA gradetrige (4 points at x = 1..4)
+  xc <- seq_len(nrow(sm_cov)) + 0.08
+  segments(xc, sm_cov$ic_inf, xc, sm_cov$ic_sup, col = col_gd, lwd = 2.0)
+  lines(xc, sm_cov$estimacion, col = col_gd, lwd = 2.2)
+  points(xc, sm_cov$estimacion, pch = 15, col = col_gd, cex = 1.25)
+  legend("bottomleft", legend = c("COVID-NMA gradetrige (RD)", "Metapsy gradetrige (SMD)", "Metapsy CI null-flip"),
+         col = c(col_gd, col_acc, col_sec), pch = c(15, 19, 17), lwd = c(2.2, 2.2, 1.8),
+         lty = c(1, 1, 2), bg = "#FFFFFF", box.col = "#D1D5DB", cex = 0.80)
+  mtext("B. Sensitivity to clinical MID threshold", side = 3, line = 1.5, adj = 0, font = 2, cex = 0.94)
+  mtext("Metapsy Delta AUC stays +0.178 to +0.210 across all MIDs", side = 3, line = 0.3, adj = 0, cex = 0.78, col = "#4B5563")
+  dev.off()
+  cat("Figura 6 generada en docs/figuras/fig6-mid-sensitivity-and-expanded.png\n")
+}
