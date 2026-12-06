@@ -41,7 +41,8 @@ kappa_lineal <- function(a, b) {
 
 tablas <- list()
 subconjuntos <- list(todos = rep(TRUE, nrow(d)), calibracion_exacta = d$calibracion == "exacta",
-                     instantanea = d$origen == "instantanea", pares_2019 = d$origen == "pares_2019")
+                     instantanea = d$origen == "instantanea", pares_2019 = d$origen == "pares_2019",
+                     reconstruida = d$origen == "reconstruida")
 for (nm in names(subconjuntos)) {
   x <- d[subconjuntos[[nm]], ]
   if (nrow(x) < 5 || length(unique(x$y)) < 2) {
@@ -102,6 +103,48 @@ if (FUENTE == "tabla") {
   tab <- rbind(tab, t2[, names(tab)],
                data.frame(subconjunto = "dominios", metrica = c("n_dominios", "eventos_dos_dominios"),
                           estimacion = c(nrow(x), sum(x$y_dos)), ic_inf = NA, ic_sup = NA))
+}
+f_gem1 <- file.path(dir_c, "gemini-corrida1.rds")
+f_gem2 <- file.path(dir_c, "gemini-corrida2.rds")
+if (file.exists(f_gem1)) {
+  g1 <- readRDS(f_gem1)
+  d$p_gemini <- g1$p_gemini[match(d$case_id, g1$case_id)]
+  xg <- d[!is.na(d$p_gemini), ]
+  if (nrow(xg) >= 5 && length(unique(xg$y)) >= 2) {
+    fg <- function(z) c(
+      metricas(z$p_gemini, z$y),
+      dif_auc_motor_vs_gemini = auc(z$p_cambio_certeza, z$y) - auc(z$p_gemini, z$y)
+    )
+    tg <- ic_cluster(xg[c("grupo", "y", "p_cambio_certeza", "p_gemini")], fg)
+    tg$subconjunto <- "gemini"
+    tab <- rbind(tab, tg[, names(tab)])
+  }
+  if (FUENTE == "tabla") {
+    xgd <- d[!is.na(d$p_gemini) & !is.na(d$y_dos), ]
+    if (nrow(xgd) >= 5 && length(unique(xgd$y_dos)) >= 2) {
+      fgd <- function(z) c(
+        auc_dos_gemini = auc(z$p_gemini, z$y_dos),
+        dif_auc_dos_motor_vs_gemini = auc(z$p_cambio_certeza, z$y_dos) - auc(z$p_gemini, z$y_dos)
+      )
+      tgd <- ic_cluster(xgd[c("grupo", "y_dos", "p_cambio_certeza", "p_gemini")], fgd)
+      tgd$subconjunto <- "gemini_dominios"
+      tab <- rbind(tab, tgd[, names(tab)])
+    }
+  }
+  if (file.exists(f_gem2)) {
+    g2 <- readRDS(f_gem2)
+    m <- merge(g1[c("case_id", "p_gemini")], g2[c("case_id", "p_gemini")], by = "case_id", suffixes = c("1", "2"))
+    m <- m[!is.na(m$p_gemini1) & !is.na(m$p_gemini2), ]
+    if (nrow(m) >= 2) {
+      dif_rep <- abs(m$p_gemini1 - m$p_gemini2)
+      tab <- rbind(tab, data.frame(
+        subconjunto = "gemini_repetibilidad",
+        metrica = c("n_pares", "cor_pearson", "dif_abs_media", "dif_abs_max"),
+        estimacion = c(nrow(m), stats::cor(m$p_gemini1, m$p_gemini2), mean(dif_rep), max(dif_rep)),
+        ic_inf = NA, ic_sup = NA
+      ))
+    }
+  }
 }
 dir.create("analysis/resultados", showWarnings = FALSE)
 ruta <- file.path("analysis", "resultados", sprintf("cochrane-%s%s-metricas.csv", CONJUNTO, SUFIJO))

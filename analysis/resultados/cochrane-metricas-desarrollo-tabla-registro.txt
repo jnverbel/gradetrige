@@ -1,8 +1,8 @@
-fecha: 2026-12-04 22:27:04 -05
-commit: 11156d7f9b58fd25762e1a53955593d2aa1576c3
+fecha: 2026-12-05 19:04:41 -05
+commit: 398e7c6cb66846041f477caabdade32d18684207
 arbol_con_cambios: TRUE
 conjunto: desarrollo
-sha256_predicciones: 31e0e6ba00b9225054bd0ac451562679474e0239bae25357f533cad1c69eacbd
-sha256_certeza-base: 1734dc64ebd58a5196e78d60eae1f5951959caf5b39560817aefe012fc2741bc
-sha256_etiquetas-selladas: 2aa4bf510d6dc58cad3c31f7358cb9aabfa810cf552a3e2389fbc58b829b0ae0
-desenlaces: 83; cambios de certeza: 29
+sha256_predicciones: 00a6e49e8bf1f31e4ce930d85a3e4160f90c59e9012d4d9c7220d729ba03cc5c
+sha256_certeza-base: 8ab81703c0b740f9e08e7912c780987fd70bcebaf773ae5d18290b66d95b9668
+sha256_etiquetas-selladas: 877098b9c8c07ad63133dbeb9dbe15923103de9ba699f87d2f5666e0f93697f9
+desenlaces: 121; cambios de certeza: 50

@@ -194,28 +194,47 @@ R CMD build . && R CMD check --as-cran --no-manual gradetrige_*.tar.gz
   tests, adversarial edge cases, and mutation tests.
 - `docs/`: architectural specifications and non-technical clinical guides.
 - `analysis/`: reproducible retrospective validation on open data (COVID-NMA
-  and Metapsy). Downloads are checksum-verified into the git-ignored
-  `analysis/data/`; results and run logs are kept in `analysis/resultados/`.
-  Run the numbered scripts from the repository root, as described in
-  [`analysis/README.md`](analysis/README.md).
+  and Metapsy) and human-truth validations (Cochrane Summary-of-Findings
+  tables and BMJ living network meta-analysis). Downloads are checksum-verified
+  into the git-ignored `analysis/data/`; results and run logs are kept in
+  `analysis/resultados/`. Run the numbered scripts from the repository root, as
+  described in [`analysis/README.md`](analysis/README.md).
 
 ## Further Documentation
 
+- [`docs/2026-12-02-borrador-manuscrito-gradetrige.md`](docs/2026-12-02-borrador-manuscrito-gradetrige.md):
+  methodological manuscript draft (in English).
 - [`docs/2026-12-02-especificacion-transicion-y-blindaje.md`](docs/2026-12-02-especificacion-transicion-y-blindaje.md):
   clinical transition specification and methodological quality protocol.
+- [`docs/2026-12-02-evaluacion-y-blindaje-frente-a-revisores.md`](docs/2026-12-02-evaluacion-y-blindaje-frente-a-revisores.md):
+  pre-submission audit and reviewer-hardening plan (in Spanish).
 - [`docs/2026-12-02-guia-editores-3-minutos.md`](docs/2026-12-02-guia-editores-3-minutos.md):
   non-technical clinical and editorial quick-start guide (in Spanish).
+- [`docs/2026-12-02-piloto-retrospectivo-covid-nma.md`](docs/2026-12-02-piloto-retrospectivo-covid-nma.md):
+  initial COVID-NMA retrospective pilot note (in Spanish; superseded by the
+  reproducible analysis).
+- [`docs/2026-12-02-piloto-retrospectivo-metapsy-smd.md`](docs/2026-12-02-piloto-retrospectivo-metapsy-smd.md):
+  initial Metapsy retrospective pilot note (in Spanish; superseded by the
+  reproducible analysis).
 - [`docs/2026-12-02-protocolo-piloto-clinico.md`](docs/2026-12-02-protocolo-piloto-clinico.md):
   prospective and retrospective shadow-mode clinical pilot protocol (in Spanish).
-
+- [`docs/2026-12-02-protocolo-validacion-verdad-humana.md`](docs/2026-12-02-protocolo-validacion-verdad-humana.md):
+  human-truth validation protocol for Cochrane and BMJ living NMA.
 - [`docs/2026-12-02-reglas-del-motor-frente-a-las-guias.md`](docs/2026-12-02-reglas-del-motor-frente-a-las-guias.md):
   rule-by-rule comparison of the engine with the GRADE guidance, marking
   literal rules, operationalised judgements and own decisions (in Spanish).
 - [`docs/2026-12-02-reproduccion-validacion-retrospectiva.md`](docs/2026-12-02-reproduccion-validacion-retrospectiva.md):
   reproduction of the retrospective validation from `analysis/` (in Spanish).
+- [`docs/2026-12-03-borrador-correo-metapsy.md`](docs/2026-12-03-borrador-correo-metapsy.md):
+  draft licence inquiry for seven Metapsy databases without a licence file.
+- [`docs/2026-12-03-protocolo-evaluadores-humanos.md`](docs/2026-12-03-protocolo-evaluadores-humanos.md):
+  blinded human-rater study protocol (prepared; not executed).
 - [`docs/2026-12-04-revision-acuerdo-y-prediccion-grade.md`](docs/2026-12-04-revision-acuerdo-y-prediccion-grade.md):
   literature review of agreement between GRADE raters, automated GRADE tools
   and prediction of changes in certainty (in Spanish).
+- [`docs/2026-12-05-plan-confirmatorio-cochrane-tablas.md`](docs/2026-12-05-plan-confirmatorio-cochrane-tablas.md):
+  confirmatory analysis plan for the Cochrane Summary-of-Findings validation
+  (in Spanish).
 
 ## License
 

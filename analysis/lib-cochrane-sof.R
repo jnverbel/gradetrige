@@ -367,7 +367,7 @@ frases_sof <- function(pdf) {
       if (is.na(nivel)) { nivel <- s1$sim; ref <- s1 } else if (s1$sim != nivel) next   # symbols and word disagree
       usadas <- c(usadas, s1$clave)
     }
-    if (is.na(nivel)) next
+    if (is.na(nivel) || !(nivel %in% 1:4)) next
     usadas <- c(usadas, ref$clave)
     marcas <- marcas_de(w, ref)
     # Markers can also follow the symbols when the level word sits below them.

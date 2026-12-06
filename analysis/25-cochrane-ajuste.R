@@ -31,7 +31,7 @@
 #
 # Usage, from the repository root: Rscript analysis/25-cochrane-ajuste.R
 #
-# Confirmatory mode (docs/2026-12-04-plan-confirmatorio-cochrane-tablas.md):
+# Confirmatory mode (docs/2026-12-05-plan-confirmatorio-cochrane-tablas.md):
 #   Rscript analysis/25-cochrane-ajuste.R --conjunto confirmatorio
 # runs only the two configurations fixed by the plan, rd_1pct (primary, the
 # untuned engine, also run by 22-cochrane-motor.R) and rr_075 (secondary, the
