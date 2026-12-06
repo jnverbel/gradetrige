@@ -1,8 +1,8 @@
-fecha: 2026-12-05 19:23:30 -05
-commit: 398e7c6cb66846041f477caabdade32d18684207
+fecha: 2026-12-06 07:21:45 -05
+commit: aa3d6c861ac5a1a178385e5db164f17be146c1db
 modelo: gemini-decision-1; url: https://generativelanguage.googleapis.com/v1beta/decisions
 conjunto: confirmatorio; corrida: 2
 sha256_pregunta: b24244f44697bb0a05d17ac6cc71d3acfda337e1e58a3871d2fae6ba67dad58c
-sha256_elegibles_leidos: 653fca4bb17442fad4dd183e5dc091f2167c0ca9138840326d88d56ca1c0d97e
-casos: 118; con probabilidad: 118; tokens de entrada: 68237
-sha256_respuestas: 1580a52343492c74e2e71426fac7316cd63427941f84b39a5f11a39bd5895d64
+sha256_elegibles_leidos: eb20d7be8e1a41297c3c497fcb3871826aea471d121f0c3f421707b0096ac8ea
+casos: 138; con probabilidad: 138; tokens de entrada: 82180
+sha256_respuestas: 32207fdf6569187815354b80888918475069adf667901077c7a4dd7750f62aeb

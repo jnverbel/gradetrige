@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Evaluación integral de gradetrige: propuesto frente a logrado</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f6f7f9;
+      --surface: #ffffff;
+      --surface-alt: #f0f3f7;
+      --text: #161b22;
+      --muted: #4b5563;
+      --border: #d8dee6;
+      --accent: #0f4c81;
+      --accent-soft: #e6f0fa;
+      --good: #166534;
+      --good-bg: #eaf7ef;
+      --warn: #92400e;
+      --warn-bg: #fef5e7;
+      --low: #991b1b;
+      --low-bg: #fdecec;
+      --radius: 12px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 16px;
+      line-height: 1.55;
+    }
+
+    .wrap {
+      max-width: 1020px;
+      margin: 0 auto;
+      padding: 20px 16px 48px;
+    }
+
+    header {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px 20px;
+      margin-bottom: 16px;
+    }
+
+    .eyebrow {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin: 0 0 6px;
+    }
+
+    h1 {
+      font-size: clamp(1.45rem, 3vw, 1.95rem);
+      line-height: 1.25;
+      margin: 0 0 10px;
+    }
+
+    .subtitle {
+      margin: 0;
+      color: var(--muted);
+      font-size: 16px;
+    }
+
+    .score-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 12px;
+      margin-top: 18px;
+    }
+
+    .kpi {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+    }
+
+    .kpi-label {
+      font-size: 14px;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .kpi-value {
+      font-size: 1.55rem;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.2;
+    }
+
+    .kpi-note {
+      font-size: 14px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 16px 0;
+    }
+
+    .tab-btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 15px;
+      font-weight: 600;
+      padding: 10px 16px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .tab-btn[aria-selected="true"] {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+
+    .tab-btn:focus-visible {
+      outline: 3px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .panel {
+      display: none;
+    }
+
+    .panel.active {
+      display: block;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      margin-bottom: 14px;
+    }
+
+    .card-highlight {
+      background: var(--accent-soft);
+      border: 1px solid #b8d2ea;
+    }
+
+    h2 {
+      font-size: 1.25rem;
+      margin: 0 0 10px;
+      line-height: 1.3;
+    }
+
+    h3 {
+      font-size: 1.05rem;
+      margin: 14px 0 6px;
+    }
+
+    p { margin: 0 0 10px; }
+    p:last-child { margin-bottom: 0; }
+
+    ul {
+      margin: 6px 0 10px;
+      padding-left: 20px;
+    }
+
+    li { margin-bottom: 6px; }
+
+    .badge {
+      display: inline-block;
+      font-size: 14px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .b-good { background: var(--good-bg); color: var(--good); border: 1px solid #b7e4c7; }
+    .b-warn { background: var(--warn-bg); color: var(--warn); border: 1px solid #f4d092; }
+    .b-low  { background: var(--low-bg);  color: var(--low);  border: 1px solid #f5b7b1; }
+
+    details.dim {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      margin-bottom: 10px;
+      overflow: hidden;
+    }
+
+    details.dim summary {
+      list-style: none;
+      cursor: pointer;
+      padding: 14px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-weight: 600;
+      font-size: 16px;
+    }
+
+    details.dim summary::-webkit-details-marker { display: none; }
+
+    .dim-title {
+      flex: 1 1 260px;
+    }
+
+    .dim-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .bar-wrap {
+      width: 110px;
+      height: 10px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+    }
+
+    .fill-good { background: var(--good); }
+    .fill-warn { background: #b45309; }
+    .fill-low  { background: var(--low); }
+
+    .dim-body {
+      padding: 0 18px 16px;
+      border-top: 1px solid var(--border);
+      background: #fbfcfe;
+    }
+
+    .comp-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 12px;
+      margin-top: 12px;
+    }
+
+    .comp-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+
+    .comp-box h4 {
+      margin: 0 0 6px;
+      font-size: 14px;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: var(--muted);
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 15px;
+      min-width: 620px;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 11px 12px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+
+    th {
+      background: var(--surface-alt);
+      font-weight: 700;
+      font-size: 14px;
+    }
+
+    tr:last-child td { border-bottom: none; }
+
+    .num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+    footer {
+      margin-top: 22px;
+      font-size: 14px;
+      color: var(--muted);
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <p class="eyebrow">Evaluación crítica de proyecto · 6 de diciembre de 2026 (extensión de 4 orígenes)</p>
+      <h1>gradetrige: comparativo de lo propuesto frente a lo logrado</h1>
+      <p class="subtitle">Revisión actualizada en la rama <code>extension-pares-pdf</code>: 2.264 pruebas automatizadas, figuras 2 a 5 regeneradas desde código, 255 olas retrospectivas, 173 calificaciones BMJ LNMA y 284 desenlaces Cochrane con los cuatro orígenes (146 desarrollo + 138 confirmatorio).</p>
+      <div class="score-strip">
+        <div class="kpi">
+          <div class="kpi-label">Calificación global</div>
+          <div class="kpi-value">8,1 / 10</div>
+          <div class="kpi-note">Listo para envío con enfoque honesto</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Objetivo inicial</div>
+          <div class="kpi-value">Parcial-alto</div>
+          <div class="kpi-note">Cumple en MID explícito; límite real en Cochrane</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Aporte científico</div>
+          <div class="kpi-value">Sí, genuino</div>
+          <div class="kpi-note">Con valor metodológico y empírico real</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Verificación</div>
+          <div class="kpi-value">2.264 / 2.264</div>
+          <div class="kpi-note">Pruebas en verde y 0 errores de ortografía</div>
+        </div>
+      </div>
+    </header>
+
+    <nav class="tabs" role="tablist" aria-label="Secciones de evaluación">
+      <button class="tab-btn" role="tab" aria-selected="true" data-tab="resumen">Resumen y veredicto</button>
+      <button class="tab-btn" role="tab" aria-selected="false" data-tab="dimensiones">Propuesto vs. logrado</button>
+      <button class="tab-btn" role="tab" aria-selected="false" data-tab="evidencia">Evidencia empírica</button>
+      <button class="tab-btn" role="tab" aria-selected="false" data-tab="aporte">Aporte científico</button>
+    </nav>
+
+    <section id="resumen" class="panel active" role="tabpanel">
+      <div class="card card-highlight">
+        <h2>Veredicto directo</h2>
+        <p><strong>¿Cumple su objetivo inicial? Sí en su núcleo técnico y en escenarios con umbral clínico explícito; parcialmente en revisiones binarias históricas de Cochrane.</strong> El proyecto se propuso construir un motor determinista, auditable y sin modelos de lenguaje capaz de anticipar antes de extraer datos cuándo nuevos ensayos cambiarán la certeza GRADE, superando al triage clásico por cruce del nulo.</p>
+        <p>Hoy esa promesa está demostrada en dos frentes fuertes —en desenlaces continuos con MID definido (Metapsy: +0,210 AUC sobre cruce del nulo) y cuando un panel fija reglas explícitas de imprecisión (BMJ LNMA: 95,9 % de acuerdo)—, pero la validación en tablas Cochrane (ahora con los 4 orígenes, 138 desenlaces y 48 cambios confirmatorios) confirma un límite estructural real: en revisiones binarias históricas juzgadas contra el nulo, el motor discrimina por encima del azar (AUC 0,611 con reglas por defecto; 0,648 con respaldo relativo 0,75) y supera a <code>gemini-decision-1</code> (0,551), pero <strong>empata con la proyección de cambio de intervalo de confianza (0,615)</strong>. En el cuarto origen (<code>pdf</code>), ni siquiera el cambio observado post-extracción del intervalo de confianza discriminó los cambios humanos (AUC 0,510–0,538), probando que el techo viene de cambios no estadísticos y no del algoritmo.</p>
+      </div>
+
+      <div class="card">
+        <h2>Qué cambió desde la auditoría del 2 de diciembre</h2>
+        <ul>
+          <li><strong>De no reproducible a 100 % reproducible:</strong> se eliminaron las cifras antiguas sin código y se sustituyeron por una cadena versionada en <code>analysis/</code> con hashes SHA-256 en cada corrida.</li>
+          <li><strong>De verdad circular a tres capas de evaluación:</strong> además de COVID-NMA y Metapsy (coherencia interna), ahora hay validación contra verdad humana en BMJ LNMA (Q2 y Q3 con su zona de equivalencia de ±2 %) y en tablas <em>Summary of Findings</em> de Cochrane (desarrollo y confirmatorio sellado).</li>
+          <li><strong>Comparador moderno real:</strong> se evaluó <code>gemini-decision-1</code> con exactamente las mismas entradas que el motor en desarrollo y confirmatorio (dos corridas de repetibilidad).</li>
+          <li><strong>Frente que quedó fuera:</strong> el estudio cegado con 6 evaluadores humanos quedó diseñado, empaquetado (170 paquetes) y auditado, pero no se ejecutó por imposibilidad de reclutar evaluadores.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="dimensiones" class="panel" role="tabpanel">
+      <div class="card">
+        <h2>Comparativo por dimensión (calificación sobre 10)</h2>
+        <p>Haz clic en cada dimensión para ver lo propuesto inicialmente, lo logrado con evidencia verificada y las brechas pendientes.</p>
+      </div>
+
+      <details class="dim" open>
+        <summary>
+          <span class="dim-title">1. Ingeniería estadística, paridad y reproducibilidad</span>
+          <span class="dim-right">
+            <span class="bar-wrap"><span class="bar-fill fill-good" style="width:98%"></span></span>
+            <span class="badge b-good">9,8 / 10</span>
+          </span>
+        </summary>
+        <div class="dim-body">
+          <div class="comp-grid">
+            <div class="comp-box">
+              <h4>Propuesto</h4>
+              <p>Paquete R/C++ determinista con respaldo en R puro, paridad numérica con <code>metafor</code>, trazabilidad criptográfica SHA-256 y suite automatizada completa.</p>
+            </div>
+            <div class="comp-box">
+              <h4>Logrado</h4>
+              <p>Paridad <code>&lt; 10^-8</code> frente a <code>metafor</code> en 300 metanálisis, C++ vs. R <code>&lt; 10^-10</code>, <strong>2.264 expectativas en verde</strong> (0 fallos, 0 advertencias), 0 errores de ortografía, y todos los análisis y figuras 2–5 reproducibles desde <code>analysis/</code> con registros SHA-256.</p>
+            </div>
+            <div class="comp-box">
+              <h4>Brecha</h4>
+              <p>Ninguna brecha técnica relevante; todas las figuras y tablas salen directamente de scripts versionados.</p>
+            </div>
+          </div>
+        </div>
+      </details>
+
+      <details class="dim">
+        <summary>
+          <span class="dim-title">2. Operacionalización transparente de guías GRADE</span>
+          <span class="dim-right">
+            <span class="bar-wrap"><span class="bar-fill fill-good" style="width:85%"></span></span>
+            <span class="badge b-good">8,5 / 10</span>
+          </span>
+        </summary>
+        <div class="dim-body">
+          <div class="comp-grid">
+            <div class="comp-box">
+              <h4>Propuesto</h4>
+              <p>Traducir Core GRADE 2 y 3, Guidance 34/35 y Santesso 26 a reglas auditables en YAML sin esconder decisiones arbitrarias.</p>
+            </div>
+            <div class="comp-box">
+              <h4>Logrado</h4>
+              <p>Reglas documentadas una por una frente a las fuentes primarias, con advertencias automáticas cuando se usan umbrales por defecto, soporte para <code>equivalence_margin</code>, método <code>core_grade3</code> en auditoría y tope de inconsistencia en -1 en todos los perfiles.</p>
+            </div>
+            <div class="comp-box">
+              <h4>Brecha</h4>
+              <p>En pre-extracción (<code>surveil_outcome()</code>) sigue usando <code>i2_pi</code> porque <code>core_grade3</code> exige efectos individuales de estudios aún no extraídos; es una limitación estructural bien documentada.</p>
+            </div>
+          </div>
+        </div>
+      </details>
+
+      <details class="dim">
+        <summary>
+          <span class="dim-title">3. Vigilancia pre-extracción con MID explícito (COVID-NMA y Metapsy)</span>
+          <span class="dim-right">
+            <span class="bar-wrap"><span class="bar-fill fill-good" style="width:90%"></span></span>
+            <span class="badge b-good">9,0 / 10</span>
+          </span>
+        </summary>
+        <div class="dim-body">
+          <div class="comp-grid">
+            <div class="comp-box">
+              <h4>Propuesto</h4>
+              <p>Superar con claridad a la predicción de cruce del nulo cuando las decisiones clínicas dependen de un MID y de la certeza GRADE.</p>
+            </div>
+            <div class="comp-box">
+              <h4>Logrado</h4>
+              <p>En 255 olas reproducibles (62 COVID-NMA, 193 Metapsy): AUC <strong>0,932</strong> (BSS 0,415) en COVID-NMA y <strong>0,848</strong> (BSS 0,344) en Metapsy. En Metapsy supera al cruce del nulo en <strong>+0,210 AUC</strong> (IC 95 %: +0,127 a +0,300), difiriendo 51,3 % de las olas fuera de muestra con 83,3 % de sensibilidad.</p>
+            </div>
+            <div class="comp-box">
+              <h4>Brecha</h4>
+              <p>El evento observado lo define <code>audit_grade_update()</code> (coherencia interna, no decisión humana); ya se presenta así de forma transparente en el manuscrito.</p>
+            </div>
+          </div>
+        </div>
+      </details>
+
+      <details class="dim">
+        <summary>
+          <span class="dim-title">4. Concordancia externa con panel humano explícito (BMJ LNMA)</span>
+          <span class="dim-right">
+            <span class="bar-wrap"><span class="bar-fill fill-good" style="width:85%"></span></span>
+            <span class="badge b-good">8,5 / 10</span>
+          </span>
+        </summary>
+        <div class="dim-body">
+          <div class="comp-grid">
+            <div class="comp-box">
+              <h4>Propuesto</h4>
+              <p>Verificar si el motor reproduce las calificaciones GRADE humanas de la revisión viva BMJ usando exactamente su regla de imprecisión (nulo + zona de equivalencia ±2 %) y sus dominios publicados.</p>
+            </div>
+            <div class="comp-box">
+              <h4>Logrado</h4>
+              <p>En el conjunto primario (v1, v2 y v4; n = 74): <strong>95,9 %</strong> de acuerdo binario en imprecisión (κ = 0,778), κ lineal de certeza <strong>0,607</strong> (acuerdo exacto 75,7 %). En sensibilidad v5 (n = 99): 98,0 % y κ = 0,591. En transiciones Q3 (n = 18): 72,2 % frente al texto y 83,3 % frente al suplemento.</p>
+            </div>
+            <div class="comp-box">
+              <h4>Brecha</h4>
+              <p>Falta el suplemento de v3 (no archivado) y la v5 mezcla tablas con dispersión MCMC; además evalúa las reglas de calificación sobre estimadores ya publicados, no la predicción pre-extracción.</p>
+            </div>
+          </div>
+        </div>
+      </details>
+
+      <details class="dim">
+        <summary>
+          <span class="dim-title">5. Anticipación de verdad humana longitudinal en Cochrane (sellado)</span>
+          <span class="dim-right">
+            <span class="bar-wrap"><span class="bar-fill fill-warn" style="width:60%"></span></span>
+            <span class="badge b-warn">6,0 / 10</span>
+          </span>
+        </summary>
+        <div class="dim-body">
+          <div class="comp-grid">
+            <div class="comp-box">
+              <h4>Propuesto</h4>
+              <p>Alcanzar límite inferior de IC 95 % &gt; 0,60 en AUC para cambios de certeza publicados por autores Cochrane y superar a los comparadores (cruce de IC, tamaño muestral y modelo de lenguaje).</p>
+            </div>
+            <div class="comp-box">
+              <h4>Logrado</h4>
+              <p>En confirmatorio con los 4 orígenes (138 desenlaces, 48 cambios): <code>rd_1pct</code> obtuvo AUC <strong>0,611</strong> (IC 0,510–0,712), <code>rr_075</code> alcanzó <strong>0,648</strong> (IC 0,567–0,732), y ambos superaron a <code>gemini-decision-1</code> (AUC 0,551; r = 1,000). Acuerdo moderado en inconsistencia (κ = 0,490–0,525). En el cuarto origen (<code>pdf</code>), ni el cambio observado del IC superó 0,510.</p>
+            </div>
+            <div class="comp-box">
+              <h4>Brecha</h4>
+              <p>Quedó en 48 eventos (a 2 de 50), <code>rd_1pct</code> empató con <code>p_cambio_ic</code> (0,615), la calibración fue negativa (BSS −0,140) y el acuerdo en imprecisión histórica con autores Cochrane fue bajo (κ = 0,099 a 0,167).</p>
+            </div>
+          </div>
+        </div>
+      </details>
+
+      <details class="dim">
+        <summary>
+          <span class="dim-title">6. Estudio cegado con evaluadores humanos</span>
+          <span class="dim-right">
+            <span class="bar-wrap"><span class="bar-fill fill-low" style="width:40%"></span></span>
+            <span class="badge b-low">4,0 / 10</span>
+          </span>
+        </summary>
+        <div class="dim-body">
+          <div class="comp-grid">
+            <div class="comp-box">
+              <h4>Propuesto</h4>
+              <p>Medir acuerdo entre pares de metodólogos GRADE y el motor en condiciones controladas sobre 170 paquetes anonimizados.</p>
+            </div>
+            <div class="comp-box">
+              <h4>Logrado</h4>
+              <p>Protocolo completo, 170 paquetes + 10 de calibración con hashes SHA-256, cuadernillos PDF por evaluador, simulaciones de potencia y script de análisis validado tras tres revisiones limpias.</p>
+            </div>
+            <div class="comp-box">
+              <h4>Brecha</h4>
+              <p>No se ejecutó por imposibilidad de reclutar evaluadores humanos. Queda listo como protocolo replicable o estudio posterior.</p>
+            </div>
+          </div>
+        </div>
+      </details>
+
+      <details class="dim">
+        <summary>
+          <span class="dim-title">7. Preparación del manuscrito y rigor frente a revisores</span>
+          <span class="dim-right">
+            <span class="bar-wrap"><span class="bar-fill fill-good" style="width:88%"></span></span>
+            <span class="badge b-good">8,8 / 10</span>
+          </span>
+        </summary>
+        <div class="dim-body">
+          <div class="comp-grid">
+            <div class="comp-box">
+              <h4>Propuesto</h4>
+              <p>Manuscrito defendible para <em>Research Synthesis Methods</em> o <em>Journal of Clinical Epidemiology</em> sin puntos débiles fatales.</p>
+            </div>
+            <div class="comp-box">
+              <h4>Logrado</h4>
+              <p>Manuscrito actualizado con los 4 orígenes Cochrane, cifras 100 % trazables, figuras 2 a 5 regeneradas y revisadas visualmente, DOI de Metapsy corregido, relación con <code>staleness</code> y <code>revtriage</code> citada, declaración de IA y README al día.</p>
+            </div>
+            <div class="comp-box">
+              <h4>Brecha</h4>
+              <p>Decidir el destino final (<em>RSM</em> vs. <em>JCE</em>) y, si se envía a <em>RSM</em>, recortar menciones secundarias a API REST o Docker.</p>
+            </div>
+          </div>
+        </div>
+      </details>
+    </section>
+
+    <section id="evidencia" class="panel" role="tabpanel">
+      <div class="card">
+        <h2>Tabla consolidada de evidencia empírica verificada</h2>
+        <p>Todas las cifras provienen directamente de los archivos CSV y registros en <code>analysis/resultados/</code> en <code>main</code>.</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Validación</th>
+                <th>Muestra / Eventos</th>
+                <th>Métrica principal</th>
+                <th>gradetrige</th>
+                <th>Comparador clave</th>
+                <th>Lectura</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>COVID-NMA</strong><br>(binario RR, MID ±2 %)</td>
+                <td class="num">62 olas / 12</td>
+                <td>AUC (IC 95 %) / BSS</td>
+                <td class="num"><strong>0,932</strong> (0,697–0,996)<br>BSS 0,415</td>
+                <td class="num">Cruce nulo: 0,761<br>Participantes: 0,788</td>
+                <td>Alta coherencia interna; intervalos amplios por pocos eventos.</td>
+              </tr>
+              <tr>
+                <td><strong>Metapsy</strong><br>(continuo SMD, MID ±0,24)</td>
+                <td class="num">193 olas / 60</td>
+                <td>AUC (IC 95 %) / BSS</td>
+                <td class="num"><strong>0,848</strong> (0,774–0,905)<br>BSS 0,344</td>
+                <td class="num">Cruce nulo: 0,639<br>ΔAUC +0,210 (+0,127 a +0,300)</td>
+                <td>Ventaja estadística clara y robusta sobre todos los comparadores.</td>
+              </tr>
+              <tr>
+                <td><strong>BMJ LNMA Q2</strong><br>(primario v1, v2, v4)</td>
+                <td class="num">74 calificaciones</td>
+                <td>Acuerdo imprecisión / κ certeza</td>
+                <td class="num"><strong>95,9 %</strong> (κ 0,778)<br>κ certeza <strong>0,607</strong></td>
+                <td class="num">Sensibilidad v5 (n=99):<br>98,0 % / κ 0,591</td>
+                <td>Reproduce reglas explícitas de un panel humano con acuerdo sustancial.</td>
+              </tr>
+              <tr>
+                <td><strong>BMJ LNMA Q3</strong><br>(transiciones)</td>
+                <td class="num">18 pares</td>
+                <td>Acuerdo de cambio</td>
+                <td class="num"><strong>72,2 %</strong> vs. texto<br><strong>83,3 %</strong> vs. suplemento</td>
+                <td class="num">Descriptivo</td>
+                <td>Coherente con los cambios publicados entre versiones.</td>
+              </tr>
+              <tr>
+                <td><strong>Cochrane SoF</strong><br>(desarrollo, 4 orígenes)</td>
+                <td class="num">146 / 63 cambios</td>
+                <td>AUC global / 2 dominios</td>
+                <td class="num"><code>rd_1pct</code>: <strong>0,631</strong> / <strong>0,672</strong><br><code>rr_075</code>: 0,589 / 0,637</td>
+                <td class="num">Gemini: 0,561 (r=1,000)<br>Cambio IC: 0,579</td>
+                <td>Supera al azar y a Gemini; confirma <code>rr_075</code> como secundaria.</td>
+              </tr>
+              <tr>
+                <td><strong>Cochrane SoF</strong><br>(confirmatorio, 4 orígenes)</td>
+                <td class="num">138 / 48 cambios</td>
+                <td>AUC global (IC 95 %)</td>
+                <td class="num"><code>rd_1pct</code>: <strong>0,611</strong> (0,510–0,712)<br><code>rr_075</code>: <strong>0,648</strong> (0,567–0,732)</td>
+                <td class="num">Cambio IC: 0,615<br>Gemini: 0,551 (r=1,000)</td>
+                <td>Discrimina sobre el azar y vence a Gemini; origen <code>pdf</code> confirma techo no estadístico.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Figuras reproducibles generadas desde <code>analysis/05-figuras.R</code></h2>
+        <p><strong>Figura 5 — Confirmatorio Cochrane SoF (4 orígenes, n = 138, 48 cambios):</strong> comparación de AUC y desglose por origen.</p>
+        <img src="figuras/fig5-cochrane-confirmatory.png" alt="Comparación de AUC confirmatorio en Cochrane por predictor y por origen" style="width:100%;height:auto;border-radius:8px;border:1px solid var(--border);margin:6px 0 16px;">
+        <p><strong>Figura 3 — Discriminación pre-extracción en COVID-NMA y Metapsy:</strong> ventaja de +0,210 AUC sobre cruce del nulo en Metapsy.</p>
+        <img src="figuras/fig3-discrimination-comparison.png" alt="Comparación de discriminación en COVID-NMA y Metapsy" style="width:100%;height:auto;border-radius:8px;border:1px solid var(--border);margin:6px 0 16px;">
+        <p><strong>Figura 2 — Calibración por quintiles en COVID-NMA y Metapsy:</strong></p>
+        <img src="figuras/fig2-dual-calibration.png" alt="Calibración por quintiles en COVID-NMA y Metapsy" style="width:100%;height:auto;border-radius:8px;border:1px solid var(--border);margin:6px 0 16px;">
+        <p><strong>Figura 4 — Curvas editoriales de sensibilidad frente a olas diferidas:</strong></p>
+        <img src="figuras/fig4-decision-workload-curve.png" alt="Curvas editoriales de decisión y carga de trabajo ahorrada" style="width:100%;height:auto;border-radius:8px;border:1px solid var(--border);margin:6px 0 4px;">
+      </div>
+    </section>
+
+    <section id="aporte" class="panel" role="tabpanel">
+      <div class="card card-highlight">
+        <h2>¿Es un aporte real a la comunidad científica?</h2>
+        <p><strong>Sí, es un aporte genuino y publicable</strong> en <em>Research Synthesis Methods</em> o <em>Journal of Clinical Epidemiology</em>, siempre que se enmarque por lo que realmente demuestra y no como una promesa inflada.</p>
+      </div>
+
+      <div class="card">
+        <h3>Por qué SÍ aporta</h3>
+        <ul>
+          <li><strong>Resuelve un hueco real de la literatura:</strong> conecta la proyección estadística pre-extracción (cuadratura REML/HKSJ) con las reglas modernas de Core GRADE 2/3 y Santesso 26 en software abierto, determinista y auditable.</li>
+          <li><strong>Demuestra cuándo importa el enfoque GRADE:</strong> en revisiones con efectos lejos del nulo y un MID clínico explícito (Metapsy), el triage clásico por cruce del nulo falla (AUC 0,639, BSS −0,148) mientras <code>gradetrige</code> sube +0,210 en AUC y ahorra más de la mitad del trabajo de actualización.</li>
+          <li><strong>Aporta evidencia empírica nueva sobre verdad humana y modelos de lenguaje:</strong> muestra con una validación de cuatro orígenes que (1) cuando el panel fija reglas explícitas (BMJ), el motor las reproduce al 95,9 %; (2) en Cochrane histórico el techo predictivo es estructural —en el cuarto origen <code>pdf</code> ni el cambio observado del IC superó AUC 0,510—; y (3) un cálculo determinista transparente supera a un modelo de lenguaje probabilístico (<code>gemini-decision-1</code>) con las mismas entradas (+0,060 a +0,070 AUC).</li>
+          <li><strong>Estándar alto de integridad metodológica:</strong> plan confirmatorio fijado antes de abrir etiquetas, resultados mixtos reportados sin maquillaje y código completamente abierto y verificado.</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <h3>Qué NO debe prometer el artículo</h3>
+        <ul>
+          <li>No afirmar que reemplaza paneles GRADE ni que supera al cruce del nulo en cualquier revisión binaria histórica de Cochrane.</li>
+          <li>No presentar las 255 olas de COVID-NMA y Metapsy como verdad humana, sino como validación de coherencia interna bajo reglas explícitas.</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <h3>Único ajuste recomendado antes de someter a revista</h3>
+        <ul>
+          <li><strong>Definir el destino final y podar alcance auxiliar:</strong> las figuras 2 a 5 ya están regeneradas y verificadas desde código; si se envía a <em>Research Synthesis Methods</em>, conviene mantener el foco estricto en la metodología y la evidencia empírica sin enfatizar piezas de infraestructura (API REST / Docker), y decidir si se sube el paquete a CRAN o Zenodo antes del envío.</li>
+        </ul>
+      </div>
+    </section>
+
+    <footer>
+      Generado en <code>docs/2026-12-05-evaluacion-objetivo-y-aporte-gradetrige.html</code> · Repositorio <code>javier784/gradetrige</code> (rama <code>extension-pares-pdf</code>, 6 de diciembre de 2026).
+    </footer>
+  </div>
+
+  <script>
+    const buttons = document.querySelectorAll(".tab-btn");
+    const panels = document.querySelectorAll(".panel");
+    buttons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        buttons.forEach((b) => b.setAttribute("aria-selected", "false"));
+        panels.forEach((p) => p.classList.remove("active"));
+        btn.setAttribute("aria-selected", "true");
+        document.getElementById(btn.dataset.tab).classList.add("active");
+      });
+    });
+  </script>
+</body>
+</html>
