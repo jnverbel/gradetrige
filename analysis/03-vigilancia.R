@@ -1,6 +1,7 @@
 # Corre surveil_outcome() (antes de ver efectos nuevos) y audit_grade_update() (después) en cada ola.
 # Reglas: analysis/README.md, «Comunes».
 suppressPackageStartupMessages(pkgload::load_all(".", quiet = TRUE))
+source("analysis/lib-olas.R")
 
 commit <- system2("git", c("rev-parse", "HEAD"), stdout = TRUE)
 sucio <- length(system2("git", c("status", "--porcelain", "--", "R", "src", "inst"), stdout = TRUE)) > 0L
@@ -46,6 +47,7 @@ for (fuente in names(config)) {
       data.frame(
         p_shift = s$prediction$p_statement_change,
         p_ci = s$prediction$p_statistical_ci_change,
+        p_mid_ci = prob_cruce_mid(s$projection, cfg$measure, cfg$mid, prof$baseline_risk),
         p_any = s$prediction$p_any_grade_shift,
         veredicto = s$recommendation$editorial_verdict,
         cambio = a$statement_changed,
@@ -54,7 +56,7 @@ for (fuente in names(config)) {
         error = NA_character_
       )
     }, error = function(err) {
-      data.frame(p_shift = NA, p_ci = NA, p_any = NA, veredicto = NA, cambio = NA,
+      data.frame(p_shift = NA, p_ci = NA, p_mid_ci = NA, p_any = NA, veredicto = NA, cambio = NA,
                  certeza_base = NA, certeza_nueva = NA, cambio_ic = NA,
                  error = conditionMessage(err))
     })

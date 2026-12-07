@@ -1,11 +1,11 @@
 # Métricas de calibración y discriminación con IC por remuestreo de conglomerados.
 # Reglas: analysis/README.md, «Métricas».
-set.seed(20261202)
 B <- 2000L
-
 source("analysis/lib-metricas.R")
 
 salida <- list()
+pareadas <- list()
+
 for (fuente in c("covid-nma", "metapsy")) {
   r <- utils::read.csv(file.path("analysis/resultados", paste0(fuente, "-olas-resultado.csv")))
   r <- r[is.na(r$error), ]
@@ -13,12 +13,16 @@ for (fuente in c("covid-nma", "metapsy")) {
   r$razon_n <- r$n_nuevos / r$n_base
   r$razon_k <- r$k_nuevos / r$k_base
   predictores <- list(
-    gradetrige = r$p_shift, cruce_nulo = r$p_ci,
-    razon_participantes = r$razon_n / max(r$razon_n), razon_estudios = r$razon_k / max(r$razon_k)
+    gradetrige = r$p_shift,
+    cruce_mid = r$p_mid_ci,
+    cruce_nulo = r$p_ci,
+    razon_participantes = r$razon_n / max(r$razon_n),
+    razon_estudios = r$razon_k / max(r$razon_k)
   )
   for (nm in names(predictores)) {
+    set.seed(20261202)
     df <- data.frame(grupo = r$grupo, p = predictores[[nm]], y = r$y)
-    f <- if (nm %in% c("gradetrige", "cruce_nulo")) {
+    f <- if (nm %in% c("gradetrige", "cruce_mid", "cruce_nulo")) {
       function(d) c(metricas(d$p, d$y), umbral_loco(d))
     } else {
       function(d) c(auc = auc(d$p, d$y))
@@ -35,23 +39,20 @@ for (fuente in c("covid-nma", "metapsy")) {
     observada = as.vector(tapply(r$y, q, mean))
   )
   utils::write.csv(quint, file.path("analysis/resultados", paste0(fuente, "-calibracion-tramos.csv")), row.names = FALSE)
-  print(quint)
-}
-# Diferencias pareadas de AUC (gradetrige menos cada comparador), mismo remuestreo por conglomerados.
-pareadas <- list()
-for (fuente in c("covid-nma", "metapsy")) {
-  r <- utils::read.csv(file.path("analysis/resultados", paste0(fuente, "-olas-resultado.csv")))
-  r <- r[is.na(r$error), ]
-  df <- data.frame(grupo = r$grupo, y = as.logical(r$cambio), g = r$p_shift, nulo = r$p_ci,
-                   rn = r$n_nuevos / r$n_base, rk = r$k_nuevos / r$k_base)
-  f <- function(d) c(
+
+  set.seed(20261202)
+  dfp <- data.frame(grupo = r$grupo, y = r$y, g = r$p_shift, midc = r$p_mid_ci, nulo = r$p_ci,
+                    rn = r$razon_n, rk = r$razon_k)
+  fp <- function(d) c(
+    dif_vs_cruce_mid = auc(d$g, d$y) - auc(d$midc, d$y),
     dif_vs_cruce_nulo = auc(d$g, d$y) - auc(d$nulo, d$y),
     dif_vs_razon_participantes = auc(d$g, d$y) - auc(d$rn, d$y),
     dif_vs_razon_estudios = auc(d$g, d$y) - auc(d$rk, d$y)
   )
-  t <- ic_cluster(df, f); t$fuente <- fuente; t$predictor <- "gradetrige"
-  pareadas[[fuente]] <- t
+  tp <- ic_cluster(dfp, fp); tp$fuente <- fuente; tp$predictor <- "gradetrige"
+  pareadas[[fuente]] <- tp
 }
+
 salida <- c(salida, pareadas)
 tab <- do.call(rbind, salida)
 tab <- tab[, c("fuente", "predictor", "metrica", "estimacion", "ic_inf", "ic_sup")]

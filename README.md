@@ -150,8 +150,9 @@ audit_grade_update(base, upd, profile = prof, lang = "en")
 - `render_triage_report()`: renders committee-ready `HTML`, Word (`.docx`), or
   `PDF` reports using the bundled parameterized Quarto template.
 - `launch_web_app()`: opens the bundled zero-install, browser-only web
-  interface (`inst/app/index.html`) with three preloaded clinical examples and
-  real-time sensitivity sliders running locally in the browser.
+  interface (`inst/app/index.html` + `inst/app/engine.js`, targeting Baseline
+  Widely available browsers) running the exact 45,450-node REML/HKSJ quadrature
+  and GRADE rules inside a `Web Worker` (`< 1e-8` parity with C++).
 - `reference_benchmark_cases()` and `evaluate_reference_benchmark()`: public
   anonymised reference benchmark verifying Core GRADE 2/3 gates, qualitative
   overrides, and `[LIMITED_APPLICABILITY]` domain guards across both C++ and

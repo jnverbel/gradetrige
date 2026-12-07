@@ -310,14 +310,14 @@
 <body>
   <div class="wrap">
     <header>
-      <p class="eyebrow">Evaluación crítica de proyecto · 6 de diciembre de 2026 (extensión de 4 orígenes)</p>
+      <p class="eyebrow">Evaluación crítica de proyecto · 6 de diciembre de 2026 (blindaje metodológico y editorial)</p>
       <h1>gradetrige: comparativo de lo propuesto frente a lo logrado</h1>
-      <p class="subtitle">Revisión actualizada en la rama <code>extension-pares-pdf</code>: 2.264 pruebas automatizadas, figuras 2 a 5 regeneradas desde código, 255 olas retrospectivas, 173 calificaciones BMJ LNMA y 284 desenlaces Cochrane con los cuatro orígenes (146 desarrollo + 138 confirmatorio).</p>
+      <p class="subtitle">Revisión actualizada en <code>main</code>: 2.264 pruebas automatizadas, descomposición frente al comparador justo de cruce del MID (<code>cruce_mid</code>), 966 olas pre-extracción sin fuga de datos, 173 calificaciones BMJ LNMA (PABAK 0,919) y 284 desenlaces Cochrane con auditoría del origen <code>pdf</code>.</p>
       <div class="score-strip">
         <div class="kpi">
           <div class="kpi-label">Calificación global</div>
-          <div class="kpi-value">8,1 / 10</div>
-          <div class="kpi-note">Listo para envío con enfoque honesto</div>
+          <div class="kpi-value">8,6 / 10</div>
+          <div class="kpi-note">Blindado frente a revisores y escritorio</div>
         </div>
         <div class="kpi">
           <div class="kpi-label">Objetivo inicial</div>
@@ -348,7 +348,7 @@
       <div class="card card-highlight">
         <h2>Veredicto directo</h2>
         <p><strong>¿Cumple su objetivo inicial? Sí en su núcleo técnico y en escenarios con umbral clínico explícito; parcialmente en revisiones binarias históricas de Cochrane.</strong> El proyecto se propuso construir un motor determinista, auditable y sin modelos de lenguaje capaz de anticipar antes de extraer datos cuándo nuevos ensayos cambiarán la certeza GRADE, superando al triage clásico por cruce del nulo.</p>
-        <p>Hoy esa promesa está demostrada en dos frentes fuertes —en desenlaces continuos con MID definido (Metapsy: +0,210 AUC sobre cruce del nulo) y cuando un panel fija reglas explícitas de imprecisión (BMJ LNMA: 95,9 % de acuerdo)—, pero la validación en tablas Cochrane (ahora con los 4 orígenes, 138 desenlaces y 48 cambios confirmatorios) confirma un límite estructural real: en revisiones binarias históricas juzgadas contra el nulo, el motor discrimina por encima del azar (AUC 0,611 con reglas por defecto; 0,648 con respaldo relativo 0,75) y supera a <code>gemini-decision-1</code> (0,551), pero <strong>empata con la proyección de cambio de intervalo de confianza (0,615)</strong>. En el cuarto origen (<code>pdf</code>), ni siquiera el cambio observado post-extracción del intervalo de confianza discriminó los cambios humanos (AUC 0,510–0,538), probando que el techo viene de cambios no estadísticos y no del algoritmo.</p>
+        <p>Hoy esa promesa está demostrada en dos frentes fuertes —aislando el aporte real de las compuertas GRADE más allá de cambiar el umbral a ±MID en tres cohortes continuas (+0,109 AUC en depresión, +0,159 en 15 condiciones de salud mental y +0,067 en 130 actualizaciones continuas Cochrane fuera de muestra) y reproduciendo reglas explícitas de imprecisión humana (BMJ LNMA: 95,9 % de acuerdo, especificidad 6/7 = 85,7 %, PABAK 0,919)—, mientras que la validación en tablas Cochrane (138 desenlaces binarios, 48 cambios confirmatorios frente a 50 previstos tras enmienda del origen <code>pdf</code>) delimita su frontera real: en revisiones binarias históricas juzgadas contra el nulo, el motor discrimina sobre el azar (AUC 0,611 con reglas por defecto; 0,648 con respaldo relativo 0,75), muestra estimación puntual favorable pero no significativa frente a <code>gemini-decision-1</code> (+0,060, IC 95 % −0,059 a +0,185), y <strong>empata con la proyección estadística de cambio del IC (0,615)</strong>. La auditoría del origen <code>pdf</code> confirmó integridad numérica (20/20 conteos válidos) y mostró que el 62,5 % de sus cambios humanos ocurrió sin cambio alguno en imprecisión ni inconsistencia (40,9 % en los 138 confirmatorios).</p>
       </div>
 
       <div class="card">
@@ -436,7 +436,7 @@
             </div>
             <div class="comp-box">
               <h4>Logrado</h4>
-              <p>En 255 olas reproducibles (62 COVID-NMA, 193 Metapsy): AUC <strong>0,932</strong> (BSS 0,415) en COVID-NMA y <strong>0,848</strong> (BSS 0,344) en Metapsy. En Metapsy supera al cruce del nulo en <strong>+0,210 AUC</strong> (IC 95 %: +0,127 a +0,300), difiriendo 51,3 % de las olas fuera de muestra con 83,3 % de sensibilidad.</p>
+              <p>En 966 olas/pares fuera de muestra: cambiar de 0 a ±MID explica la mitad de la mejora sobre el cruce del nulo, y las compuertas GRADE aportan ganancia estadísticamente significativa sobre el comparador justo <code>cruce_mid</code> en Metapsy depresión (<strong>+0,109 AUC</strong>, 0,848 vs. 0,740), Metapsy 15 condiciones (<strong>+0,159</strong>, 0,858 vs. 0,700) y Cochrane continuo fuera de muestra (<strong>+0,067</strong>, 0,767 vs. 0,701).</p>
             </div>
             <div class="comp-box">
               <h4>Brecha</h4>
@@ -462,7 +462,7 @@
             </div>
             <div class="comp-box">
               <h4>Logrado</h4>
-              <p>En el conjunto primario (v1, v2 y v4; n = 74): <strong>95,9 %</strong> de acuerdo binario en imprecisión (κ = 0,778), κ lineal de certeza <strong>0,607</strong> (acuerdo exacto 75,7 %). En sensibilidad v5 (n = 99): 98,0 % y κ = 0,591. En transiciones Q3 (n = 18): 72,2 % frente al texto y 83,3 % frente al suplemento.</p>
+              <p>En el conjunto primario (v1, v2 y v4; n = 74, tasa base 90,5 %): <strong>95,9 %</strong> de acuerdo binario en imprecisión (65/67 positivos, 6/7 negativos; PABAK <strong>0,919</strong>, κ = 0,778) y κ lineal de certeza <strong>0,607</strong>. En sensibilidad v5 (n = 99): 98,0 % y PABAK 0,960. En transiciones Q3 (n = 18): 72,2 % frente al texto y 83,3 % frente al suplemento.</p>
             </div>
             <div class="comp-box">
               <h4>Brecha</h4>
@@ -488,7 +488,7 @@
             </div>
             <div class="comp-box">
               <h4>Logrado</h4>
-              <p>En confirmatorio con los 4 orígenes (138 desenlaces, 48 cambios): <code>rd_1pct</code> obtuvo AUC <strong>0,611</strong> (IC 0,510–0,712), <code>rr_075</code> alcanzó <strong>0,648</strong> (IC 0,567–0,732), y ambos superaron a <code>gemini-decision-1</code> (AUC 0,551; r = 1,000). Acuerdo moderado en inconsistencia (κ = 0,490–0,525). En el cuarto origen (<code>pdf</code>), ni el cambio observado del IC superó 0,510.</p>
+              <p>En confirmatorio con los 4 orígenes (138 desenlaces, 48 cambios): <code>rd_1pct</code> obtuvo AUC <strong>0,611</strong> (IC 0,510–0,712) y <code>rr_075</code> alcanzó <strong>0,648</strong> (IC 0,567–0,732), frente a <code>gemini-decision-1</code> (0,551; diferencia puntual +0,060, IC −0,059 a +0,185). Auditoría <code>26b</code> verificó 20/20 conteos válidos en PDF y 40,9 % de cambios puramente no estadísticos.</p>
             </div>
             <div class="comp-box">
               <h4>Brecha</h4>
@@ -528,23 +528,23 @@
         <summary>
           <span class="dim-title">7. Preparación del manuscrito y rigor frente a revisores</span>
           <span class="dim-right">
-            <span class="bar-wrap"><span class="bar-fill fill-good" style="width:88%"></span></span>
-            <span class="badge b-good">8,8 / 10</span>
+            <span class="bar-wrap"><span class="bar-fill fill-good" style="width:94%"></span></span>
+            <span class="badge b-good">9,4 / 10</span>
           </span>
         </summary>
         <div class="dim-body">
           <div class="comp-grid">
             <div class="comp-box">
               <h4>Propuesto</h4>
-              <p>Manuscrito defendible para <em>Research Synthesis Methods</em> o <em>Journal of Clinical Epidemiology</em> sin puntos débiles fatales.</p>
+              <p>Manuscrito defendible como innovación metodológica sin puntos débiles fatales ni apariencia de nota meramente ingenieril.</p>
             </div>
             <div class="comp-box">
               <h4>Logrado</h4>
-              <p>Manuscrito actualizado con los 4 orígenes Cochrane, cifras 100 % trazables, figuras 2 a 5 regeneradas y revisadas visualmente, DOI de Metapsy corregido, relación con <code>staleness</code> y <code>revtriage</code> citada, declaración de IA y README al día.</p>
+              <p>Formulación estadístico-decisional centrada en la descomposición umbral vs. compuertas GRADE, software movido al Apéndice D, resumen de 248 palabras, reconocimiento explícito de Sutton 2009, semilla unificada (<code>20261202</code>) y figuras de ejes separados.</p>
             </div>
             <div class="comp-box">
               <h4>Brecha</h4>
-              <p>Decidir el destino final (<em>RSM</em> vs. <em>JCE</em>) y, si se envía a <em>RSM</em>, recortar menciones secundarias a API REST o Docker.</p>
+              <p>Esperar a que avance la fusión de <code>revtriage</code> para enviar a <em>Statistical Methods in Medical Research</em> o <em>Journal of Evaluation in Clinical Practice</em>.</p>
             </div>
           </div>
         </div>
@@ -580,9 +580,17 @@
                 <td><strong>Metapsy</strong><br>(continuo SMD, MID ±0,24)</td>
                 <td class="num">193 olas / 60</td>
                 <td>AUC (IC 95 %) / BSS</td>
-                <td class="num"><strong>0,848</strong> (0,774–0,905)<br>BSS 0,344</td>
-                <td class="num">Cruce nulo: 0,639<br>ΔAUC +0,210 (+0,127 a +0,300)</td>
-                <td>Ventaja estadística clara y robusta sobre todos los comparadores.</td>
+                <td class="num"><strong>0,848</strong> (0,778–0,904)<br>BSS 0,344</td>
+                <td class="num">Cruce MID: 0,740 (+0,109)<br>Cruce nulo: 0,639 (+0,210)</td>
+                <td>Supera significativamente tanto al cruce del nulo como al cruce justo del MID.</td>
+              </tr>
+              <tr>
+                <td><strong>Expansión sin fuga</strong><br>(Metapsy 15 cond. + Cochrane SMD)</td>
+                <td class="num">479 / 138 y 130 / 65</td>
+                <td>AUC vs. cruce MID</td>
+                <td class="num"><strong>0,858</strong> y <strong>0,767</strong></td>
+                <td class="num">Cruce MID: 0,700 y 0,701<br>ΔAUC +0,159 y +0,067</td>
+                <td>Confirma ganancia propia de compuertas GRADE fuera de muestra.</td>
               </tr>
               <tr>
                 <td><strong>BMJ LNMA Q2</strong><br>(primario v1, v2, v4)</td>
@@ -637,7 +645,7 @@
     <section id="aporte" class="panel" role="tabpanel">
       <div class="card card-highlight">
         <h2>¿Es un aporte real a la comunidad científica?</h2>
-        <p><strong>Sí, es un aporte genuino y publicable</strong> en <em>Research Synthesis Methods</em> o <em>Journal of Clinical Epidemiology</em>, siempre que se enmarque por lo que realmente demuestra y no como una promesa inflada.</p>
+        <p><strong>Sí, es un aporte metodológico y empírico genuino</strong> para <em>Statistical Methods in Medical Research</em> o <em>Journal of Evaluation in Clinical Practice</em>, formulado como descomposición estadística-decisional y no como simple aplicación de software.</p>
       </div>
 
       <div class="card">
@@ -661,13 +669,13 @@
       <div class="card">
         <h3>Único ajuste recomendado antes de someter a revista</h3>
         <ul>
-          <li><strong>Definir el destino final y podar alcance auxiliar:</strong> las figuras 2 a 5 ya están regeneradas y verificadas desde código; si se envía a <em>Research Synthesis Methods</em>, conviene mantener el foco estricto en la metodología y la evidencia empírica sin enfatizar piezas de infraestructura (API REST / Docker), y decidir si se sube el paquete a CRAN o Zenodo antes del envío.</li>
+          <li><strong>Orden de envío:</strong> esperar a que avance el manuscrito unificado de <code>revtriage</code> (citado como base de la Fase 1) y enviar a una sola revista sin APC por vía cerrada (<em>SMMR</em> Q1 o <em>JECP</em> Q2; cuerpo principal ya contenido en 3.491 palabras).</li>
         </ul>
       </div>
     </section>
 
     <footer>
-      Generado en <code>docs/2026-12-05-evaluacion-objetivo-y-aporte-gradetrige.html</code> · Repositorio <code>javier784/gradetrige</code> (rama <code>extension-pares-pdf</code>, 6 de diciembre de 2026).
+      Generado en <code>docs/2026-12-05-evaluacion-objetivo-y-aporte-gradetrige.html</code> · Repositorio <code>javier784/gradetrige</code> (<code>main</code>, 6 de diciembre de 2026).
     </footer>
   </div>
 

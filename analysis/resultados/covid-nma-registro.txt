@@ -1,6 +1,6 @@
 fuente: covid-nma
-fecha: 2026-12-02 22:48:56 -05
-commit: 329ab47d18c97a51eaa4366872c2f63c2a3e3cc7
+fecha: 2026-12-06 09:49:55 -05
+commit: 26308cb832178a3d274fa45e61f8560c1a48aa4e
 R: R version 4.6.1 (2026-06-24)
 olas: 62; con error: 0
 duracion_s: 3.4

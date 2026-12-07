@@ -36,3 +36,29 @@ guardar_construccion <- function(ens, olas, nombre) {
                    row.names = FALSE)
   print(resumen)
 }
+
+# Fair MID-crossing comparator: probability that the 95% CI changes its position
+# relative to the clinical MID boundaries [-MID, +MID] across the exact same
+# Phase 1 quadrature nodes, without OIS, inconsistency, RoB dilution or Santesso
+# magnitude tiers.
+prob_cruce_mid <- function(proj, measure, mid, riesgo = NULL) {
+  if (is.null(mid)) return(proj$p_ci_change)
+  if (measure %in% c("RR", "HR", "IRR")) {
+    if (is.null(riesgo) || !is.finite(riesgo) || riesgo <= 0 || riesgo >= 1) return(proj$p_ci_change)
+    tl <- log(max(1e-6, riesgo + mid[1]) / riesgo)
+    th <- log(min(1 - 1e-6, riesgo + mid[2]) / riesgo)
+  } else if (measure == "OR") {
+    if (is.null(riesgo) || !is.finite(riesgo) || riesgo <= 0 || riesgo >= 1) return(proj$p_ci_change)
+    odds0 <- riesgo / (1 - riesgo)
+    pl <- max(1e-6, min(1 - 1e-6, riesgo + mid[1]))
+    ph <- max(1e-6, min(1 - 1e-6, riesgo + mid[2]))
+    tl <- log((pl / (1 - pl)) / odds0)
+    th <- log((ph / (1 - ph)) / odds0)
+  } else {
+    tl <- mid[1]; th <- mid[2]
+  }
+  est_ic <- function(lo, hi) 1L * (lo > tl) + 2L * (hi < tl) + 4L * (lo > th) + 8L * (hi < th)
+  b0 <- est_ic(proj$baseline$ci_lo, proj$baseline$ci_hi)
+  nd <- proj$nodes
+  sum(nd$weight[est_ic(nd$ci_lo, nd$ci_hi) != b0])
+}

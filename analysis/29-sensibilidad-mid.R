@@ -10,8 +10,8 @@ suppressPackageStartupMessages({
   pkgload::load_all(".", quiet = TRUE)
   library(digest)
 })
+source("analysis/lib-olas.R")
 source("analysis/lib-metricas.R")
-set.seed(20261206)
 B <- 2000L
 reglas <- load_grade_rules("default")
 
@@ -39,18 +39,30 @@ corre_mid_olas <- function(fuente, measure, direccion, usar_riesgo, mids) {
       m1 <- analyse_meta(c(base$yi, nuevos$yi), c(base$sei, nuevos$sei), ni = c(base$ni, nuevos$ni), measure = measure)
       a <- audit_grade_update(m0, m1, profile = prof, rules = reglas)
       data.frame(grupo = o$grupo, p_shift = s$prediction$p_statement_change,
+                 p_mid_ci = prob_cruce_mid(s$projection, measure, c(-mid_v, mid_v), prof$baseline_risk),
                  p_ci = s$prediction$p_statistical_ci_change, y = as.logical(a$statement_changed),
+                 rn = sum(nuevos$ni) / sum(base$ni), rk = nrow(nuevos) / nrow(base),
                  stringsAsFactors = FALSE)
     }))
-    f <- function(z) {
-      b <- mean((z$p_shift - z$y)^2)
-      bref <- mean(z$y) * (1 - mean(z$y))
-      c(n = nrow(z), eventos = sum(z$y), prevalencia = mean(z$y),
-        auc_gradetrige = auc(z$p_shift, z$y), brier = b, bss = if (bref > 0) 1 - b / bref else NA_real_,
-        auc_ci_flip = auc(z$p_ci, z$y), dif_vs_ci_flip = auc(z$p_shift, z$y) - auc(z$p_ci, z$y),
-        media_p_cambio = mean(z$p_shift[z$y]), media_p_estable = mean(z$p_shift[!z$y]))
-    }
-    t <- ic_cluster(res, f)
+    set.seed(20261202)
+    t_main <- ic_cluster(data.frame(grupo = res$grupo, p = res$p_shift, y = res$y),
+                         function(d) c(metricas(d$p, d$y), umbral_loco(d)))
+    set.seed(20261202)
+    t_mid  <- ic_cluster(data.frame(grupo = res$grupo, p = res$p_mid_ci, y = res$y),
+                         function(d) c(auc_mid_flip = auc(d$p, d$y)))
+    set.seed(20261202)
+    t_ci   <- ic_cluster(data.frame(grupo = res$grupo, p = res$p_ci, y = res$y),
+                         function(d) c(auc_ci_flip = auc(d$p, d$y)))
+    set.seed(20261202)
+    dfp <- data.frame(grupo = res$grupo, y = res$y, g = res$p_shift, midc = res$p_mid_ci,
+                      nulo = res$p_ci, rn = res$rn, rk = res$rk)
+    t_dif  <- ic_cluster(dfp, function(d) c(
+      dif_vs_mid_flip = auc(d$g, d$y) - auc(d$midc, d$y),
+      dif_vs_ci_flip  = auc(d$g, d$y) - auc(d$nulo, d$y)
+    ))
+    t <- rbind(t_main[t_main$metrica %in% c("n", "eventos", "prevalencia", "auc", "brier", "bss", "media_p_cambio", "media_p_estable"), ],
+               t_mid, t_ci, t_dif)
+    t$metrica[t$metrica == "auc"] <- "auc_gradetrige"
     data.frame(fuente = fuente, medida = measure, mid = mid_v, t, stringsAsFactors = FALSE)
   }))
 }
@@ -116,6 +128,7 @@ sens_bmj <- do.call(rbind, lapply(names(margenes), function(nm) {
   }))
   z <- cbind(red[c("version", "grupo", "imp_hum_bin", "tier_hum")], ev)
   do.call(rbind, lapply(c("primario_v1_v2_v4", "todas_v1_v2_v4_v5"), function(sub_nm) {
+    set.seed(20261202)
     xs <- if (sub_nm == "primario_v1_v2_v4") z[z$version %in% c(1L, 2L, 4L), ] else z
     f <- function(d) c(
       acuerdo_imp_bin = mean(d$imp_m_bin == d$imp_hum_bin),
@@ -140,6 +153,6 @@ writeLines(c(
 ), "analysis/resultados/sensibilidad-mid-registro.txt")
 
 cat("\n=== Sensibilidad MID (COVID-NMA y Metapsy) ===\n")
-print(sens_olas[sens_olas$metrica %in% c("eventos", "auc_gradetrige", "bss", "dif_vs_ci_flip"), ], digits = 3, row.names = FALSE)
+print(sens_olas[sens_olas$metrica %in% c("eventos", "auc_gradetrige", "bss", "auc_mid_flip", "dif_vs_mid_flip", "dif_vs_ci_flip"), ], digits = 3, row.names = FALSE)
 cat("\n=== Sensibilidad margen de equivalencia (BMJ primario) ===\n")
 print(sens_bmj[sens_bmj$subconjunto == "primario_v1_v2_v4" & sens_bmj$metrica %in% c("acuerdo_imp_bin", "kappa_imp_bin", "kappa_lin_certeza"), ], digits = 3, row.names = FALSE)

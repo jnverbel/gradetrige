@@ -12,7 +12,7 @@ suppressPackageStartupMessages({
 })
 source("analysis/lib-olas.R")
 source("analysis/lib-metricas.R")
-set.seed(20261206)
+set.seed(20261202)
 B <- 2000L
 reglas <- load_grade_rules("default")
 num <- function(x) suppressWarnings(as.numeric(x))
@@ -44,6 +44,7 @@ evaluar_olas <- function(ens, olas, measure, mid, direccion, usar_riesgo = FALSE
         grupo = o$grupo, n_base = sum(base$ni), n_nuevos = sum(nuevos$ni),
         k_base = nrow(base), k_nuevos = nrow(nuevos),
         p_shift = s$prediction$p_statement_change,
+        p_mid_ci = prob_cruce_mid(s$projection, measure, mid, prof$baseline_risk),
         p_ci = s$prediction$p_statistical_ci_change,
         cambio = as.logical(a$statement_changed),
         stringsAsFactors = FALSE
@@ -56,6 +57,7 @@ evaluar_olas <- function(ens, olas, measure, mid, direccion, usar_riesgo = FALSE
 
 resumir_cohorte <- function(df, nombre, disciplina, medida) {
   if (is.null(df) || nrow(df) < 10 || length(unique(df$cambio)) < 2) return(NULL)
+  set.seed(20261202)
   df$y <- as.logical(df$cambio)
   df$razon_n <- df$n_nuevos / df$n_base
   df$razon_k <- df$k_nuevos / df$k_base
@@ -64,13 +66,15 @@ resumir_cohorte <- function(df, nombre, disciplina, medida) {
     auc_gradetrige = auc(z$p_shift, z$y),
     brier = mean((z$p_shift - z$y)^2),
     bss = 1 - mean((z$p_shift - z$y)^2) / (mean(z$y) * (1 - mean(z$y))),
+    auc_mid_flip = auc(z$p_mid_ci, z$y),
     auc_ci_flip = auc(z$p_ci, z$y),
     auc_razon_n = auc(z$razon_n, z$y),
     auc_razon_k = auc(z$razon_k, z$y),
+    dif_vs_mid_flip = auc(z$p_shift, z$y) - auc(z$p_mid_ci, z$y),
     dif_vs_ci_flip = auc(z$p_shift, z$y) - auc(z$p_ci, z$y),
     dif_vs_razon_n = auc(z$p_shift, z$y) - auc(z$razon_n, z$y)
   )
-  t <- ic_cluster(df[c("grupo", "y", "p_shift", "p_ci", "razon_n", "razon_k")], f)
+  t <- ic_cluster(df[c("grupo", "y", "p_shift", "p_mid_ci", "p_ci", "razon_n", "razon_k")], f)
   data.frame(cohorte = nombre, disciplina = disciplina, medida = medida,
              grupos = length(unique(df$grupo)), t, stringsAsFactors = FALSE)
 }
@@ -227,11 +231,12 @@ tablas[["metapsy_multi"]] <- resumir_cohorte(
 # ---- C. Cochrane multi-discipline continuous outcomes (SMD, MID +/- 0.20) ----
 RT <- normalizePath("../Revtriage", mustWork = FALSE)
 if (dir.exists(RT)) {
-  cat("C. Cochrane multi-discipline continuous outcomes (SMD)...\n")
+  cat("C. Cochrane out-of-sample continuous outcomes (SMD, excluding development & feasibility)...\n")
+  muestra_viab <- readLines("analysis/exploratorio/muestra-viabilidad-150-revisiones.txt")
   RAIZ_RT <- file.path(RT, "analysis", "data", "cochrane-updates")
   lee <- function(f) { x <- readRDS(file.path(RAIZ_RT, f)); if (is.data.frame(x)) x else x$cases }
   ins <- rbind(lee("out-of-time-cases.rds"), lee("out-of-time-cases-final.rds"))
-  ins <- ins[ins$type == "CONT", ]
+  ins <- ins[ins$type == "CONT" & ins$set != "development" & !ins$review_id %in% muestra_viab, ]
   e <- new.env(); load(file.path(RT, "analysis", "data", "CDSR.RData"), envir = e)
   snap <- as.data.frame(unclass(e$data), stringsAsFactors = FALSE); rm(e)
   snap <- snap[snap$outcome.flag == "CONT" & snap$id %in% ins$review_id, ]
@@ -269,6 +274,7 @@ if (dir.exists(RT)) {
       data.frame(grupo = cs$review_id, n_base = sum(ea$ni), n_nuevos = sum(n_new),
                  k_base = nrow(ea), k_nuevos = length(n_new),
                  p_shift = s$prediction$p_statement_change,
+                 p_mid_ci = prob_cruce_mid(s$projection, "SMD", c(-0.20, 0.20), NULL),
                  p_ci = s$prediction$p_statistical_ci_change,
                  cambio = as.logical(a$statement_changed), stringsAsFactors = FALSE)
     }, error = function(err) NULL)
@@ -291,5 +297,5 @@ writeLines(c(
 ), "analysis/resultados/validacion-ampliada-registro.txt")
 
 # Print concise summary
-res_view <- out_tab[out_tab$metrica %in% c("n", "eventos", "auc_gradetrige", "bss", "auc_ci_flip", "dif_vs_ci_flip"), ]
+res_view <- out_tab[out_tab$metrica %in% c("n", "eventos", "auc_gradetrige", "bss", "auc_mid_flip", "auc_ci_flip", "dif_vs_mid_flip", "dif_vs_ci_flip"), ]
 print(res_view, digits = 3, row.names = FALSE)

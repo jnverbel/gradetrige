@@ -1,6 +1,6 @@
 fuente: metapsy
-fecha: 2026-12-02 22:49:31 -05
-commit: 329ab47d18c97a51eaa4366872c2f63c2a3e3cc7
+fecha: 2026-12-06 09:50:31 -05
+commit: 26308cb832178a3d274fa45e61f8560c1a48aa4e
 R: R version 4.6.1 (2026-06-24)
 olas: 193; con error: 0
-duracion_s: 35.0
+duracion_s: 36.9

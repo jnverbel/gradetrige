@@ -1,4 +1,4 @@
-fecha: 2026-12-06 09:28:02 -05
-commit: e32da309ede7f53c7ae0e938b81447d2bf7f1717
+fecha: 2026-12-06 09:52:12 -05
+commit: 26308cb832178a3d274fa45e61f8560c1a48aa4e
 cohortes: covid-nma-clinical-improvement, covid-nma-adverse-events, covid-nma-time-to-improvement, metapsy-15-conditions, cochrane-continuous-multidiscipline
-sha256_resultados: 2760814c50c16874753bd5b8e55fbc6a11a6fd14a94b8d6144f1e657431432b0
+sha256_resultados: 3c1c7f856e9699de8702cce3c7a5e32fbaf973324bf31a1513d52c8672e3ea76

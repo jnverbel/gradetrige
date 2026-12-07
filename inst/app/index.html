@@ -3,29 +3,54 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>gradetrige — Triaje Editorial GRADE sin Instalación</title>
+  <title>gradetrige — Priorización de actualizaciones GRADE</title>
   <style>
     :root {
-      --bg: #f4f6f8;
+      color-scheme: light dark;
+      --bg: #f3f6f8;
       --surface: #ffffff;
       --surface-soft: #f8fafc;
       --ink: #0f172a;
       --ink-soft: #334155;
-      --muted: #64748b;
-      --border: #e2e8f0;
+      --muted: #526277;
+      --border: #d8e1eb;
       --primary: #0d5c63;
-      --primary-hover: #0a494f;
-      --primary-soft: #e6f4f5;
+      --primary-hover: #09464b;
+      --primary-soft: #e4f3f4;
+      --mid-col: #1d4ed8;
       --accent: #b45309;
       --accent-soft: #fef3c7;
-      --ok: #15803d;
+      --ok: #166534;
       --ok-soft: #dcfce7;
       --danger: #b91c1c;
       --danger-soft: #fee2e2;
       --slate-soft: #e2e8f0;
       --radius: 14px;
       --radius-sm: 10px;
-      --shadow: 0 1px 2px rgba(15, 23, 42, 0.05), 0 6px 20px rgba(15, 23, 42, 0.04);
+      --shadow: 0 1px 2px rgba(15, 23, 42, 0.05), 0 6px 18px rgba(15, 23, 42, 0.04);
+    }
+
+    @supports (color: light-dark(#000, #fff)) {
+      :root {
+        --bg: light-dark(#f3f6f8, #0b111b);
+        --surface: light-dark(#ffffff, #131c2b);
+        --surface-soft: light-dark(#f8fafc, #192538);
+        --ink: light-dark(#0f172a, #f1f5f9);
+        --ink-soft: light-dark(#334155, #cbd5e1);
+        --muted: light-dark(#526277, #94a3b8);
+        --border: light-dark(#d8e1eb, #2a3950);
+        --primary: light-dark(#0d5c63, #2096a0);
+        --primary-hover: light-dark(#09464b, #2ab0bc);
+        --primary-soft: light-dark(#e4f3f4, #14333a);
+        --mid-col: light-dark(#1d4ed8, #60a5fa);
+        --accent: light-dark(#b45309, #f59e0b);
+        --accent-soft: light-dark(#fef3c7, #3b2a10);
+        --ok: light-dark(#166534, #4ade80);
+        --ok-soft: light-dark(#dcfce7, #133122);
+        --danger: light-dark(#b91c1c, #f87171);
+        --danger-soft: light-dark(#fee2e2, #3b1619);
+        --slate-soft: light-dark(#e2e8f0, #253348);
+      }
     }
 
     * { box-sizing: border-box; }
@@ -42,36 +67,40 @@
     }
 
     .app {
-      max-width: 1040px;
+      max-width: 1020px;
       margin: 0 auto;
-      padding: 16px 14px 40px;
+      padding: 12px 12px 36px;
     }
 
-    /* Top Bar */
+    @media (min-width: 640px) {
+      .app { padding: 18px 18px 44px; }
+    }
+
     .topbar {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 16px 18px;
+      padding: 13px 16px;
       box-shadow: var(--shadow);
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
-      margin-bottom: 14px;
+      gap: 10px;
+      margin-bottom: 12px;
     }
 
     .brand {
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 11px;
+      min-width: 0;
     }
 
     .logo {
-      width: 42px;
-      height: 42px;
-      border-radius: 11px;
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
       background: var(--primary);
       color: #ffffff;
       display: grid;
@@ -81,7 +110,7 @@
 
     .brand h1 {
       margin: 0;
-      font-size: 21px;
+      font-size: 19px;
       line-height: 1.2;
       letter-spacing: -0.02em;
     }
@@ -90,6 +119,23 @@
       margin: 2px 0 0;
       font-size: 14px;
       color: var(--ink-soft);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .local-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--primary);
+      background: var(--primary-soft);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 1px 8px;
     }
 
     .top-actions {
@@ -111,14 +157,14 @@
       border: 0;
       background: transparent;
       color: var(--ink-soft);
-      font-weight: 600;
+      font-weight: 700;
       font-size: 14px;
-      padding: 6px 12px;
+      padding: 5px 11px;
       border-radius: 999px;
       cursor: pointer;
     }
 
-    .pill-switch button.active {
+    .pill-switch button[aria-pressed="true"] {
       background: var(--primary);
       color: #ffffff;
     }
@@ -129,131 +175,28 @@
       color: var(--ink);
       font-weight: 600;
       font-size: 14px;
-      padding: 8px 14px;
+      padding: 8px 13px;
       border-radius: 999px;
       cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
     }
 
     .btn-ghost:hover { border-color: var(--primary); color: var(--primary); }
 
-    .privacy-bar {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      background: var(--primary-soft);
-      border: 1px solid #99d5da;
-      color: var(--primary);
-      border-radius: var(--radius-sm);
-      padding: 10px 14px;
+    .btn-sm {
+      padding: 6px 11px;
       font-size: 14px;
-      font-weight: 600;
-      margin-bottom: 14px;
-    }
-
-    /* Stepper Pill Tabs */
-    .steps {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 14px;
-    }
-
-    .step-btn {
-      flex: 1 1 180px;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--ink-soft);
-      font-weight: 700;
-      font-size: 15px;
-      padding: 11px 16px;
-      border-radius: 999px;
-      cursor: pointer;
-      text-align: center;
-    }
-
-    .step-btn.active {
-      background: var(--primary);
-      border-color: var(--primary);
-      color: #ffffff;
-    }
-
-    .panel { display: none; }
-    .panel.active { display: block; }
-
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 18px;
-      box-shadow: var(--shadow);
-      margin-bottom: 14px;
-    }
-
-    .card h2 {
-      margin: 0 0 6px;
-      font-size: 19px;
-    }
-
-    .lead {
-      margin: 0 0 14px;
-      color: var(--ink-soft);
-      font-size: 15px;
-    }
-
-    /* Dropzone */
-    .dropzone {
-      border: 2px dashed #94a3b8;
-      border-radius: var(--radius-sm);
-      background: var(--surface-soft);
-      padding: 20px 16px;
-      text-align: center;
-      cursor: pointer;
-      margin-bottom: 14px;
-    }
-
-    .dropzone.dragover {
-      border-color: var(--primary);
-      background: var(--primary-soft);
-    }
-
-    .dropzone input { display: none; }
-
-    .example-list {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      margin-bottom: 14px;
-    }
-
-    .example-btn {
-      width: 100%;
-      text-align: left;
-      border: 1px solid var(--border);
-      background: var(--surface-soft);
-      border-radius: var(--radius-sm);
-      padding: 12px 14px;
-      cursor: pointer;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      font-size: 15px;
-      color: var(--ink);
-    }
-
-    .example-btn:hover, .example-btn.selected {
-      border-color: var(--primary);
-      background: var(--primary-soft);
     }
 
     .btn-primary {
-      border: 0;
+      border: 1px solid var(--primary);
       background: var(--primary);
       color: #ffffff;
       font-weight: 700;
       font-size: 15px;
-      padding: 11px 18px;
+      padding: 10px 18px;
       border-radius: 999px;
       cursor: pointer;
       display: inline-flex;
@@ -263,30 +206,161 @@
 
     .btn-primary:hover { background: var(--primary-hover); }
 
+    .btn-icon {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      display: inline-grid;
+      place-items: center;
+      cursor: pointer;
+    }
+
+    .btn-icon:hover { border-color: var(--danger); color: var(--danger); background: var(--danger-soft); }
+
+    /* Stepper Pill Tabs */
+    .steps {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .step-btn {
+      flex: 1 1 150px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink-soft);
+      font-weight: 700;
+      font-size: 15px;
+      padding: 10px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      text-align: center;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .step-btn[aria-selected="true"] {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    button:focus-visible, input:focus-visible, select:focus-visible, summary:focus-visible {
+      outline: 3px solid var(--primary);
+      outline-offset: 2px;
+    }
+
+    .panel { display: none; }
+    .panel.active { display: block; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+      margin-bottom: 12px;
+    }
+
+    .card-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .card h2 {
+      margin: 0 0 4px;
+      font-size: 19px;
+      line-height: 1.25;
+    }
+
+    .lead {
+      margin: 0;
+      color: var(--ink-soft);
+      font-size: 15px;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .dropzone {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      border: 2px dashed var(--muted);
+      border-radius: var(--radius-sm);
+      background: var(--surface-soft);
+      padding: 14px 16px;
+      cursor: pointer;
+      margin-bottom: 12px;
+    }
+
+    .dropzone.dragover {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .dropzone input { display: none; }
+
+    .drop-info {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      text-align: left;
+    }
+
+    .drop-info svg {
+      flex-shrink: 0;
+      color: var(--primary);
+    }
+
     .btn-row {
       display: flex;
       flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
       gap: 10px;
       margin-top: 12px;
     }
 
-    /* Controls */
-    .controls-grid {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 12px;
-      margin-bottom: 14px;
+    .btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
     }
 
-    @media (min-width: 720px) {
-      .controls-grid { grid-template-columns: repeat(2, 1fr); }
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    @media (min-width: 640px) {
+      .form-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    @media (min-width: 880px) {
+      .form-grid.cols-3 { grid-template-columns: repeat(3, 1fr); }
     }
 
     .ctrl {
       border: 1px solid var(--border);
       background: var(--surface-soft);
       border-radius: var(--radius-sm);
-      padding: 12px 14px;
+      padding: 10px 12px;
     }
 
     .ctrl-head {
@@ -295,44 +369,68 @@
       align-items: center;
       gap: 8px;
       font-weight: 600;
-      font-size: 15px;
+      font-size: 14px;
       margin-bottom: 6px;
+      color: var(--ink);
     }
 
     .ctrl input[type="range"] {
       width: 100%;
       accent-color: var(--primary);
-      height: 28px;
+      height: 26px;
       cursor: pointer;
     }
 
-    .ctrl select, .ctrl input[type="number"] {
+    .ctrl select, .ctrl input[type="number"], .ctrl input[type="text"] {
       width: 100%;
-      padding: 9px 10px;
+      padding: 8px 10px;
       border-radius: 8px;
-      border: 1px solid #cbd5e1;
+      border: 1px solid var(--border);
       font-size: 15px;
-      background: #ffffff;
+      background: var(--surface);
       color: var(--ink);
     }
 
-    /* Badges */
+    input:user-invalid {
+      border-color: var(--danger);
+      background: var(--danger-soft);
+    }
+
+    .field-hint {
+      font-size: 14px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .field-err {
+      display: none;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--danger);
+      margin-top: 4px;
+    }
+
+    input:user-invalid ~ .field-err {
+      display: block;
+    }
+
     .badge {
       display: inline-block;
-      padding: 5px 12px;
+      padding: 4px 10px;
       border-radius: 999px;
       font-size: 14px;
       font-weight: 700;
+      border: 1px solid var(--border);
       white-space: nowrap;
     }
 
-    .b-crit { background: var(--danger-soft); color: var(--danger); }
-    .b-prio { background: var(--accent-soft); color: var(--accent); }
-    .b-mon  { background: var(--primary-soft); color: var(--primary); }
-    .b-ret  { background: var(--ok-soft); color: var(--ok); }
-    .b-lim  { background: var(--slate-soft); color: var(--ink-soft); }
+    .b-crit { background: var(--danger-soft); color: var(--danger); border-color: var(--danger); }
+    .b-prio { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); }
+    .b-mon  { background: var(--primary-soft); color: var(--primary); border-color: var(--primary); }
+    .b-ret  { background: var(--ok-soft); color: var(--ok); border-color: var(--ok); }
+    .b-lim  { background: var(--slate-soft); color: var(--ink-soft); border-color: var(--border); }
 
-    /* Table */
+    /* Editable study table */
     .tbl-wrap {
       overflow-x: auto;
       border: 1px solid var(--border);
@@ -347,26 +445,46 @@
 
     th, td {
       text-align: left;
-      padding: 9px 12px;
+      padding: 7px 8px;
       border-bottom: 1px solid var(--border);
+      vertical-align: middle;
     }
 
     th {
       background: var(--surface-soft);
       font-weight: 700;
+      font-size: 14px;
     }
 
     tr:last-child td { border-bottom: 0; }
 
+    .cell-in {
+      width: 100%;
+      min-width: 64px;
+      padding: 6px 8px;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 15px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .cell-name { min-width: 110px; }
+
     /* KPI Strip */
     .kpi-strip {
       display: grid;
-      grid-template-columns: repeat(2, 1fr);
+      grid-template-columns: 1fr;
       gap: 10px;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
     }
 
-    @media (min-width: 720px) {
+    @media (min-width: 520px) {
+      .kpi-strip { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    @media (min-width: 860px) {
       .kpi-strip { grid-template-columns: repeat(4, 1fr); }
     }
 
@@ -374,13 +492,13 @@
       border: 1px solid var(--border);
       background: var(--surface-soft);
       border-radius: var(--radius-sm);
-      padding: 12px 14px;
+      padding: 11px 13px;
     }
 
-    .kpi-lbl { font-size: 14px; color: var(--muted); }
-    .kpi-val { font-size: 22px; font-weight: 800; color: var(--primary); margin-top: 2px; }
+    .kpi-lbl { font-size: 14px; color: var(--muted); font-weight: 600; }
+    .kpi-val { font-size: 22px; font-weight: 800; color: var(--primary); margin-top: 2px; font-variant-numeric: tabular-nums; }
+    .kpi-sub { font-size: 14px; color: var(--ink-soft); margin-top: 2px; }
 
-    /* Accordions */
     details {
       border: 1px solid var(--border);
       border-radius: var(--radius-sm);
@@ -392,20 +510,21 @@
     summary {
       list-style: none;
       cursor: pointer;
-      padding: 13px 15px;
+      padding: 11px 14px;
       font-weight: 700;
       font-size: 15px;
       background: var(--surface-soft);
       display: flex;
+      flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
     }
 
     summary::-webkit-details-marker { display: none; }
 
     .acc-body {
-      padding: 13px 15px;
+      padding: 12px 14px;
       border-top: 1px solid var(--border);
       font-size: 15px;
       color: var(--ink-soft);
@@ -413,34 +532,93 @@
 
     .chk-row {
       display: flex;
-      align-items: center;
+      align-items: flex-start;
       gap: 10px;
       padding: 8px 0;
       border-bottom: 1px solid var(--border);
       font-size: 15px;
+      cursor: pointer;
     }
 
     .chk-row:last-child { border-bottom: 0; }
-    .chk-row input { width: 18px; height: 18px; accent-color: var(--primary); }
+    .chk-row input { width: 18px; height: 18px; margin-top: 3px; accent-color: var(--primary); flex-shrink: 0; }
 
     .alert-box {
       border: 1px solid var(--border);
       border-radius: var(--radius-sm);
-      padding: 12px 14px;
+      padding: 10px 13px;
       margin-bottom: 12px;
       font-size: 15px;
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
     }
 
-    .alert-ok { background: var(--ok-soft); border-color: #86efac; color: var(--ok); }
-    .alert-warn { background: var(--accent-soft); border-color: #fcd34d; color: var(--accent); }
-    .alert-danger { background: var(--danger-soft); border-color: #fca5a5; color: var(--danger); }
+    .alert-box svg { flex-shrink: 0; margin-top: 2px; }
+    .alert-ok { background: var(--ok-soft); border-color: var(--ok); color: var(--ok); }
+    .alert-warn { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+    .alert-danger { background: var(--danger-soft); border-color: var(--danger); color: var(--danger); }
+
+    .stmt-pair {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    @media (min-width: 700px) {
+      .stmt-pair { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    .stmt-card {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--surface-soft);
+      padding: 11px 13px;
+    }
+
+    .stmt-card h3 {
+      margin: 0 0 4px;
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    .stmt-card p {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--ink);
+    }
 
     .chart-box {
       background: var(--surface-soft);
       border: 1px solid var(--border);
       border-radius: var(--radius-sm);
-      padding: 14px;
-      margin-bottom: 14px;
+      padding: 13px;
+      margin-bottom: 12px;
+    }
+
+    .chart-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      font-size: 14px;
+      color: var(--ink-soft);
+      margin-bottom: 8px;
+    }
+
+    .leg-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 600;
+    }
+
+    .leg-swatch {
+      width: 16px;
+      height: 4px;
+      border-radius: 2px;
+      display: inline-block;
     }
 
     .mono {
@@ -452,18 +630,23 @@
     dialog {
       border: 1px solid var(--border);
       border-radius: var(--radius);
+      background: var(--surface);
+      color: var(--ink);
       max-width: 620px;
-      width: calc(100% - 28px);
+      width: calc(100% - 24px);
       padding: 20px;
-      box-shadow: 0 20px 45px rgba(15, 23, 42, 0.2);
+      box-shadow: 0 20px 45px rgba(15, 23, 42, 0.28);
     }
 
     dialog::backdrop {
-      background: rgba(15, 23, 42, 0.45);
+      background: rgba(15, 23, 42, 0.48);
     }
 
     @media (prefers-reduced-motion: reduce) {
-      * { transition: none !important; }
+      *, *::before, *::after {
+        transition: none !important;
+        animation: none !important;
+      }
     }
   </style>
 </head>
@@ -472,730 +655,1254 @@
     <header class="topbar">
       <div class="brand">
         <div class="logo" aria-hidden="true">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M3 3v18h18"></path>
             <path d="M7 15l4-4 3 3 6-7"></path>
           </svg>
         </div>
         <div>
           <h1>gradetrige</h1>
-          <p id="t-sub">Triaje editorial determinista de evidencia GRADE</p>
+          <p>
+            <span id="t-sub">Priorización de actualizaciones GRADE</span>
+            <span class="local-pill" id="t-local-pill">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+              </svg>
+              <span id="t-local-txt">100 % local</span>
+            </span>
+          </p>
         </div>
       </div>
       <div class="top-actions">
-        <button id="btn-glossary" class="btn-ghost" type="button">Glosario</button>
+        <button id="btn-glossary" class="btn-ghost" type="button">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" aria-hidden="true">
+            <circle cx="12" cy="12" r="10"></circle>
+            <path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"></path>
+            <line x1="12" y1="17" x2="12.01" y2="17"></line>
+          </svg>
+          <span id="t-glossary-btn">Guía breve</span>
+        </button>
         <div class="pill-switch" role="group" aria-label="Idioma">
-          <button id="lang-es" class="active" type="button">ES</button>
-          <button id="lang-en" type="button">EN</button>
+          <button id="lang-es" type="button" aria-pressed="true">ES</button>
+          <button id="lang-en" type="button" aria-pressed="false">EN</button>
         </div>
       </div>
     </header>
 
-    <div class="privacy-bar" role="status">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
-        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
-      </svg>
-      <span id="t-privacy">Privacidad garantizada: tus archivos se procesan 100 % en este navegador y nunca salen de tu equipo.</span>
-    </div>
-
-    <nav class="steps" role="tablist">
-      <button class="step-btn active" role="tab" aria-selected="true" data-step="1" id="tab-1">1. Cargar evidencia</button>
-      <button class="step-btn" role="tab" aria-selected="false" data-step="2" id="tab-2">2. Simular nueva evidencia</button>
-      <button class="step-btn" role="tab" aria-selected="false" data-step="3" id="tab-3">3. Auditar y exportar</button>
+    <nav class="steps" role="tablist" aria-label="Etapas del análisis">
+      <button class="step-btn" role="tab" aria-selected="true" data-step="1" id="tab-1">1. Datos actuales</button>
+      <button class="step-btn" role="tab" aria-selected="false" data-step="2" id="tab-2">2. Proyección</button>
+      <button class="step-btn" role="tab" aria-selected="false" data-step="3" id="tab-3">3. Informe</button>
     </nav>
 
-    <!-- STEP 1: LOAD -->
-    <section id="step-1" class="panel active" role="tabpanel">
+    <!-- PASO 1: DATOS ACTUALES -->
+    <section id="step-1" class="panel active" role="tabpanel" aria-labelledby="tab-1">
       <div class="card">
-        <h2 id="t-s1-title">Paso 1: Carga un archivo o elige un ejemplo clínico</h2>
-        <p class="lead" id="t-s1-lead">Arrastra un archivo CSV de RevMan o tabla estructurada (study, yi, sei, ni), o prueba al instante con uno de los 3 casos precargados.</p>
+        <div class="card-head">
+          <div>
+            <h2 id="t-s1-title">Estudios de la revisión actual</h2>
+            <p class="lead" id="t-s1-lead">Sube un archivo CSV, pega tus filas o edita directamente la tabla. Todo se calcula en tu equipo.</p>
+          </div>
+          <div class="toolbar">
+            <button type="button" class="btn-ghost btn-sm" id="btn-dl-tpl">Plantilla CSV</button>
+            <button type="button" class="btn-ghost btn-sm" id="btn-load-sample">Cargar muestra</button>
+          </div>
+        </div>
 
         <label class="dropzone" id="dropzone">
           <input type="file" id="file-input" accept=".csv,.txt">
-          <div style="font-weight:700; margin-bottom:4px" id="t-drop-title">Haz clic aquí o arrastra un archivo CSV</div>
-          <div style="font-size:14px; color:var(--muted)" id="t-drop-sub">Columnas admitidas: study, yi, sei, ni (o e1, n1, e2, n2)</div>
-        </label>
-
-        <div class="example-list" id="example-list">
-          <button type="button" class="example-btn selected" data-ex="0">
-            <span><strong>Ejemplo 1:</strong> Anticoagulación en hospitalizados (RR, 5 estudios, certeza basal Baja)</span>
-            <span class="badge b-prio">Resuelve imprecisión</span>
-          </button>
-          <button type="button" class="example-btn" data-ex="1">
-            <span><strong>Ejemplo 2:</strong> Rehabilitación funcional temprana (SMD, 6 estudios, certeza basal Alta)</span>
-            <span class="badge b-ret">Core GRADE 3 estable</span>
-          </button>
-          <button type="button" class="example-btn" data-ex="2">
-            <span><strong>Ejemplo 3:</strong> Terapia emergente con evidencia escasa (OR, 2 estudios, K &lt; 3)</span>
-            <span class="badge b-lim">Aplicabilidad limitada</span>
-          </button>
-        </div>
-
-        <div id="validation-banner" class="alert-box alert-ok"></div>
-
-        <details open>
-          <summary>
-            <span id="t-tbl-sum">Estudios cargados en la revisión basal</span>
-            <span id="study-count-badge" class="badge b-mon">5 estudios</span>
-          </summary>
-          <div class="acc-body" style="padding:0">
-            <div class="tbl-wrap">
-              <table>
-                <thead>
-                  <tr>
-                    <th>Estudio</th>
-                    <th>Efecto (yi)</th>
-                    <th>Error estándar (sei)</th>
-                    <th>Participantes (ni)</th>
-                  </tr>
-                </thead>
-                <tbody id="study-tbody"></tbody>
-              </table>
+          <div class="drop-info">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="17 8 12 3 7 8"></polyline>
+              <line x1="12" y1="3" x2="12" y2="15"></line>
+            </svg>
+            <div>
+              <div style="font-weight:700" id="t-drop-title">Selecciona o arrastra un archivo CSV</div>
+              <div style="font-size:14px; color:var(--muted)" id="t-drop-sub">Columnas: study, yi, sei, ni (o conteos e1, n1, e2, n2)</div>
             </div>
           </div>
-        </details>
+          <span class="badge b-mon" id="study-count-badge">5 estudios</span>
+        </label>
+
+        <div id="validation-banner" class="alert-box alert-ok" role="status"></div>
+
+        <div class="form-grid cols-3">
+          <div class="ctrl">
+            <div class="ctrl-head"><label for="in-measure" id="t-lbl-measure">Medida del efecto</label></div>
+            <select id="in-measure">
+              <option value="RR" id="opt-m-rr">Razón de riesgos (RR, escala log)</option>
+              <option value="OR" id="opt-m-or">Razón de momios (OR, escala log)</option>
+              <option value="SMD" id="opt-m-smd">Diferencia de medias estandarizada (SMD)</option>
+              <option value="MD" id="opt-m-md">Diferencia de medias (MD)</option>
+              <option value="RD" id="opt-m-rd">Diferencia absoluta de riesgo (RD)</option>
+            </select>
+          </div>
+
+          <div class="ctrl">
+            <div class="ctrl-head"><label for="in-dir" id="t-lbl-dir">Dirección del beneficio</label></div>
+            <select id="in-dir">
+              <option value="lower" id="opt-d-low">Menor valor es beneficio</option>
+              <option value="higher" id="opt-d-high">Mayor valor es beneficio</option>
+            </select>
+          </div>
+
+          <div class="ctrl">
+            <div class="ctrl-head"><label for="in-base-rob" id="t-lbl-brob">Riesgo de sesgo actual (GRADE)</label></div>
+            <select id="in-base-rob">
+              <option value="0" id="opt-brob-0">Sin rebaja (0 niveles)</option>
+              <option value="-1" selected id="opt-brob-1">Serio (-1 nivel)</option>
+              <option value="-2" id="opt-brob-2">Muy serio (-2 niveles)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="tbl-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th id="th-study">Estudio</th>
+                <th id="th-yi">Efecto</th>
+                <th id="th-sei">Error est.</th>
+                <th id="th-ni">Muestra</th>
+                <th style="width:44px" aria-label="Quitar"></th>
+              </tr>
+            </thead>
+            <tbody id="study-tbody"></tbody>
+          </table>
+        </div>
 
         <div class="btn-row">
-          <button type="button" class="btn-primary" id="btn-to-2">Continuar a simulación</button>
+          <div class="btn-group">
+            <button type="button" class="btn-ghost btn-sm" id="btn-add-row">+ Añadir estudio</button>
+            <button type="button" class="btn-ghost btn-sm" id="btn-clear-rows">Vaciar tabla</button>
+          </div>
+          <button type="button" class="btn-primary" id="btn-to-2">Continuar a proyección</button>
         </div>
       </div>
     </section>
 
-    <!-- STEP 2: SIMULATE -->
-    <section id="step-2" class="panel" role="tabpanel">
+    <!-- PASO 2: PROYECCIÓN -->
+    <section id="step-2" class="panel" role="tabpanel" aria-labelledby="tab-2">
       <div class="card">
-        <h2 id="t-s2-title">Paso 2: Simula nuevos estudios candidatos y sensibilidad en vivo</h2>
-        <p class="lead" id="t-s2-lead">Mueve los deslizadores para observar en tiempo real en qué tamaño muestral o umbral clínico cambia el veredicto GRADE.</p>
+        <div class="card-head">
+          <div>
+            <h2 id="t-s2-title">Proyección antes de extraer resultados</h2>
+            <p class="lead" id="t-s2-lead">Indica los tamaños muestrales de los ensayos candidatos y el umbral de importancia clínica.</p>
+          </div>
+        </div>
 
-        <div class="controls-grid">
+        <div class="form-grid cols-3">
           <div class="ctrl">
             <div class="ctrl-head">
-              <label for="in-m" id="t-lbl-m">Número de estudios candidatos (M)</label>
-              <span id="val-m" class="badge b-mon">1 estudio</span>
+              <label for="in-nnew-list" id="t-lbl-nnew">Participantes de los nuevos ensayos</label>
+              <span id="val-m" class="badge b-mon">2 ensayos</span>
             </div>
-            <input id="in-m" type="range" min="1" max="10" step="1" value="1">
+            <input id="in-nnew-list" type="text" value="600, 750" pattern="^\s*[0-9]+(\s*,\s*[0-9]+)*\s*$" required>
+            <div class="field-err" id="t-err-nnew">Escribe tamaños enteros separados por comas (ej. 600, 750).</div>
+            <div class="field-hint" id="t-hint-nnew">Separados por comas (acepta tamaños distintos).</div>
           </div>
 
           <div class="ctrl">
             <div class="ctrl-head">
-              <label for="in-n" id="t-lbl-n">Tamaño muestral por estudio nuevo</label>
-              <span id="val-n" class="badge b-mon">600</span>
+              <label for="in-mid" id="t-lbl-mid">Diferencia mínima importante (MID)</label>
+              <span id="val-mid" class="badge b-mon">±0,01</span>
             </div>
-            <input id="in-n" type="range" min="50" max="2400" step="50" value="600">
+            <input id="in-mid" type="range" min="0.005" max="0.10" step="0.005" value="0.01">
+            <div class="field-hint" id="t-hint-mid">En diferencia absoluta de riesgo (RR/OR) o SMD.</div>
           </div>
 
-          <div class="ctrl">
+          <div class="ctrl" id="ctrl-p0-wrap">
             <div class="ctrl-head">
-              <label for="in-mid" id="t-lbl-mid">Umbral de importancia clínica (MID)</label>
-              <span id="val-mid" class="badge b-mon">0,20</span>
+              <label for="in-p0" id="t-lbl-p0">Riesgo en grupo control</label>
             </div>
-            <input id="in-mid" type="range" min="0.05" max="0.60" step="0.05" value="0.20">
-          </div>
-
-          <div class="ctrl">
-            <div class="ctrl-head">
-              <label for="in-profile" id="t-lbl-prof">Perfil institucional de umbrales</label>
-            </div>
-            <select id="in-profile">
-              <option value="default">General (estándar GRADE)</option>
-              <option value="who">Organización Mundial de la Salud (OMS)</option>
-              <option value="oncology">Oncología (alta sensibilidad)</option>
-              <option value="cardiology">Cardiología (estricto)</option>
-            </select>
+            <input id="in-p0" type="number" min="0.005" max="0.95" step="0.005" value="0.15" required>
+            <div class="field-err" id="t-err-p0">Ingresa una proporción entre 0,005 y 0,95.</div>
+            <div class="field-hint" id="t-hint-p0">Proporción entre 0,005 y 0,95 (ej. 0,15 = 15 %).</div>
           </div>
         </div>
 
         <div class="kpi-strip">
           <div class="kpi">
-            <div class="kpi-lbl" id="t-k1">Cambio conclusión GRADE</div>
+            <div class="kpi-lbl" id="t-k1">Cambio en conclusión GRADE</div>
             <div class="kpi-val" id="live-pgrade">--</div>
+            <div class="kpi-sub" id="live-updown">--</div>
           </div>
           <div class="kpi">
-            <div class="kpi-lbl" id="t-k2">Cruce estadístico del IC</div>
+            <div class="kpi-lbl" id="t-k2">Cruce del umbral MID</div>
+            <div class="kpi-val" id="live-pmid" style="color:var(--mid-col)">--</div>
+            <div class="kpi-sub" id="t-k2-sub">Solo intervalo de confianza</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-lbl" id="t-k3">Cruce del efecto nulo</div>
             <div class="kpi-val" id="live-pci" style="color:var(--accent)">--</div>
+            <div class="kpi-sub" id="live-ois">--</div>
           </div>
           <div class="kpi">
-            <div class="kpi-lbl" id="t-k3">Certeza basal</div>
-            <div class="kpi-val" id="live-cert" style="font-size:18px">--</div>
+            <div class="kpi-lbl" id="t-k4">Prioridad sugerida</div>
+            <div id="live-verdict" style="margin-top:6px">--</div>
+            <div class="kpi-sub" id="live-runtime">--</div>
           </div>
-          <div class="kpi">
-            <div class="kpi-lbl" id="t-k4">Veredicto en vivo</div>
-            <div id="live-verdict" style="margin-top:4px">--</div>
+        </div>
+
+        <div class="stmt-pair">
+          <div class="stmt-card">
+            <h3 id="t-stmt-cur-h">Conclusión estandarizada actual (GRADE 26)</h3>
+            <p id="live-stmt-base">--</p>
+          </div>
+          <div class="stmt-card">
+            <h3 id="t-stmt-upd-h">Conclusión proyectada más probable</h3>
+            <p id="live-stmt-mod">--</p>
           </div>
         </div>
 
         <div class="chart-box">
-          <div style="font-weight:700; margin-bottom:8px; font-size:15px" id="t-chart-title">Curva de sensibilidad en tiempo real (probabilidad según tamaño del estudio candidato)</div>
-          <svg id="live-svg" viewBox="0 0 740 250" width="100%" role="img" aria-label="Curva de sensibilidad interactiva"></svg>
+          <div style="font-weight:700; margin-bottom:6px; font-size:15px" id="t-chart-title">Sensibilidad según el tamaño promedio de cada ensayo nuevo</div>
+          <div class="chart-legend">
+            <span class="leg-item"><span class="leg-swatch" style="background:var(--primary)"></span><span id="leg-grade">Conclusión GRADE</span></span>
+            <span class="leg-item"><span class="leg-swatch" style="background:var(--mid-col)"></span><span id="leg-mid">Cruce umbral MID (IC)</span></span>
+            <span class="leg-item"><span class="leg-swatch" style="background:var(--accent)"></span><span id="leg-null">Cruce efecto nulo (IC)</span></span>
+          </div>
+          <svg id="live-svg" viewBox="0 0 740 242" width="100%" role="img" aria-label="Curva comparativa de probabilidades según tamaño muestral"></svg>
         </div>
 
         <details>
-          <summary id="t-qual-sum">Señales cualitativas humanas (anulan la estadística si se activan)</summary>
+          <summary id="t-adv-sum">Opciones metodológicas avanzadas (perfil y riesgo de sesgo)</summary>
           <div class="acc-body">
-            <label class="chk-row"><input type="checkbox" id="q-harm"> <span>Eventos adversos graves emergentes en nuevos reportes</span></label>
-            <label class="chk-row"><input type="checkbox" id="q-reg"> <span>Retiro o alerta regulatoria sobre la intervención</span></label>
-            <label class="chk-row"><input type="checkbox" id="q-comp"> <span>El comparador estándar dejó de usarse en práctica clínica</span></label>
-            <label class="chk-row"><input type="checkbox" id="q-rob"> <span>Sesgos críticos detectados en la lectura completa</span></label>
+            <div class="form-grid">
+              <div class="ctrl">
+                <div class="ctrl-head"><label for="in-profile" id="t-lbl-prof">Perfil de reglas institucionales</label></div>
+                <select id="in-profile">
+                  <option value="default" id="opt-prof-def">Estándar GRADE (Core GRADE 2 y 3)</option>
+                  <option value="who" id="opt-prof-who">Salud pública y evaluación sanitaria (OMS)</option>
+                  <option value="oncology" id="opt-prof-onc">Oncología (alta sensibilidad)</option>
+                  <option value="cardiology" id="opt-prof-car">Cardiología (desenlaces mayores)</option>
+                </select>
+              </div>
+              <div class="ctrl">
+                <div class="ctrl-head"><label for="in-rob-mode" id="t-lbl-rob">Riesgo de sesgo en ensayos nuevos</label></div>
+                <select id="in-rob-mode">
+                  <option value="status_quo" id="opt-rob-sq">Igual al de la revisión actual</option>
+                  <option value="optimistic_new" id="opt-rob-opt">Bajo riesgo de sesgo (diluye penalización)</option>
+                  <option value="pessimistic_new" id="opt-rob-pes">Escenario conservador (alto riesgo)</option>
+                </select>
+              </div>
+            </div>
+          </div>
+        </details>
+
+        <details>
+          <summary id="t-qual-sum">Alertas clínicas cualitativas (priorizan la revisión de inmediato)</summary>
+          <div class="acc-body">
+            <label class="chk-row"><input type="checkbox" id="q-harm"> <span id="t-q-harm">Eventos adversos graves reportados en los nuevos ensayos</span></label>
+            <label class="chk-row"><input type="checkbox" id="q-reg"> <span id="t-q-reg">Alerta o retiro regulatorio sobre la intervención</span></label>
+            <label class="chk-row"><input type="checkbox" id="q-comp"> <span id="t-q-comp">El comparador dejó de representar el manejo habitual</span></label>
+            <label class="chk-row"><input type="checkbox" id="q-rob"> <span id="t-q-rob">Fallas graves de validez detectadas en estudios previos</span></label>
           </div>
         </details>
 
         <div class="btn-row">
-          <button type="button" class="btn-primary" id="btn-to-3">Ir a auditoría y exportación</button>
+          <button type="button" class="btn-ghost" id="btn-back-1">Volver a datos</button>
+          <button type="button" class="btn-primary" id="btn-to-3">Revisar informe y exportar</button>
         </div>
       </div>
     </section>
 
-    <!-- STEP 3: AUDIT & EXPORT -->
-    <section id="step-3" class="panel" role="tabpanel">
+    <!-- PASO 3: INFORME -->
+    <section id="step-3" class="panel" role="tabpanel" aria-labelledby="tab-3">
       <div class="card">
-        <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; margin-bottom:12px">
-          <h2 style="margin:0" id="t-s3-title">Paso 3: Expediente auditable para comité editorial</h2>
-          <span id="final-verdict-badge" class="badge b-crit">--</span>
+        <div class="card-head">
+          <div>
+            <h2 id="t-s3-title">Expediente auditable para el equipo revisor</h2>
+            <p class="lead" id="t-s3-lead">Resumen determinista listo para anexar al registro de vigilancia editorial.</p>
+          </div>
+          <span id="final-verdict-badge" class="badge b-mon">--</span>
         </div>
 
-        <div id="app-alert" class="alert-box alert-ok"></div>
+        <div id="app-alert" class="alert-box alert-ok" role="status"></div>
 
         <details open>
-          <summary id="t-pred-sum">1. Predicción estadística y supuestos explícitos</summary>
+          <summary id="t-pred-sum">1. Síntesis estadística y probabilidades proyectadas</summary>
           <div class="acc-body" id="pred-body"></div>
         </details>
 
         <details open>
-          <summary id="t-rec-sum">2. Recomendación editorial (no automática — exige confirmación humana)</summary>
+          <summary id="t-rec-sum">2. Criterio editorial (requiere confirmación humana)</summary>
           <div class="acc-body" id="rec-body"></div>
         </details>
 
         <details open>
-          <summary id="t-trace-sum">3. Trazabilidad determinista de reglas</summary>
+          <summary id="t-trace-sum">3. Desglose paso a paso de reglas aplicadas</summary>
           <div class="acc-body">
             <ul id="trace-list" style="margin:0; padding-left:20px"></ul>
           </div>
         </details>
 
         <details>
-          <summary id="t-hash-sum">4. Huella criptográfica de auditoría (SHA-256)</summary>
+          <summary id="t-hash-sum">4. Código de verificación de integridad</summary>
           <div class="acc-body">
-            <div><strong>SHA-256 de datos de entrada:</strong></div>
-            <div id="audit-sha" class="mono" style="margin-bottom:8px">--</div>
-            <div><strong>Fecha UTC:</strong> <span id="audit-time" class="mono">--</span></div>
+            <div><strong id="t-hash-lbl">Huella de verificación de los datos evaluados:</strong></div>
+            <div id="audit-sha" class="mono" style="margin:4px 0 8px">--</div>
+            <div><strong id="t-time-lbl">Fecha y hora (UTC):</strong> <span id="audit-time" class="mono">--</span></div>
           </div>
         </details>
 
         <div class="btn-row">
-          <button type="button" class="btn-primary" id="dl-md">Descargar reporte Markdown (.md)</button>
-          <button type="button" class="btn-ghost" id="dl-json">Descargar expediente JSON (.json)</button>
-          <button type="button" class="btn-ghost" id="btn-print">Imprimir / Guardar PDF</button>
+          <button type="button" class="btn-ghost" id="btn-back-2">Volver a proyección</button>
+          <div class="btn-group">
+            <button type="button" class="btn-primary" id="dl-md">Descargar informe (.md)</button>
+            <button type="button" class="btn-ghost" id="dl-json">Exportar datos (.json)</button>
+            <button type="button" class="btn-ghost" id="btn-print">Imprimir / PDF</button>
+          </div>
         </div>
       </div>
     </section>
   </div>
 
-  <dialog id="glossary-dlg">
-    <h2 style="margin-top:0">Glosario sin jerga matemática</h2>
-    <p><strong>MID (diferencia mínimamente importante):</strong> el cambio mínimo que un paciente o médico percibe como clínicamente relevante.</p>
-    <p><strong>Certeza GRADE:</strong> confianza en la evidencia (Alta, Moderada, Baja o Muy Baja) según riesgo de sesgo, inconsistencia, evidencia indirecta, imprecisión y sesgo de publicación.</p>
-    <p><strong>[RETAIN]:</strong> la conclusión clínica actual probablemente se mantiene; no urge actualizar.</p>
-    <p><strong>[MONITOR]:</strong> probabilidad moderada de cambio; vigilar nuevas publicaciones.</p>
-    <p><strong>[PRIORITIZE_UPDATE]:</strong> alta probabilidad de cambio en certeza o conclusión; priorizar actualización.</p>
-    <p><strong>[CRITICAL_SHIFT]:</strong> cambio muy probable en la conclusión clínica o alerta cualitativa grave.</p>
-    <p><strong>[LIMITED_APPLICABILITY]:</strong> caso fuera del dominio validado (por ejemplo menos de 3 estudios); requiere juicio humano directo.</p>
-    <div style="text-align:right; margin-top:14px">
+  <dialog id="glossary-dlg" aria-labelledby="dlg-title">
+    <h2 id="dlg-title" style="margin-top:0">Conceptos clave para la priorización</h2>
+    <p id="g-p1"><strong>Diferencia mínima importante (MID):</strong> el beneficio o daño más pequeño que justificaría cambiar una recomendación clínica.</p>
+    <p id="g-p2"><strong>Tamaño óptimo de información (OIS):</strong> número total de participantes necesario para estimar el efecto sin rebajar certeza por muestra insuficiente.</p>
+    <p id="g-p3"><strong>Tres curvas comparadas:</strong> el cruce del efecto nulo solo evalúa significación estadística; el cruce del MID cambia el umbral sobre el intervalo de confianza; la curva GRADE añade las compuertas de OIS, intervalo de predicción y magnitud del efecto sobre 45.450 nodos deterministas.</p>
+    <p id="g-p4"><strong>Privacidad:</strong> todos los cálculos se ejecutan dentro de tu navegador y ningún archivo sale de tu computador.</p>
+    <div style="text-align:right; margin-top:16px">
       <button type="button" class="btn-primary" id="close-glossary">Cerrar</button>
     </div>
   </dialog>
 
+  <script src="engine.js"></script>
   <script>
-    const EXAMPLES = [
-      {
-        name: 'Anticoagulación en hospitalizados (RR)',
-        measure: 'RR',
-        certainty: 'low',
+    (function () {
+      "use strict";
+
+      const SAMPLE_DATASET = {
+        measure: "RR",
+        desirable_direction: "lower",
         rob: -1,
-        mid: 0.20,
+        baseline_risk: 0.15,
+        mid: 0.01,
+        n_new_str: "600, 750",
         studies: [
-          { study: 'Estudio A (2020)', yi: -0.42, sei: 0.21, ni: 180 },
-          { study: 'Estudio B (2021)', yi: -0.10, sei: 0.18, ni: 240 },
-          { study: 'Estudio C (2021)', yi: -0.35, sei: 0.30, ni: 90 },
-          { study: 'Estudio D (2022)', yi:  0.05, sei: 0.25, ni: 130 },
-          { study: 'Estudio E (2023)', yi: -0.28, sei: 0.16, ni: 310 }
+          { study: "Estudio A (2020)", yi: -0.42, sei: 0.21, ni: 180 },
+          { study: "Estudio B (2021)", yi: -0.10, sei: 0.18, ni: 240 },
+          { study: "Estudio C (2021)", yi: -0.35, sei: 0.30, ni: 90 },
+          { study: "Estudio D (2022)", yi:  0.05, sei: 0.25, ni: 130 },
+          { study: "Estudio E (2023)", yi: -0.28, sei: 0.16, ni: 310 }
         ]
-      },
-      {
-        name: 'Rehabilitación funcional temprana (SMD)',
-        measure: 'SMD',
-        certainty: 'high',
-        rob: 0,
-        mid: 0.20,
-        studies: [
-          { study: 'Ensayo 1', yi: -0.55, sei: 0.06, ni: 600 },
-          { study: 'Ensayo 2', yi: -0.78, sei: 0.07, ni: 500 },
-          { study: 'Ensayo 3', yi: -0.48, sei: 0.06, ni: 650 },
-          { study: 'Ensayo 4', yi: -0.92, sei: 0.08, ni: 450 },
-          { study: 'Ensayo 5', yi: -0.62, sei: 0.06, ni: 620 },
-          { study: 'Ensayo 6', yi: -0.70, sei: 0.07, ni: 520 }
-        ]
-      },
-      {
-        name: 'Terapia emergente con evidencia escasa (OR)',
-        measure: 'OR',
-        certainty: 'moderate',
-        rob: 0,
-        mid: 0.20,
-        studies: [
-          { study: 'Piloto 1', yi: -0.40, sei: 0.22, ni: 160 },
-          { study: 'Piloto 2', yi: -0.25, sei: 0.25, ni: 140 }
-        ]
-      }
-    ];
-
-    const PROFILE_THRESH = {
-      default:    { monitor: 0.15, prioritize: 0.35, critical: 0.60 },
-      who:        { monitor: 0.12, prioritize: 0.30, critical: 0.55 },
-      oncology:   { monitor: 0.10, prioritize: 0.25, critical: 0.45 },
-      cardiology: { monitor: 0.15, prioritize: 0.35, critical: 0.55 }
-    };
-
-    let state = {
-      lang: 'es',
-      dataset: JSON.parse(JSON.stringify(EXAMPLES[0])),
-      sha256: '--',
-      lastEval: null
-    };
-
-    // Math helpers (REML DerSimonian-Laird refined + HKSJ + deterministic Gauss-Hermite projection)
-    function normalCdf(x) {
-      const a1 = 0.254829592, a2 = -0.284496736, a3 = 1.421413741, a4 = -1.453152027, a5 = 1.061405429, p = 0.3275911;
-      const sign = x < 0 ? -1 : 1;
-      const z = Math.abs(x) / Math.SQRT2;
-      const t = 1 / (1 + p * z);
-      const y = 1 - (((((a5 * t + a4) * t) + a3) * t + a2) * t + a1) * t * Math.exp(-z * z);
-      return 0.5 * (1 + sign * y);
-    }
-
-    function fitMeta(studies) {
-      const k = studies.length;
-      const yi = studies.map(s => s.yi);
-      const vi = studies.map(s => s.sei * s.sei);
-      const wi0 = vi.map(v => 1 / v);
-      const sw0 = wi0.reduce((a, b) => a + b, 0);
-      const mu0 = yi.reduce((a, y, i) => a + wi0[i] * y, 0) / sw0;
-      const Q = yi.reduce((a, y, i) => a + wi0[i] * (y - mu0) * (y - mu0), 0);
-      const c = sw0 - wi0.reduce((a, w) => a + w * w, 0) / sw0;
-      let tau2 = k > 1 && c > 0 ? Math.max(0, (Q - (k - 1)) / c) : 0;
-
-      // 8 iterations of REML score refinement
-      for (let it = 0; it < 12; it++) {
-        const w = vi.map(v => 1 / (v + tau2));
-        const sw = w.reduce((a, b) => a + b, 0);
-        const mu = yi.reduce((a, y, i) => a + w[i] * y, 0) / sw;
-        const w2 = w.map(x => x * x);
-        const sw2 = w2.reduce((a, b) => a + b, 0);
-        const resid2 = yi.map((y, i) => (y - mu) * (y - mu));
-        const score = -0.5 * (sw - sw2 / sw) + 0.5 * w2.reduce((a, x, i) => a + x * resid2[i], 0);
-        const info = 0.5 * (w2.reduce((a, x) => a + x, 0) - 2 * w.reduce((a, x) => a + x * x * x, 0) / sw + (sw2 / sw) * (sw2 / sw));
-        if (!isFinite(info) || info <= 1e-12) break;
-        const step = score / info;
-        tau2 = Math.max(0, tau2 + step);
-        if (Math.abs(step) < 1e-9) break;
-      }
-
-      const w = vi.map(v => 1 / (v + tau2));
-      const sw = w.reduce((a, b) => a + b, 0);
-      const mu = yi.reduce((a, y, i) => a + w[i] * y, 0) / sw;
-      let se = Math.sqrt(1 / sw);
-      if (tau2 > 0 && k > 2) {
-        const qh = yi.reduce((a, y, i) => a + w[i] * (y - mu) * (y - mu), 0) / (k - 1);
-        se = Math.sqrt(Math.max(1, qh) / sw);
-      }
-      const crit = k > 2 ? 1.96 + 2.4 / (k - 1) : 2.5;
-      const ci_lo = mu - crit * se;
-      const ci_hi = mu + crit * se;
-      const typicalV = k > 1 ? (k - 1) * sw0 / (sw0 * sw0 - wi0.reduce((a, x) => a + x * x, 0)) : vi[0];
-      const i2 = tau2 > 0 ? (100 * tau2) / (tau2 + typicalV) : 0;
-      const n_total = studies.reduce((a, s) => a + s.ni, 0);
-      return { k, mu, se, tau2, ci_lo, ci_hi, i2, n_total };
-    }
-
-    function evaluateScenario(dataset, mNew, nPerStudy, mid, profileKey, qual) {
-      const base = fitMeta(dataset.studies);
-      const avgVtimesN = dataset.studies.reduce((a, s) => a + s.sei * s.sei * s.ni, 0) / dataset.studies.length;
-      const vNew = Math.max(1e-4, avgVtimesN / nPerStudy);
-      const predSd = Math.sqrt(base.se * base.se + base.tau2 + vNew);
-
-      // Deterministic 21-point quadrature over projected new study mean
-      const grid = [];
-      for (let j = -10; j <= 10; j++) {
-        const z = j * 0.35;
-        const w = Math.exp(-0.5 * z * z);
-        grid.push({ z, w });
-      }
-      const wSum = grid.reduce((a, g) => a + g.w, 0);
-
-      const baseExclNull = (base.ci_lo > 0 || base.ci_hi < 0);
-      const baseExclMid = (base.ci_hi < -mid || base.ci_lo > mid);
-      const ois = dataset.measure === 'SMD' ? 800 : 1200;
-
-      const rateImp = (ci_lo, ci_hi, nTot) => {
-        const crossesNull = ci_lo <= 0 && ci_hi >= 0;
-        const crossesMid = (ci_lo < -mid && ci_hi > -mid) || (ci_lo < mid && ci_hi > mid);
-        if (crossesNull && (ci_hi - ci_lo) > 2.4 * mid) return -2;
-        if (crossesNull || crossesMid) return -1;
-        if (nTot < 0.3 * ois) return -2;
-        if (nTot < ois) return -1;
-        return 0;
       };
 
-      const baseImp = rateImp(base.ci_lo, base.ci_hi, base.n_total);
-      const baseTier = Math.max(0, 3 + (dataset.rob || 0) + baseImp);
+      const CURVE_NS = [100, 300, 600, 1000, 1500, 2000, 2400];
 
-      let pCiFlip = 0, pGradeShift = 0, pUp = 0, pDown = 0;
-      for (const pt of grid) {
-        const prob = pt.w / wSum;
-        const yNew = base.mu + pt.z * predSd;
-        const aug = dataset.studies.slice();
-        for (let r = 0; r < mNew; r++) {
-          aug.push({ study: 'New_' + (r + 1), yi: yNew, sei: Math.sqrt(vNew), ni: nPerStudy });
+      const VERDICT_LABELS = {
+        es: {
+          "[CRITICAL_SHIFT]": "Cambio prioritario",
+          "[PRIORITIZE_UPDATE]": "Priorizar actualización",
+          "[MONITOR]": "Vigilar evidencia",
+          "[RETAIN]": "Mantener sin urgencia",
+          "[LIMITED_APPLICABILITY]": "Requiere revisión manual"
+        },
+        en: {
+          "[CRITICAL_SHIFT]": "Immediate priority shift",
+          "[PRIORITIZE_UPDATE]": "Prioritize update",
+          "[MONITOR]": "Monitor new evidence",
+          "[RETAIN]": "Retain current review",
+          "[LIMITED_APPLICABILITY]": "Manual review required"
         }
-        const upd = fitMeta(aug);
-        const updExclNull = (upd.ci_lo > 0 || upd.ci_hi < 0);
-        if (updExclNull !== baseExclNull) pCiFlip += prob;
-
-        const updImp = rateImp(upd.ci_lo, upd.ci_hi, upd.n_total);
-        // Core GRADE 3: high I2 only downgrades if effects span both sides of threshold
-        const piHalf = 1.96 * Math.sqrt(upd.tau2 + upd.se * upd.se);
-        const piSpans = (upd.mu - piHalf < -mid && upd.mu + piHalf > mid);
-        const updInc = (upd.i2 > 60 && piSpans) ? -1 : 0;
-        const updTier = Math.max(0, 3 + (dataset.rob || 0) + updImp + updInc);
-
-        const updExclMid = (upd.ci_hi < -mid || upd.ci_lo > mid);
-        const magBase = Math.abs(base.mu) < mid ? 0 : (Math.abs(base.mu) < 2 * mid ? 1 : 2);
-        const magUpd = Math.abs(upd.mu) < mid ? 0 : (Math.abs(upd.mu) < 2 * mid ? 1 : 2);
-
-        if (updTier > baseTier) pUp += prob;
-        if (updTier < baseTier) pDown += prob;
-        if (updTier !== baseTier || magUpd !== magBase || updExclMid !== baseExclMid) {
-          pGradeShift += prob;
-        }
-      }
-
-      const qualFired = Object.entries(qual).filter(([, v]) => v).map(([k]) => k);
-      const limited = base.k < 3;
-      const thr = PROFILE_THRESH[profileKey] || PROFILE_THRESH.default;
-
-      let verdict = '[RETAIN]';
-      if (qualFired.length > 0) verdict = '[CRITICAL_SHIFT]';
-      else if (limited) verdict = '[LIMITED_APPLICABILITY]';
-      else if (pGradeShift >= thr.critical) verdict = '[CRITICAL_SHIFT]';
-      else if (pGradeShift >= thr.prioritize) verdict = '[PRIORITIZE_UPDATE]';
-      else if (pGradeShift >= thr.monitor) verdict = '[MONITOR]';
-
-      return {
-        base, pCiFlip, pGradeShift, pUp, pDown, verdict,
-        limited, qualFired, mNew, nPerStudy, mid, profileKey, ois
-      };
-    }
-
-    function badgeClass(v) {
-      if (v === '[CRITICAL_SHIFT]') return 'b-crit';
-      if (v === '[PRIORITIZE_UPDATE]') return 'b-prio';
-      if (v === '[MONITOR]') return 'b-mon';
-      if (v === '[LIMITED_APPLICABILITY]') return 'b-lim';
-      return 'b-ret';
-    }
-
-    function fmtPct(x) {
-      return (100 * x).toFixed(1).replace('.', ',') + ' %';
-    }
-
-    async function computeSha256(text) {
-      if (window.crypto && window.crypto.subtle) {
-        const buf = new TextEncoder().encode(text);
-        const hash = await crypto.subtle.digest('SHA-256', buf);
-        return Array.from(new Uint8Array(hash)).map(b => b.toString(16).padStart(2, '0')).join('');
-      }
-      return 'sha256-no-disponible-en-contexto-no-seguro';
-    }
-
-    function renderStudyTable() {
-      const ds = state.dataset;
-      const tbody = document.getElementById('study-tbody');
-      tbody.innerHTML = ds.studies.map(s =>
-        `<tr><td>${s.study}</td><td>${s.yi.toFixed(3)}</td><td>${s.sei.toFixed(3)}</td><td>${s.ni}</td></tr>`
-      ).join('');
-      document.getElementById('study-count-badge').textContent = `${ds.studies.length} ${state.lang === 'es' ? 'estudios' : 'studies'}`;
-
-      const vb = document.getElementById('validation-banner');
-      if (ds.studies.length < 3) {
-        vb.className = 'alert-box alert-warn';
-        vb.textContent = state.lang === 'es'
-          ? `Validación previa: solo hay K = ${ds.studies.length} estudios (< 3). El sistema marcará [LIMITED_APPLICABILITY] para evitar decisiones concluyentes fuera de dominio.`
-          : `Pre-flight check: only K = ${ds.studies.length} studies (< 3). The system will flag [LIMITED_APPLICABILITY] to avoid out-of-domain verdicts.`;
-      } else {
-        vb.className = 'alert-box alert-ok';
-        vb.textContent = state.lang === 'es'
-          ? `Validación previa aprobada: ${ds.studies.length} estudios válidos (${ds.measure}), sin celdas faltantes ni medidas mezcladas.`
-          : `Pre-flight check passed: ${ds.studies.length} valid studies (${ds.measure}), no missing values or mixed measures.`;
-      }
-    }
-
-    function renderLiveChart(ev) {
-      const ns = [100, 300, 600, 1000, 1500, 2000, 2400];
-      const pts = ns.map((n, i) => {
-        const r = evaluateScenario(state.dataset, ev.mNew, n, ev.mid, ev.profileKey, {});
-        const x = 65 + i * 106;
-        const yG = 210 - 180 * r.pGradeShift;
-        const yC = 210 - 180 * r.pCiFlip;
-        return { n, x, yG, yC };
-      });
-      const curX = 65 + ((ev.nPerStudy - 100) / 2300) * (6 * 106);
-      const clampedX = Math.max(65, Math.min(701, curX));
-
-      const svg = document.getElementById('live-svg');
-      svg.innerHTML = `
-        <g stroke="#e2e8f0" stroke-width="1">
-          <line x1="55" y1="30" x2="720" y2="30"></line>
-          <line x1="55" y1="75" x2="720" y2="75"></line>
-          <line x1="55" y1="120" x2="720" y2="120"></line>
-          <line x1="55" y1="165" x2="720" y2="165"></line>
-          <line x1="55" y1="210" x2="720" y2="210"></line>
-        </g>
-        <g fill="#475569" font-size="13" text-anchor="end">
-          <text x="48" y="34">100 %</text>
-          <text x="48" y="124">50 %</text>
-          <text x="48" y="214">0 %</text>
-        </g>
-        <polyline fill="none" stroke="#0d5c63" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"
-          points="${pts.map(p => `${p.x},${p.yG.toFixed(1)}`).join(' ')}"></polyline>
-        <polyline fill="none" stroke="#d97706" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"
-          points="${pts.map(p => `${p.x},${p.yC.toFixed(1)}`).join(' ')}"></polyline>
-        <line x1="${clampedX.toFixed(1)}" y1="22" x2="${clampedX.toFixed(1)}" y2="210" stroke="#0f172a" stroke-width="1.5" stroke-dasharray="4 4"></line>
-        ${pts.map(p => `<circle cx="${p.x}" cy="${p.yG.toFixed(1)}" r="4.5" fill="#0d5c63" stroke="#fff" stroke-width="1.5"></circle>`).join('')}
-        ${pts.map(p => `<circle cx="${p.x}" cy="${p.yC.toFixed(1)}" r="4" fill="#d97706" stroke="#fff" stroke-width="1.5"></circle>`).join('')}
-        <g fill="#475569" font-size="13" text-anchor="middle">
-          ${pts.map(p => `<text x="${p.x}" y="234">${p.n}</text>`).join('')}
-        </g>
-      `;
-    }
-
-    async function recalcAll() {
-      const mNew = Number(document.getElementById('in-m').value);
-      const nPer = Number(document.getElementById('in-n').value);
-      const mid = Number(document.getElementById('in-mid').value);
-      const profKey = document.getElementById('in-profile').value;
-      const qual = {
-        new_harm: document.getElementById('q-harm').checked,
-        regulatory_withdrawal: document.getElementById('q-reg').checked,
-        comparator_obsolete: document.getElementById('q-comp').checked,
-        critical_rob: document.getElementById('q-rob').checked
       };
 
-      document.getElementById('val-m').textContent = mNew === 1 ? '1 estudio' : `${mNew} estudios`;
-      document.getElementById('val-n').textContent = nPer.toLocaleString('es-CO');
-      document.getElementById('val-mid').textContent = mid.toFixed(2).replace('.', ',');
+      const CERT_LABELS = {
+        es: { high: "Alta", moderate: "Moderada", low: "Baja", very_low: "Muy baja" },
+        en: { high: "High", moderate: "Moderate", low: "Low", very_low: "Very low" }
+      };
 
-      const ev = evaluateScenario(state.dataset, mNew, nPer, mid, profKey, qual);
-      state.lastEval = ev;
+      const I18N = {
+        es: {
+          sub: "Priorización de actualizaciones GRADE",
+          localTxt: "100 % local",
+          glossaryBtn: "Guía breve",
+          tab1: "1. Datos actuales",
+          tab2: "2. Proyección",
+          tab3: "3. Informe",
+          s1Title: "Estudios de la revisión actual",
+          s1Lead: "Sube un archivo CSV, pega tus filas o edita directamente la tabla. Todo se calcula en tu equipo.",
+          btnDlTpl: "Plantilla CSV",
+          btnSample: "Cargar muestra",
+          dropTitle: "Selecciona o arrastra un archivo CSV",
+          dropSub: "Columnas: study, yi, sei, ni (o conteos e1, n1, e2, n2)",
+          lblMeasure: "Medida del efecto",
+          optMRr: "Razón de riesgos (RR, escala log)",
+          optMOr: "Razón de momios (OR, escala log)",
+          optMSmd: "Diferencia de medias estandarizada (SMD)",
+          optMMd: "Diferencia de medias (MD)",
+          optMRd: "Diferencia absoluta de riesgo (RD)",
+          lblDir: "Dirección del beneficio",
+          optDLow: "Menor valor es beneficio",
+          optDHigh: "Mayor valor es beneficio",
+          lblBrob: "Riesgo de sesgo actual (GRADE)",
+          optBrob0: "Sin rebaja (0 niveles)",
+          optBrob1: "Serio (-1 nivel)",
+          optBrob2: "Muy serio (-2 niveles)",
+          thStudy: "Estudio", thYi: "Efecto", thSei: "Error est.", thNi: "Muestra",
+          btnAddRow: "+ Añadir estudio",
+          btnClearRows: "Vaciar tabla",
+          btnTo2: "Continuar a proyección",
+          s2Title: "Proyección antes de extraer resultados",
+          s2Lead: "Indica los tamaños muestrales de los ensayos candidatos y el umbral de importancia clínica.",
+          lblNnew: "Participantes de los nuevos ensayos",
+          errNnew: "Escribe tamaños enteros separados por comas (ej. 600, 750).",
+          hintNnew: "Separados por comas (acepta tamaños distintos).",
+          lblMid: "Diferencia mínima importante (MID)",
+          hintMid: "En diferencia absoluta de riesgo (RR/OR) o SMD.",
+          lblP0: "Riesgo en grupo control",
+          errP0: "Ingresa una proporción entre 0,005 y 0,95.",
+          hintP0: "Proporción entre 0,005 y 0,95 (ej. 0,15 = 15 %).",
+          k1: "Cambio en conclusión GRADE",
+          k2: "Cruce del umbral MID",
+          k2Sub: "Solo intervalo de confianza",
+          k3: "Cruce del efecto nulo",
+          k4: "Prioridad sugerida",
+          stmtCurH: "Conclusión estandarizada actual (GRADE 26)",
+          stmtUpdH: "Conclusión proyectada más probable",
+          chartTitle: "Sensibilidad según el tamaño promedio de cada ensayo nuevo",
+          legGrade: "Conclusión GRADE",
+          legMid: "Cruce umbral MID (IC)",
+          legNull: "Cruce efecto nulo (IC)",
+          advSum: "Opciones metodológicas avanzadas (perfil y riesgo de sesgo)",
+          lblProf: "Perfil de reglas institucionales",
+          profDef: "Estándar GRADE (Core GRADE 2 y 3)",
+          profWho: "Salud pública y evaluación sanitaria (OMS)",
+          profOnc: "Oncología (alta sensibilidad)",
+          profCar: "Cardiología (desenlaces mayores)",
+          lblRob: "Riesgo de sesgo en ensayos nuevos",
+          robSq: "Igual al de la revisión actual",
+          robOpt: "Bajo riesgo de sesgo (diluye penalización)",
+          robPes: "Escenario conservador (alto riesgo)",
+          qualSum: "Alertas clínicas cualitativas (priorizan la revisión de inmediato)",
+          qHarm: "Eventos adversos graves reportados en los nuevos ensayos",
+          qReg: "Alerta o retiro regulatorio sobre la intervención",
+          qComp: "El comparador dejó de representar el manejo habitual",
+          qRob: "Fallas graves de validez detectadas en estudios previos",
+          btnBack1: "Volver a datos",
+          btnTo3: "Revisar informe y exportar",
+          s3Title: "Expediente auditable para el equipo revisor",
+          s3Lead: "Resumen determinista listo para anexar al registro de vigilancia editorial.",
+          predSum: "1. Síntesis estadística y probabilidades proyectadas",
+          recSum: "2. Criterio editorial (requiere confirmación humana)",
+          traceSum: "3. Desglose paso a paso de reglas aplicadas",
+          hashSum: "4. Código de verificación de integridad",
+          hashLbl: "Huella de verificación de los datos evaluados:",
+          timeLbl: "Fecha y hora (UTC):",
+          btnBack2: "Volver a proyección",
+          dlMd: "Descargar informe (.md)",
+          dlJson: "Exportar datos (.json)",
+          btnPrint: "Imprimir / PDF",
+          dlgTitle: "Conceptos clave para la priorización",
+          gp1: "<strong>Diferencia mínima importante (MID):</strong> el beneficio o daño más pequeño que justificaría cambiar una recomendación clínica.",
+          gp2: "<strong>Tamaño óptimo de información (OIS):</strong> número total de participantes necesario para estimar el efecto sin rebajar certeza por muestra insuficiente.",
+          gp3: "<strong>Tres curvas comparadas:</strong> el cruce del efecto nulo solo evalúa significación estadística; el cruce del MID cambia el umbral sobre el intervalo de confianza; la curva GRADE añade las compuertas de OIS, intervalo de predicción y magnitud del efecto sobre 45.450 nodos deterministas.",
+          gp4: "<strong>Privacidad:</strong> todos los cálculos se ejecutan dentro de tu navegador y ningún archivo sale de tu computador.",
+          closeDlg: "Cerrar"
+        },
+        en: {
+          sub: "GRADE update prioritization",
+          localTxt: "100% local",
+          glossaryBtn: "Quick guide",
+          tab1: "1. Current data",
+          tab2: "2. Projection",
+          tab3: "3. Report",
+          s1Title: "Current review studies",
+          s1Lead: "Upload a CSV file, paste rows, or edit the table directly. Everything runs locally on your device.",
+          btnDlTpl: "CSV template",
+          btnSample: "Load sample",
+          dropTitle: "Select or drag a CSV file",
+          dropSub: "Columns: study, yi, sei, ni (or arm counts e1, n1, e2, n2)",
+          lblMeasure: "Effect measure",
+          optMRr: "Risk ratio (RR, log scale)",
+          optMOr: "Odds ratio (OR, log scale)",
+          optMSmd: "Standardized mean difference (SMD)",
+          optMMd: "Mean difference (MD)",
+          optMRd: "Absolute risk difference (RD)",
+          lblDir: "Beneficial direction",
+          optDLow: "Lower is better",
+          optDHigh: "Higher is better",
+          lblBrob: "Baseline risk of bias (GRADE)",
+          optBrob0: "No downgrade (0 levels)",
+          optBrob1: "Serious (-1 level)",
+          optBrob2: "Very serious (-2 levels)",
+          thStudy: "Study", thYi: "Effect", thSei: "Std. err.", thNi: "Sample",
+          btnAddRow: "+ Add study",
+          btnClearRows: "Clear table",
+          btnTo2: "Continue to projection",
+          s2Title: "Pre-extraction projection",
+          s2Lead: "Enter participant counts of arriving candidate trials and your clinical threshold.",
+          lblNnew: "Arriving trial participant counts",
+          errNnew: "Enter positive integers separated by commas (e.g., 600, 750).",
+          hintNnew: "Comma-separated (supports unequal trial sizes).",
+          lblMid: "Minimal important difference (MID)",
+          hintMid: "On the absolute risk-difference scale (RR/OR) or SMD.",
+          lblP0: "Control-group event risk",
+          errP0: "Enter a proportion between 0.005 and 0.95.",
+          hintP0: "Proportion between 0.005 and 0.95 (e.g., 0.15 = 15%).",
+          k1: "GRADE conclusion shift",
+          k2: "Clinical MID-crossing",
+          k2Sub: "Confidence interval only",
+          k3: "Null-effect crossing",
+          k4: "Suggested priority",
+          stmtCurH: "Current standardized statement (GRADE 26)",
+          stmtUpdH: "Most probable updated statement",
+          chartTitle: "Sensitivity across average candidate trial size",
+          legGrade: "GRADE conclusion",
+          legMid: "CI MID-crossing",
+          legNull: "CI null-crossing",
+          advSum: "Advanced methodological options (profile and risk of bias)",
+          lblProf: "Institutional rule profile",
+          profDef: "Standard GRADE (Core GRADE 2 & 3)",
+          profWho: "Public health & HTA (WHO)",
+          profOnc: "Oncology (high sensitivity)",
+          profCar: "Cardiology (major events)",
+          lblRob: "Expected risk of bias in new trials",
+          robSq: "Same as current review",
+          robOpt: "Low risk of bias (dilutes penalty)",
+          robPes: "Conservative bound (high risk)",
+          qualSum: "Qualitative clinical triggers (prioritize update immediately)",
+          qHarm: "Serious emerging adverse events in new reports",
+          qReg: "Regulatory withdrawal or safety alert",
+          qComp: "Comparator no longer reflects standard care",
+          qRob: "Critical validity flaws uncovered in prior studies",
+          btnBack1: "Back to data",
+          btnTo3: "Review report and export",
+          s3Title: "Auditable dossier for the review team",
+          s3Lead: "Deterministic summary ready to attach to the editorial surveillance log.",
+          predSum: "1. Statistical synthesis and projected probabilities",
+          recSum: "2. Editorial guidance (requires human confirmation)",
+          traceSum: "3. Step-by-step rule breakdown",
+          hashSum: "4. Integrity verification code",
+          hashLbl: "Verification digest of evaluated inputs:",
+          timeLbl: "Timestamp (UTC):",
+          btnBack2: "Back to projection",
+          dlMd: "Download report (.md)",
+          dlJson: "Export data (.json)",
+          btnPrint: "Print / PDF",
+          dlgTitle: "Key prioritization concepts",
+          gp1: "<strong>Minimal important difference (MID):</strong> the smallest benefit or harm that would justify changing a clinical recommendation.",
+          gp2: "<strong>Optimal information size (OIS):</strong> total sample size needed to estimate an effect without rating down for insufficient sample size.",
+          gp3: "<strong>Three compared curves:</strong> null-crossing tracks statistical significance only; CI MID-crossing shifts the CI cut-off; the GRADE curve adds OIS, prediction-interval inconsistency, and effect magnitude across 45,450 deterministic nodes.",
+          gp4: "<strong>Privacy:</strong> every calculation runs inside your browser and no file leaves your device.",
+          closeDlg: "Close"
+        }
+      };
 
-      document.getElementById('live-pgrade').textContent = fmtPct(ev.pGradeShift);
-      document.getElementById('live-pci').textContent = fmtPct(ev.pCiFlip);
-      document.getElementById('live-cert').textContent = state.dataset.certainty.toUpperCase();
-      document.getElementById('live-verdict').innerHTML = `<span class="badge ${badgeClass(ev.verdict)}">${ev.verdict}</span>`;
+      const state = {
+        lang: "es",
+        studies: JSON.parse(JSON.stringify(SAMPLE_DATASET.studies)),
+        importError: null,
+        sha256: "--",
+        lastResult: null,
+        lastCurve: [],
+        reqSeq: 0
+      };
 
-      renderLiveChart(ev);
-
-      // Step 3 Audit view
-      const fb = document.getElementById('final-verdict-badge');
-      fb.className = 'badge ' + badgeClass(ev.verdict);
-      fb.textContent = ev.verdict;
-
-      const aa = document.getElementById('app-alert');
-      if (ev.qualFired.length > 0) {
-        aa.className = 'alert-box alert-danger';
-        aa.textContent = `Alerta cualitativa humana activada (${ev.qualFired.join(', ')}): el veredicto escala a [CRITICAL_SHIFT].`;
-      } else if (ev.limited) {
-        aa.className = 'alert-box alert-warn';
-        aa.textContent = 'Dominio de aplicabilidad limitado (K < 3 estudios): no se emite recomendación automática concluyente.';
-      } else {
-        aa.className = 'alert-box alert-ok';
-        aa.textContent = 'Análisis dentro del dominio validado. Confirmación humana obligatoria antes de decidir la actualización.';
+      const worker = window.GradetrigeEngine.createInlineWorker();
+      if (worker) {
+        worker.onmessage = function (ev) {
+          const msg = ev.data;
+          if (!msg || msg.id !== state.reqSeq || !msg.ok) return;
+          applyComputedResult(msg.main, msg.curve);
+        };
       }
 
-      document.getElementById('pred-body').innerHTML = `
-        <p><strong>Efecto basal REML-HKSJ:</strong> ${ev.base.mu.toFixed(3)} [IC 95 %: ${ev.base.ci_lo.toFixed(3)} a ${ev.base.ci_hi.toFixed(3)}], I² = ${ev.base.i2.toFixed(1)} %, N basal = ${ev.base.n_total}.</p>
-        <p><strong>Proyección con ${ev.mNew} estudio(s) de ${ev.nPerStudy} participantes:</strong> probabilidad de cambio en la conclusión clínica GRADE = <strong>${fmtPct(ev.pGradeShift)}</strong> (vs. cruce estadístico del IC = ${fmtPct(ev.pCiFlip)}; probabilidad de UPGRADE = ${fmtPct(ev.pUp)}, DOWNGRADE = ${fmtPct(ev.pDown)}).</p>
-        <p><strong>Supuestos explícitos:</strong> medida ${state.dataset.measure}, MID = ±${ev.mid.toFixed(2)}, OIS de referencia = ${ev.ois}, perfil institucional = ${ev.profileKey}.</p>
-      `;
+      function fmtPct(x) {
+        if (x === null || x === undefined || Number.isNaN(x)) return "--";
+        const s = (100 * x).toFixed(1);
+        return state.lang === "es" ? s.replace(".", ",") + " %" : s + "%";
+      }
 
-      document.getElementById('rec-body').innerHTML = `
-        <p><strong>Veredicto sugerido:</strong> <span class="badge ${badgeClass(ev.verdict)}">${ev.verdict}</span></p>
-        <p><strong>Decisión clínica automática:</strong> No (siempre exige revisión y firma del comité editorial).</p>
-      `;
+      function fmtNum(x, digits) {
+        if (x === null || x === undefined || Number.isNaN(x)) return "--";
+        const s = Number(x).toFixed(digits);
+        return state.lang === "es" ? s.replace(".", ",") : s;
+      }
 
-      const trace = [
-        `Síntesis basal REML-HKSJ sobre K = ${ev.base.k} estudios (${state.dataset.measure}): efecto = ${ev.base.mu.toFixed(3)}.`,
-        `Cuadratura determinista con M = ${ev.mNew} estudio(s) candidato(s) de ${ev.nPerStudy} participantes: P(cambio GRADE) = ${fmtPct(ev.pGradeShift)}.`,
-        `Evaluación de umbral institucional (${ev.profileKey}) y guarda de aplicabilidad: ${ev.limited ? 'aplicabilidad limitada' : 'dentro de dominio'}.`,
-        ev.qualFired.length > 0 ? `Señal cualitativa humana activada: ${ev.qualFired.join(', ')}.` : 'Sin señales cualitativas humanas activadas.'
-      ];
-      document.getElementById('trace-list').innerHTML = trace.map(t => `<li>${t}</li>`).join('');
+      function fmtInt(n) {
+        if (n === null || n === undefined || Number.isNaN(n)) return "--";
+        if (Math.abs(n) < 100) return String(Math.round(n));
+        return Math.round(n).toLocaleString(state.lang === "es" ? "es-CO" : "en-US");
+      }
 
-      state.sha256 = await computeSha256(JSON.stringify(state.dataset));
-      document.getElementById('audit-sha').textContent = state.sha256;
-      document.getElementById('audit-time').textContent = new Date().toISOString();
-    }
+      function badgeClass(code) {
+        if (code === "[CRITICAL_SHIFT]") return "b-crit";
+        if (code === "[PRIORITIZE_UPDATE]") return "b-prio";
+        if (code === "[MONITOR]") return "b-mon";
+        if (code === "[LIMITED_APPLICABILITY]") return "b-lim";
+        return "b-ret";
+      }
 
-    // Navigation
-    function goStep(n) {
-      document.querySelectorAll('.step-btn').forEach(b => {
-        const active = b.dataset.step === String(n);
-        b.classList.toggle('active', active);
-        b.setAttribute('aria-selected', active ? 'true' : 'false');
-      });
-      document.querySelectorAll('.panel').forEach((p, idx) => {
-        p.classList.toggle('active', idx + 1 === Number(n));
-      });
-    }
+      function verdictLabel(code) {
+        return (VERDICT_LABELS[state.lang] && VERDICT_LABELS[state.lang][code]) || code;
+      }
 
-    document.querySelectorAll('.step-btn').forEach(b => b.addEventListener('click', () => goStep(b.dataset.step)));
-    document.getElementById('btn-to-2').addEventListener('click', () => goStep(2));
-    document.getElementById('btn-to-3').addEventListener('click', () => goStep(3));
+      function certLabel(c) {
+        return (CERT_LABELS[state.lang] && CERT_LABELS[state.lang][c]) || c;
+      }
 
-    // Examples
-    document.querySelectorAll('.example-btn').forEach(b => {
-      b.addEventListener('click', () => {
-        document.querySelectorAll('.example-btn').forEach(x => x.classList.remove('selected'));
-        b.classList.add('selected');
-        const ex = EXAMPLES[Number(b.dataset.ex)];
-        state.dataset = JSON.parse(JSON.stringify(ex));
-        document.getElementById('in-mid').value = ex.mid;
-        renderStudyTable();
-        recalcAll();
-      });
-    });
-
-    // CSV upload parser
-    function parseCsv(text, filename) {
-      const lines = text.trim().split(/\r?\n/).filter(Boolean);
-      if (lines.length < 2) return null;
-      const hdr = lines[0].split(',').map(h => h.trim().toLowerCase().replace(/[^a-z0-9_]+/g, '_'));
-      const idx = name => hdr.indexOf(name);
-      const studies = [];
-      for (let i = 1; i < lines.length; i++) {
-        const cols = lines[i].split(',').map(c => c.trim().replace(/^"|"$/g, ''));
-        const study = idx('study') >= 0 ? cols[idx('study')] : `Estudio ${i}`;
-        let yi = idx('yi') >= 0 ? Number(cols[idx('yi')]) : NaN;
-        let sei = idx('sei') >= 0 ? Number(cols[idx('sei')]) : NaN;
-        let ni = idx('ni') >= 0 ? Number(cols[idx('ni')]) : NaN;
-        if (isNaN(yi) && idx('e1') >= 0 && idx('n1') >= 0 && idx('e2') >= 0 && idx('n2') >= 0) {
-          const e1 = Number(cols[idx('e1')]) + 0.5, n1 = Number(cols[idx('n1')]) + 1;
-          const e2 = Number(cols[idx('e2')]) + 0.5, n2 = Number(cols[idx('n2')]) + 1;
-          yi = Math.log((e1 / n1) / (e2 / n2));
-          sei = Math.sqrt(1 / e1 - 1 / n1 + 1 / e2 - 1 / n2);
-          ni = Number(cols[idx('n1')]) + Number(cols[idx('n2')]);
+      async function computeSha256(text) {
+        if (window.crypto && window.crypto.subtle) {
+          const buf = new TextEncoder().encode(text);
+          const hash = await crypto.subtle.digest("SHA-256", buf);
+          return Array.from(new Uint8Array(hash)).map(b => b.toString(16).padStart(2, "0")).join("");
         }
-        if (isFinite(yi) && isFinite(sei) && sei > 0) {
-          studies.push({ study, yi, sei, ni: isFinite(ni) && ni > 0 ? ni : 100 });
+        return "local-context";
+      }
+
+      function validStudies() {
+        return state.studies.filter(s =>
+          Number.isFinite(Number(s.yi)) &&
+          Number.isFinite(Number(s.sei)) && Number(s.sei) > 0 &&
+          Number.isFinite(Number(s.ni)) && Number(s.ni) >= 2
+        ).map((s, idx) => ({
+          study: String(s.study || "").trim() || `${state.lang === "es" ? "Estudio" : "Study"} ${idx + 1}`,
+          yi: Number(s.yi),
+          sei: Number(s.sei),
+          ni: Math.round(Number(s.ni))
+        }));
+      }
+
+      function parseNNewList() {
+        const raw = document.getElementById("in-nnew-list").value;
+        const parts = raw.split(",").map(x => Number(x.trim())).filter(x => Number.isFinite(x) && x >= 2);
+        return parts.length > 0 ? parts.slice(0, 10) : [600];
+      }
+
+      function updateControlVisibility() {
+        const measure = document.getElementById("in-measure").value;
+        const isRatio = measure === "RR" || measure === "OR";
+        document.getElementById("ctrl-p0-wrap").style.display = isRatio ? "block" : "none";
+        const midSlider = document.getElementById("in-mid");
+        if (isRatio || measure === "RD") {
+          midSlider.min = "0.005";
+          midSlider.max = "0.10";
+          midSlider.step = "0.005";
+          if (Number(midSlider.value) > 0.10) midSlider.value = "0.02";
+        } else {
+          midSlider.min = "0.02";
+          midSlider.max = "0.60";
+          midSlider.step = "0.02";
+          if (Number(midSlider.value) < 0.04) midSlider.value = "0.24";
         }
       }
-      if (studies.length === 0) return null;
-      return { name: filename, measure: 'RR', certainty: 'moderate', rob: 0, mid: 0.20, studies };
-    }
 
-    const fileInput = document.getElementById('file-input');
-    const dz = document.getElementById('dropzone');
-    dz.addEventListener('dragover', e => { e.preventDefault(); dz.classList.add('dragover'); });
-    dz.addEventListener('dragleave', () => dz.classList.remove('dragover'));
-    dz.addEventListener('drop', e => {
-      e.preventDefault(); dz.classList.remove('dragover');
-      if (e.dataTransfer.files[0]) handleFile(e.dataTransfer.files[0]);
-    });
-    fileInput.addEventListener('change', e => { if (e.target.files[0]) handleFile(e.target.files[0]); });
+      function renderValidationBanner() {
+        const valid = validStudies();
+        const es = state.lang === "es";
+        const measure = document.getElementById("in-measure").value;
+        document.getElementById("study-count-badge").textContent =
+          `${valid.length} ${es ? (valid.length === 1 ? "estudio" : "estudios") : (valid.length === 1 ? "study" : "studies")}`;
 
-    function handleFile(file) {
-      const reader = new FileReader();
-      reader.onload = () => {
-        const parsed = parseCsv(reader.result, file.name);
-        if (parsed) {
-          state.dataset = parsed;
+        const vb = document.getElementById("validation-banner");
+        const btn2 = document.getElementById("btn-to-2");
+        if (state.importError) {
+          vb.className = "alert-box alert-danger";
+          vb.innerHTML = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><line x1="15" y1="9" x2="9" y2="15"></line><line x1="9" y1="9" x2="15" y2="15"></line></svg><span>${state.importError}</span>`;
+          btn2.disabled = valid.length < 2;
+          return;
+        }
+        if (valid.length < 2) {
+          vb.className = "alert-box alert-danger";
+          vb.innerHTML = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg><span>${es
+            ? "Se necesitan al menos 2 estudios válidos (efecto numérico, error estándar > 0 y muestra ≥ 2) para ejecutar la síntesis."
+            : "At least 2 valid studies (finite effect, standard error > 0, and sample ≥ 2) are required to run the synthesis."}</span>`;
+          btn2.disabled = true;
+          return;
+        }
+        btn2.disabled = false;
+        if (valid.length < 3) {
+          vb.className = "alert-box alert-warn";
+          vb.innerHTML = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg><span>${es
+            ? `Solo hay ${valid.length} estudios basales (< 3). El cálculo se ejecutará marcado para revisión manual directa.`
+            : `Only ${valid.length} baseline studies (< 3). Output will be flagged for direct manual review.`}</span>`;
+        } else {
+          vb.className = "alert-box alert-ok";
+          vb.innerHTML = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg><span>${es
+            ? `Listo para proyectar: ${valid.length} estudios válidos (${measure}), sin valores faltantes.`
+            : `Ready to project: ${valid.length} valid studies (${measure}), no missing values.`}</span>`;
+        }
+      }
+
+      function renderStudyTable() {
+        const tbody = document.getElementById("study-tbody");
+        const es = state.lang === "es";
+        if (state.studies.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:var(--muted); padding:18px">${es ? "Sin estudios cargados. Sube un CSV o añade filas." : "No studies loaded. Upload a CSV or add rows."}</td></tr>`;
+          renderValidationBanner();
+          return;
+        }
+        tbody.innerHTML = state.studies.map((s, idx) => `
+          <tr data-row="${idx}">
+            <td><input class="cell-in cell-name" type="text" data-field="study" value="${String(s.study || "").replace(/"/g, "&quot;")}" aria-label="${es ? "Estudio" : "Study"} ${idx + 1}"></td>
+            <td><input class="cell-in" type="number" step="any" data-field="yi" value="${s.yi}" aria-label="yi ${idx + 1}"></td>
+            <td><input class="cell-in" type="number" step="any" min="0.0001" data-field="sei" value="${s.sei}" aria-label="sei ${idx + 1}"></td>
+            <td><input class="cell-in" type="number" step="1" min="2" data-field="ni" value="${s.ni}" aria-label="ni ${idx + 1}"></td>
+            <td>
+              <button type="button" class="btn-icon" data-del="${idx}" aria-label="${es ? "Eliminar fila" : "Delete row"} ${idx + 1}">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+              </button>
+            </td>
+          </tr>
+        `).join("");
+        renderValidationBanner();
+      }
+
+      document.getElementById("study-tbody").addEventListener("paste", e => {
+        const text = (e.clipboardData || window.clipboardData).getData("text");
+        if (!text || (!text.includes("\n") && !text.includes("\t"))) return;
+        const lines = text.trim().split(/\r?\n/).filter(Boolean);
+        if (lines.length < 2) return;
+        const parsed = parseCsv(lines[0].toLowerCase().includes("yi") || lines[0].toLowerCase().includes("e1")
+          ? text
+          : ("study\tyi\tsei\tni\n" + text));
+        if (!parsed.error && parsed.studies && parsed.studies.length >= 2) {
+          e.preventDefault();
+          state.importError = null;
+          state.studies = parsed.studies;
           renderStudyTable();
           recalcAll();
         }
-      };
-      reader.readAsText(file);
-    }
+      });
 
-    // Sliders & checkboxes
-    ['in-m', 'in-n', 'in-mid', 'in-profile', 'q-harm', 'q-reg', 'q-comp', 'q-rob'].forEach(id => {
-      document.getElementById(id).addEventListener('input', recalcAll);
-      document.getElementById(id).addEventListener('change', recalcAll);
-    });
+      document.getElementById("study-tbody").addEventListener("input", e => {
+        const inp = e.target;
+        if (!inp.classList.contains("cell-in")) return;
+        const row = Number(inp.closest("tr").dataset.row);
+        const field = inp.dataset.field;
+        state.importError = null;
+        if (field === "study") {
+          state.studies[row].study = inp.value;
+        } else {
+          state.studies[row][field] = inp.value === "" ? NaN : Number(inp.value);
+        }
+        renderValidationBanner();
+        recalcAll();
+      });
 
-    // Downloads
-    function triggerDownload(filename, content, mime) {
-      const blob = new Blob([content], { type: mime });
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = filename;
-      a.click();
-      URL.revokeObjectURL(a.href);
-    }
+      document.getElementById("study-tbody").addEventListener("click", e => {
+        const btn = e.target.closest("button[data-del]");
+        if (!btn) return;
+        const idx = Number(btn.dataset.del);
+        state.importError = null;
+        state.studies.splice(idx, 1);
+        renderStudyTable();
+        recalcAll();
+      });
 
-    document.getElementById('dl-md').addEventListener('click', () => {
-      const ev = state.lastEval;
-      const md = [
-        '# Expediente de Triaje Editorial (gradetrige)',
-        '',
-        `- Veredicto ejecutivo: ${ev.verdict}`,
-        `- Confirmación humana obligatoria: Sí`,
-        `- Efecto basal REML-HKSJ: ${ev.base.mu.toFixed(3)} [IC 95 %: ${ev.base.ci_lo.toFixed(3)} a ${ev.base.ci_hi.toFixed(3)}]`,
-        `- Probabilidad de cambio de conclusión GRADE: ${fmtPct(ev.pGradeShift)}`,
-        `- Probabilidad de cruce estadístico del IC: ${fmtPct(ev.pCiFlip)}`,
-        `- SHA-256 de datos: ${state.sha256}`,
-        `- Fecha UTC: ${new Date().toISOString()}`
-      ].join('\n');
-      triggerDownload('reporte-editorial-gradetrige.md', md, 'text/markdown;charset=utf-8');
-    });
+      document.getElementById("btn-add-row").addEventListener("click", () => {
+        state.importError = null;
+        const n = state.studies.length + 1;
+        state.studies.push({
+          study: `${state.lang === "es" ? "Estudio" : "Study"} ${n}`,
+          yi: -0.20,
+          sei: 0.20,
+          ni: 150
+        });
+        renderStudyTable();
+        recalcAll();
+      });
 
-    document.getElementById('dl-json').addEventListener('click', () => {
-      const payload = {
-        schema: 'gradetrige-web-audit-v1',
-        exported_utc: new Date().toISOString(),
-        data_sha256: state.sha256,
-        dataset: state.dataset,
-        evaluation: state.lastEval
-      };
-      triggerDownload('expediente-gradetrige.json', JSON.stringify(payload, null, 2), 'application/json');
-    });
+      document.getElementById("btn-clear-rows").addEventListener("click", () => {
+        state.importError = null;
+        state.studies = [];
+        renderStudyTable();
+      });
 
-    document.getElementById('btn-print').addEventListener('click', () => window.print());
+      document.getElementById("btn-load-sample").addEventListener("click", () => {
+        state.importError = null;
+        state.studies = JSON.parse(JSON.stringify(SAMPLE_DATASET.studies));
+        document.getElementById("in-measure").value = SAMPLE_DATASET.measure;
+        document.getElementById("in-dir").value = SAMPLE_DATASET.desirable_direction;
+        document.getElementById("in-base-rob").value = String(SAMPLE_DATASET.rob);
+        document.getElementById("in-p0").value = String(SAMPLE_DATASET.baseline_risk);
+        document.getElementById("in-nnew-list").value = SAMPLE_DATASET.n_new_str;
+        updateControlVisibility();
+        document.getElementById("in-mid").value = String(SAMPLE_DATASET.mid);
+        renderStudyTable();
+        recalcAll();
+      });
 
-    // Glossary native <dialog>
-    const dlg = document.getElementById('glossary-dlg');
-    document.getElementById('btn-glossary').addEventListener('click', () => dlg.showModal());
-    document.getElementById('close-glossary').addEventListener('click', () => dlg.close());
+      document.getElementById("btn-dl-tpl").addEventListener("click", () => {
+        const csv = [
+          "study,yi,sei,ni",
+          "Estudio A,-0.42,0.21,180",
+          "Estudio B,-0.10,0.18,240",
+          "Estudio C,-0.35,0.30,90",
+          "Estudio D,0.05,0.25,130",
+          "Estudio E,-0.28,0.16,310"
+        ].join("\n");
+        triggerDownload("plantilla-gradetrige.csv", csv, "text/csv;charset=utf-8");
+      });
 
-    // Bilingual toggle
-    function setLang(l) {
-      state.lang = l;
-      document.getElementById('lang-es').classList.toggle('active', l === 'es');
-      document.getElementById('lang-en').classList.toggle('active', l === 'en');
-      const es = l === 'es';
-      document.getElementById('t-sub').textContent = es ? 'Triaje editorial determinista de evidencia GRADE' : 'Deterministic GRADE editorial evidence triage';
-      document.getElementById('t-privacy').textContent = es
-        ? 'Privacidad garantizada: tus archivos se procesan 100 % en este navegador y nunca salen de tu equipo.'
-        : 'Privacy guaranteed: your files are processed 100% locally in this browser and never leave your device.';
-      document.getElementById('tab-1').textContent = es ? '1. Cargar evidencia' : '1. Load evidence';
-      document.getElementById('tab-2').textContent = es ? '2. Simular nueva evidencia' : '2. Simulate new evidence';
-      document.getElementById('tab-3').textContent = es ? '3. Auditar y exportar' : '3. Audit and export';
-      document.getElementById('btn-glossary').textContent = es ? 'Glosario' : 'Glossary';
+      function buildCurrentPayload() {
+        const valid = validStudies();
+        if (valid.length < 2) return null;
+        const measure = document.getElementById("in-measure").value;
+        const dir = document.getElementById("in-dir").value;
+        const baseRob = Number(document.getElementById("in-base-rob").value);
+        const nNewArr = parseNNewList();
+        const mid = Number(document.getElementById("in-mid").value);
+        const profKey = document.getElementById("in-profile").value;
+        const robMode = document.getElementById("in-rob-mode").value;
+        const isRatio = measure === "RR" || measure === "OR";
+        let p0 = null;
+        if (isRatio) {
+          const rawP0 = Number(document.getElementById("in-p0").value);
+          p0 = (Number.isFinite(rawP0) && rawP0 >= 0.005 && rawP0 <= 0.95) ? rawP0 : 0.15;
+        }
+        const qualFired = [];
+        if (document.getElementById("q-harm").checked) qualFired.push("new_harm");
+        if (document.getElementById("q-reg").checked) qualFired.push("regulatory_withdrawal");
+        if (document.getElementById("q-comp").checked) qualFired.push("comparator_obsolete");
+        if (document.getElementById("q-rob").checked) qualFired.push("critical_rob");
+
+        return {
+          mCount: nNewArr.length,
+          meanN: nNewArr.reduce((a, b) => a + b, 0) / nNewArr.length,
+          mid,
+          main: {
+            yi: valid.map(s => s.yi),
+            sei: valid.map(s => s.sei),
+            ni: valid.map(s => s.ni),
+            n_new: nNewArr,
+            measure,
+            profile: {
+              certainty: "moderate",
+              risk_of_bias: baseRob,
+              baseline_risk: p0,
+              mid_lower: -mid,
+              mid_upper: mid,
+              desirable_direction: dir
+            },
+            rules_profile: profKey,
+            target: "auto",
+            rob_mode: robMode,
+            qualitative_fired: qualFired,
+            lang: state.lang
+          }
+        };
+      }
+
+      function renderLiveChart(curve, nSelected) {
+        if (!curve || curve.length === 0) return;
+        const pts = curve.map((c, i) => ({
+          n: c.n,
+          x: 64 + i * 106,
+          yG: 204 - 172 * c.pGrade,
+          yM: 204 - 172 * c.pMidCi,
+          yN: 204 - 172 * c.pNullCi
+        }));
+
+        let clampedX = pts[0].x;
+        if (nSelected <= pts[0].n) {
+          clampedX = pts[0].x;
+        } else if (nSelected >= pts[pts.length - 1].n) {
+          clampedX = pts[pts.length - 1].x;
+        } else {
+          for (let i = 0; i + 1 < pts.length; i++) {
+            if (nSelected >= pts[i].n && nSelected <= pts[i + 1].n) {
+              const frac = (nSelected - pts[i].n) / (pts[i + 1].n - pts[i].n);
+              clampedX = pts[i].x + frac * (pts[i + 1].x - pts[i].x);
+              break;
+            }
+          }
+        }
+
+        const svg = document.getElementById("live-svg");
+        svg.innerHTML = `
+          <g stroke="currentColor" stroke-opacity="0.14" stroke-width="1">
+            <line x1="54" y1="32" x2="716" y2="32"></line>
+            <line x1="54" y1="75" x2="716" y2="75"></line>
+            <line x1="54" y1="118" x2="716" y2="118"></line>
+            <line x1="54" y1="161" x2="716" y2="161"></line>
+            <line x1="54" y1="204" x2="716" y2="204"></line>
+          </g>
+          <g fill="currentColor" fill-opacity="0.72" font-size="13" text-anchor="end">
+            <text x="47" y="36">${state.lang === "es" ? "100 %" : "100%"}</text>
+            <text x="47" y="122">${state.lang === "es" ? "50 %" : "50%"}</text>
+            <text x="47" y="208">${state.lang === "es" ? "0 %" : "0%"}</text>
+          </g>
+          <polyline fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-dasharray="5 4"
+            points="${pts.map(p => `${p.x},${p.yN.toFixed(1)}`).join(" ")}"></polyline>
+          <polyline fill="none" stroke="var(--mid-col)" stroke-width="2.8" stroke-dasharray="9 4"
+            points="${pts.map(p => `${p.x},${p.yM.toFixed(1)}`).join(" ")}"></polyline>
+          <polyline fill="none" stroke="var(--primary)" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"
+            points="${pts.map(p => `${p.x},${p.yG.toFixed(1)}`).join(" ")}"></polyline>
+          <line x1="${clampedX.toFixed(1)}" y1="24" x2="${clampedX.toFixed(1)}" y2="204" stroke="currentColor" stroke-opacity="0.45" stroke-width="1.5" stroke-dasharray="3 3"></line>
+          ${pts.map(p => `<circle cx="${p.x}" cy="${p.yN.toFixed(1)}" r="3.6" fill="var(--accent)"></circle>`).join("")}
+          ${pts.map(p => `<circle cx="${p.x}" cy="${p.yM.toFixed(1)}" r="4.0" fill="var(--mid-col)"></circle>`).join("")}
+          ${pts.map(p => `<circle cx="${p.x}" cy="${p.yG.toFixed(1)}" r="4.8" fill="var(--primary)"></circle>`).join("")}
+          <g fill="currentColor" fill-opacity="0.78" font-size="13" text-anchor="middle">
+            ${pts.map(p => `<text x="${p.x}" y="227">${fmtInt(p.n)}</text>`).join("")}
+          </g>
+        `;
+      }
+
+      async function applyComputedResult(res, curve) {
+        state.lastResult = res;
+        state.lastCurve = curve;
+        const es = state.lang === "es";
+        const p = res.prediction;
+        const b = res.baseline;
+        const nNewArr = parseNNewList();
+        const meanN = nNewArr.reduce((a, c) => a + c, 0) / nNewArr.length;
+
+        document.getElementById("live-pgrade").textContent = fmtPct(p.p_statement_change);
+        document.getElementById("live-pmid").textContent = fmtPct(p.p_mid_ci_change);
+        document.getElementById("live-pci").textContent = fmtPct(p.p_statistical_ci_change);
+
+        document.getElementById("live-updown").textContent = es
+          ? `Sube certeza: ${fmtPct(p.p_transition.UPGRADE)} · Baja: ${fmtPct(p.p_transition.DOWNGRADE)}`
+          : `Upgrade: ${fmtPct(p.p_transition.UPGRADE)} · Downgrade: ${fmtPct(p.p_transition.DOWNGRADE)}`;
+
+        document.getElementById("live-ois").textContent = Number.isFinite(b.ois)
+          ? (es ? `OIS requerido: ${fmtInt(b.ois)} pac.` : `Required OIS: ${fmtInt(b.ois)} pts`)
+          : (es ? "Respaldo relativo" : "Relative fallback");
+
+        const vText = verdictLabel(res.editorial_verdict);
+        const bCls = badgeClass(res.editorial_verdict);
+        document.getElementById("live-verdict").innerHTML = `<span class="badge ${bCls}">${vText}</span>`;
+        document.getElementById("live-runtime").textContent = es
+          ? `${fmtInt(res.n_nodes)} nodos · ${Math.round(res.elapsed_ms)} ms`
+          : `${fmtInt(res.n_nodes)} nodes · ${Math.round(res.elapsed_ms)} ms`;
+
+        document.getElementById("live-stmt-base").textContent =
+          `${b.statement} (${es ? "Certeza" : "Certainty"}: ${certLabel(b.certainty)})`;
+        document.getElementById("live-stmt-mod").textContent =
+          `${p.modal_statement_updated} (${fmtPct(p.modal_statement_share)})`;
+
+        renderLiveChart(curve, meanN);
+
+        const fb = document.getElementById("final-verdict-badge");
+        fb.className = "badge " + bCls;
+        fb.textContent = vText;
+
+        const aa = document.getElementById("app-alert");
+        const qualAny = document.getElementById("q-harm").checked ||
+                        document.getElementById("q-reg").checked ||
+                        document.getElementById("q-comp").checked ||
+                        document.getElementById("q-rob").checked;
+        if (qualAny) {
+          aa.className = "alert-box alert-danger";
+          aa.innerHTML = `<span>${es
+            ? "Alerta clínica cualitativa activa: se recomienda actualizar la revisión con prioridad inmediata, con independencia del resultado estadístico."
+            : "Qualitative clinical trigger active: immediate update prioritization recommended regardless of statistical projection."}</span>`;
+        } else if (res.is_limited) {
+          aa.className = "alert-box alert-warn";
+          aa.innerHTML = `<span>${es
+            ? "Evidencia basal fuera del rango automático concluyente (menos de 3 estudios o medida sin umbral): requiere decisión directa del equipo."
+            : "Baseline synthesis falls outside the conclusive automated range (fewer than 3 studies or missing threshold): direct team judgement required."}</span>`;
+        } else {
+          aa.className = "alert-box alert-ok";
+          aa.innerHTML = `<span>${es
+            ? "Evaluación completada dentro del dominio validado. Toda decisión editorial requiere confirmación humana."
+            : "Evaluation completed within validated domain. Every editorial decision requires human confirmation."}</span>`;
+        }
+
+        document.getElementById("pred-body").innerHTML = es ? `
+          <p><strong>Síntesis basal (${b.measure}, REML + ${b.interval_used.toUpperCase()}):</strong> estimador = ${fmtNum(b.estimate, 3)} [IC 95 %: ${fmtNum(b.ci_lo, 3)} a ${fmtNum(b.ci_hi, 3)}], I² = ${fmtNum(100 * b.i2, 1)} %, muestra actual = ${fmtInt(b.n_total)} participantes.</p>
+          <p><strong>Proyección con ${p.k_new} ensayo(s) nuevo(s) (+${fmtInt(p.n_new_total)} participantes, peso medio nuevo ${fmtPct(p.rob_bounds.mean_new_weight_share)}):</strong> cambio en conclusión GRADE = <strong>${fmtPct(p.p_statement_change)}</strong> · cruce del umbral MID = <strong>${fmtPct(p.p_mid_ci_change)}</strong> · cruce del efecto nulo = <strong>${fmtPct(p.p_statistical_ci_change)}</strong>.</p>
+          <p><strong>Distribución proyectada de certeza:</strong> Alta ${fmtPct(p.p_certainty.high)} · Moderada ${fmtPct(p.p_certainty.moderate)} · Baja ${fmtPct(p.p_certainty.low)} · Muy baja ${fmtPct(p.p_certainty.very_low)}.</p>
+        ` : `
+          <p><strong>Baseline synthesis (${b.measure}, REML + ${b.interval_used.toUpperCase()}):</strong> estimate = ${fmtNum(b.estimate, 3)} [95% CI: ${fmtNum(b.ci_lo, 3)} to ${fmtNum(b.ci_hi, 3)}], I² = ${fmtNum(100 * b.i2, 1)}%, current sample = ${fmtInt(b.n_total)} participants.</p>
+          <p><strong>Projection with ${p.k_new} arriving trial(s) (+${fmtInt(p.n_new_total)} participants, mean new weight ${fmtPct(p.rob_bounds.mean_new_weight_share)}):</strong> GRADE conclusion shift = <strong>${fmtPct(p.p_statement_change)}</strong> · CI MID-crossing = <strong>${fmtPct(p.p_mid_ci_change)}</strong> · CI null-crossing = <strong>${fmtPct(p.p_statistical_ci_change)}</strong>.</p>
+          <p><strong>Projected certainty distribution:</strong> High ${fmtPct(p.p_certainty.high)} · Moderate ${fmtPct(p.p_certainty.moderate)} · Low ${fmtPct(p.p_certainty.low)} · Very low ${fmtPct(p.p_certainty.very_low)}.</p>
+        `;
+
+        document.getElementById("rec-body").innerHTML = es ? `
+          <p><strong>Prioridad sugerida:</strong> <span class="badge ${bCls}">${vText}</span></p>
+          <p><strong>Cota por riesgo de sesgo:</strong> la probabilidad de subir certeza pasa de ${fmtPct(p.rob_bounds.p_upgrade_status_quo)} (manteniendo el sesgo actual) a ${fmtPct(p.rob_bounds.p_upgrade_optimistic_rob)} si los nuevos ensayos tienen bajo riesgo de sesgo.</p>
+          <p><strong>Gobernanza:</strong> esta herramienta ordena la cola de lectura y nunca sustituye la deliberación clínica del panel.</p>
+        ` : `
+          <p><strong>Suggested priority:</strong> <span class="badge ${bCls}">${vText}</span></p>
+          <p><strong>Risk-of-bias bound:</strong> certainty upgrade probability moves from ${fmtPct(p.rob_bounds.p_upgrade_status_quo)} (status-quo risk of bias) to ${fmtPct(p.rob_bounds.p_upgrade_optimistic_rob)} if arriving trials have low risk of bias.</p>
+          <p><strong>Governance:</strong> this tool prioritizes screening queues and never replaces human panel deliberation.</p>
+        `;
+
+        const traceItems = es ? [
+          `Cuadratura determinista REML/HKSJ sobre ${fmtInt(res.n_nodes)} nodos (${p.k_prev} estudios basales + ${p.k_new} candidatos).`,
+          `Descomposición pre-extracción: cruce nulo = ${fmtPct(p.p_statistical_ci_change)}, cruce del MID = ${fmtPct(p.p_mid_ci_change)}, cambio multicompuerta GRADE = ${fmtPct(p.p_statement_change)}.`,
+          `Transiciones de certeza: se mantiene ${fmtPct(p.p_transition.RETAIN)}, sube ${fmtPct(p.p_transition.UPGRADE)}, baja ${fmtPct(p.p_transition.DOWNGRADE)}, muy incierta ${fmtPct(p.p_transition.INCONCLUSIVE)}.`,
+          `Umbrales del perfil: vigilar ≥ ${fmtPct(res.thresholds.p_monitor)}, priorizar ≥ ${fmtPct(res.thresholds.p_prioritize)}, cambio prioritario ≥ ${fmtPct(res.thresholds.p_critical)}.`
+        ] : [
+          `Deterministic REML/HKSJ quadrature across ${fmtInt(res.n_nodes)} nodes (${p.k_prev} baseline + ${p.k_new} candidate studies).`,
+          `Pre-extraction decomposition: CI null-crossing = ${fmtPct(p.p_statistical_ci_change)}, CI MID-crossing = ${fmtPct(p.p_mid_ci_change)}, multi-gate GRADE shift = ${fmtPct(p.p_statement_change)}.`,
+          `Certainty transitions: retain ${fmtPct(p.p_transition.RETAIN)}, upgrade ${fmtPct(p.p_transition.UPGRADE)}, downgrade ${fmtPct(p.p_transition.DOWNGRADE)}, inconclusive ${fmtPct(p.p_transition.INCONCLUSIVE)}.`,
+          `Profile cut-offs: monitor ≥ ${fmtPct(res.thresholds.p_monitor)}, prioritize ≥ ${fmtPct(res.thresholds.p_prioritize)}, immediate shift ≥ ${fmtPct(res.thresholds.p_critical)}.`
+        ];
+        document.getElementById("trace-list").innerHTML = traceItems.map(t => `<li>${t}</li>`).join("");
+
+        state.sha256 = await computeSha256(JSON.stringify(validStudies()));
+        document.getElementById("audit-sha").textContent = state.sha256;
+        document.getElementById("audit-time").textContent = new Date().toISOString();
+      }
+
+      function recalcAll() {
+        const payload = buildCurrentPayload();
+        if (!payload) return;
+        const es = state.lang === "es";
+        document.getElementById("val-m").textContent =
+          `${payload.mCount} ${es ? (payload.mCount === 1 ? "ensayo" : "ensayos") : (payload.mCount === 1 ? "trial" : "trials")}`;
+        const midDigits = payload.mid < 0.05 ? 3 : 2;
+        document.getElementById("val-mid").textContent = "±" + fmtNum(payload.mid, midDigits).replace(/0$/, "");
+
+        const seq = ++state.reqSeq;
+        if (worker) {
+          worker.postMessage({
+            id: seq,
+            cmd: "surveil_batch",
+            main: payload.main,
+            mCount: payload.mCount,
+            curveNs: CURVE_NS
+          });
+        } else {
+          const baseMeta = window.GradetrigeEngine.analyseMeta(payload.main);
+          const main = window.GradetrigeEngine.surveilOutcome(Object.assign({}, payload.main, { baseline: baseMeta }));
+          const curve = CURVE_NS.map(function (nVal) {
+            const r = window.GradetrigeEngine.surveilOutcome(Object.assign({}, payload.main, {
+              baseline: baseMeta,
+              n_new: Array(payload.mCount).fill(nVal)
+            }));
+            return {
+              n: nVal,
+              pGrade: r.prediction.p_statement_change,
+              pMidCi: r.prediction.p_mid_ci_change,
+              pNullCi: r.prediction.p_statistical_ci_change
+            };
+          });
+          applyComputedResult(main, curve);
+        }
+      }
+
+      function goStep(n) {
+        if (Number(n) > 1 && validStudies().length < 2) return;
+        document.querySelectorAll(".step-btn").forEach(b => {
+          b.setAttribute("aria-selected", b.dataset.step === String(n) ? "true" : "false");
+        });
+        document.querySelectorAll(".panel").forEach((p, idx) => {
+          p.classList.toggle("active", idx + 1 === Number(n));
+        });
+      }
+
+      document.querySelectorAll(".step-btn").forEach(b => b.addEventListener("click", () => goStep(b.dataset.step)));
+      document.getElementById("btn-to-2").addEventListener("click", () => goStep(2));
+      document.getElementById("btn-to-3").addEventListener("click", () => goStep(3));
+      document.getElementById("btn-back-1").addEventListener("click", () => goStep(1));
+      document.getElementById("btn-back-2").addEventListener("click", () => goStep(2));
+
+      function parseCsv(text) {
+        const lines = text.trim().split(/\r?\n/).filter(Boolean);
+        if (lines.length < 2) {
+          return { error: state.lang === "es" ? "El archivo debe tener encabezados y al menos 2 filas de estudios." : "File must have a header row and at least 2 study rows." };
+        }
+        const sep = lines[0].includes(";") && !lines[0].includes(",") ? ";" : (lines[0].includes("\t") ? "\t" : ",");
+        const hdr = lines[0].split(sep).map(h => h.trim().toLowerCase().replace(/[^a-z0-9_]+/g, "_"));
+        const idx = name => hdr.indexOf(name);
+        const hasEff = idx("yi") >= 0 && idx("sei") >= 0;
+        const hasBin = idx("e1") >= 0 && idx("n1") >= 0 && idx("e2") >= 0 && idx("n2") >= 0;
+        if (!hasEff && !hasBin) {
+          return { error: state.lang === "es" ? "No se reconocieron las columnas. Usa study, yi, sei, ni o e1, n1, e2, n2." : "Unrecognized columns. Use study, yi, sei, ni or e1, n1, e2, n2." };
+        }
+        const studies = [];
+        let sumE2 = 0, sumN2 = 0;
+        for (let i = 1; i < lines.length; i++) {
+          const cols = lines[i].split(sep).map(c => c.trim().replace(/^"|"$/g, ""));
+          const study = idx("study") >= 0 ? cols[idx("study")] : `${state.lang === "es" ? "Estudio" : "Study"} ${i}`;
+          let yi = idx("yi") >= 0 ? Number(cols[idx("yi")]) : NaN;
+          let sei = idx("sei") >= 0 ? Number(cols[idx("sei")]) : NaN;
+          let ni = idx("ni") >= 0 ? Number(cols[idx("ni")]) : NaN;
+          if (Number.isNaN(yi) && hasBin) {
+            const rawE1 = Number(cols[idx("e1")]), rawN1 = Number(cols[idx("n1")]);
+            const rawE2 = Number(cols[idx("e2")]), rawN2 = Number(cols[idx("n2")]);
+            if (rawE1 === 0 && rawE2 === 0) continue;
+            const add = (rawE1 === 0 || rawE2 === 0 || rawE1 === rawN1 || rawE2 === rawN2) ? 0.5 : 0.0;
+            const e1 = rawE1 + add, n1 = rawN1 + 2 * add;
+            const e2 = rawE2 + add, n2 = rawN2 + 2 * add;
+            yi = Math.log((e1 / n1) / (e2 / n2));
+            sei = Math.sqrt(1 / e1 - 1 / n1 + 1 / e2 - 1 / n2);
+            ni = rawN1 + rawN2;
+            sumE2 += rawE2;
+            sumN2 += rawN2;
+          }
+          if (Number.isFinite(yi) && Number.isFinite(sei) && sei > 0) {
+            studies.push({ study, yi: Number(yi.toFixed(4)), sei: Number(sei.toFixed(4)), ni: Number.isFinite(ni) && ni >= 2 ? Math.round(ni) : 100 });
+          }
+        }
+        if (studies.length < 2) {
+          return { error: state.lang === "es" ? "Quedaron menos de 2 estudios válidos tras descartar filas incompletas o de doble cero." : "Fewer than 2 valid studies remained after dropping incomplete or double-zero rows." };
+        }
+        const p0 = sumN2 > 0 && sumE2 > 0 && sumE2 < sumN2 ? Number((sumE2 / sumN2).toFixed(3)) : null;
+        return { studies, p0 };
+      }
+
+      const fileInput = document.getElementById("file-input");
+      const dz = document.getElementById("dropzone");
+      dz.addEventListener("dragover", e => { e.preventDefault(); dz.classList.add("dragover"); });
+      dz.addEventListener("dragleave", () => dz.classList.remove("dragover"));
+      dz.addEventListener("drop", e => {
+        e.preventDefault();
+        dz.classList.remove("dragover");
+        if (e.dataTransfer.files[0]) handleFile(e.dataTransfer.files[0]);
+      });
+      fileInput.addEventListener("change", e => { if (e.target.files[0]) handleFile(e.target.files[0]); });
+
+      function handleFile(file) {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const parsed = parseCsv(reader.result);
+          if (parsed.error) {
+            state.importError = parsed.error;
+            renderValidationBanner();
+            return;
+          }
+          state.importError = null;
+          state.studies = parsed.studies;
+          if (parsed.p0 !== null) {
+            document.getElementById("in-p0").value = String(parsed.p0);
+          }
+          renderStudyTable();
+          recalcAll();
+        };
+        reader.readAsText(file);
+      }
+
+      document.getElementById("in-measure").addEventListener("change", () => {
+        updateControlVisibility();
+        renderValidationBanner();
+        recalcAll();
+      });
+
+      ["in-dir", "in-base-rob", "in-nnew-list", "in-mid", "in-p0", "in-profile", "in-rob-mode", "q-harm", "q-reg", "q-comp", "q-rob"].forEach(id => {
+        document.getElementById(id).addEventListener("input", recalcAll);
+        document.getElementById(id).addEventListener("change", recalcAll);
+      });
+
+      function triggerDownload(filename, content, mime) {
+        const blob = new Blob([content], { type: mime });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = filename;
+        a.click();
+        URL.revokeObjectURL(a.href);
+      }
+
+      document.getElementById("dl-md").addEventListener("click", () => {
+        const r = state.lastResult;
+        if (!r) return;
+        const es = state.lang === "es";
+        const md = es ? [
+          "# Informe de Vigilancia Editorial (gradetrige)",
+          "",
+          `- Prioridad sugerida: ${verdictLabel(r.editorial_verdict)}`,
+          `- Confirmación humana obligatoria: Sí`,
+          `- Síntesis basal (${r.baseline.measure}): ${fmtNum(r.baseline.estimate, 4)} [IC 95 %: ${fmtNum(r.baseline.ci_lo, 4)} a ${fmtNum(r.baseline.ci_hi, 4)}]`,
+          `- Probabilidad de cambio en conclusión GRADE: ${fmtPct(r.prediction.p_statement_change)}`,
+          `- Probabilidad de cruce del umbral clínico (MID): ${fmtPct(r.prediction.p_mid_ci_change)}`,
+          `- Probabilidad de cruce del efecto nulo: ${fmtPct(r.prediction.p_statistical_ci_change)}`,
+          `- Conclusión actual: ${r.baseline.statement}`,
+          `- Conclusión proyectada más probable: ${r.prediction.modal_statement_updated}`,
+          `- Huella de verificación: ${state.sha256}`,
+          `- Fecha UTC: ${new Date().toISOString()}`
+        ].join("\n") : [
+          "# Editorial Surveillance Report (gradetrige)",
+          "",
+          `- Suggested priority: ${verdictLabel(r.editorial_verdict)}`,
+          `- Human confirmation required: Yes`,
+          `- Baseline synthesis (${r.baseline.measure}): ${fmtNum(r.baseline.estimate, 4)} [95% CI: ${fmtNum(r.baseline.ci_lo, 4)} to ${fmtNum(r.baseline.ci_hi, 4)}]`,
+          `- GRADE conclusion shift probability: ${fmtPct(r.prediction.p_statement_change)}`,
+          `- Clinical MID-crossing probability: ${fmtPct(r.prediction.p_mid_ci_change)}`,
+          `- Null-crossing probability: ${fmtPct(r.prediction.p_statistical_ci_change)}`,
+          `- Current statement: ${r.baseline.statement}`,
+          `- Most probable updated statement: ${r.prediction.modal_statement_updated}`,
+          `- Verification digest: ${state.sha256}`,
+          `- UTC timestamp: ${new Date().toISOString()}`
+        ].join("\n");
+        triggerDownload("informe-gradetrige.md", md, "text/markdown;charset=utf-8");
+      });
+
+      document.getElementById("dl-json").addEventListener("click", () => {
+        if (!state.lastResult) return;
+        const payload = {
+          schema: "gradetrige-web-audit-v2",
+          exported_utc: new Date().toISOString(),
+          data_sha256: state.sha256,
+          studies: validStudies(),
+          result: state.lastResult
+        };
+        triggerDownload("expediente-gradetrige.json", JSON.stringify(payload, null, 2), "application/json");
+      });
+
+      document.getElementById("btn-print").addEventListener("click", () => window.print());
+
+      const dlg = document.getElementById("glossary-dlg");
+      document.getElementById("btn-glossary").addEventListener("click", () => dlg.showModal());
+      document.getElementById("close-glossary").addEventListener("click", () => dlg.close());
+      dlg.addEventListener("click", e => {
+        const rect = dlg.getBoundingClientRect();
+        const inside = e.clientX >= rect.left && e.clientX <= rect.right && e.clientY >= rect.top && e.clientY <= rect.bottom;
+        if (!inside) dlg.close();
+      });
+
+      function setLang(l) {
+        state.lang = l;
+        document.documentElement.lang = l;
+        document.getElementById("lang-es").setAttribute("aria-pressed", l === "es" ? "true" : "false");
+        document.getElementById("lang-en").setAttribute("aria-pressed", l === "en" ? "true" : "false");
+        const t = I18N[l];
+        const mapText = [
+          ["t-sub", t.sub], ["t-local-txt", t.localTxt], ["t-glossary-btn", t.glossaryBtn],
+          ["tab-1", t.tab1], ["tab-2", t.tab2], ["tab-3", t.tab3],
+          ["t-s1-title", t.s1Title], ["t-s1-lead", t.s1Lead],
+          ["btn-dl-tpl", t.btnDlTpl], ["btn-load-sample", t.btnSample],
+          ["t-drop-title", t.dropTitle], ["t-drop-sub", t.dropSub],
+          ["t-lbl-measure", t.lblMeasure], ["opt-m-rr", t.optMRr], ["opt-m-or", t.optMOr],
+          ["opt-m-smd", t.optMSmd], ["opt-m-md", t.optMMd], ["opt-m-rd", t.optMRd],
+          ["t-lbl-dir", t.lblDir], ["opt-d-low", t.optDLow], ["opt-d-high", t.optDHigh],
+          ["t-lbl-brob", t.lblBrob], ["opt-brob-0", t.optBrob0], ["opt-brob-1", t.optBrob1], ["opt-brob-2", t.optBrob2],
+          ["th-study", t.thStudy], ["th-yi", t.thYi], ["th-sei", t.thSei], ["th-ni", t.thNi],
+          ["btn-add-row", t.btnAddRow], ["btn-clear-rows", t.btnClearRows], ["btn-to-2", t.btnTo2],
+          ["t-s2-title", t.s2Title], ["t-s2-lead", t.s2Lead],
+          ["t-lbl-nnew", t.lblNnew], ["t-err-nnew", t.errNnew], ["t-hint-nnew", t.hintNnew],
+          ["t-lbl-mid", t.lblMid], ["t-hint-mid", t.hintMid],
+          ["t-lbl-p0", t.lblP0], ["t-err-p0", t.errP0], ["t-hint-p0", t.hintP0],
+          ["t-k1", t.k1], ["t-k2", t.k2], ["t-k2-sub", t.k2Sub], ["t-k3", t.k3], ["t-k4", t.k4],
+          ["t-stmt-cur-h", t.stmtCurH], ["t-stmt-upd-h", t.stmtUpdH],
+          ["t-chart-title", t.chartTitle], ["leg-grade", t.legGrade], ["leg-mid", t.legMid], ["leg-null", t.legNull],
+          ["t-adv-sum", t.advSum], ["t-lbl-prof", t.lblProf],
+          ["opt-prof-def", t.profDef], ["opt-prof-who", t.profWho], ["opt-prof-onc", t.profOnc], ["opt-prof-car", t.profCar],
+          ["t-lbl-rob", t.lblRob], ["opt-rob-sq", t.robSq], ["opt-rob-opt", t.robOpt], ["opt-rob-pes", t.robPes],
+          ["t-qual-sum", t.qualSum], ["t-q-harm", t.qHarm], ["t-q-reg", t.qReg], ["t-q-comp", t.qComp], ["t-q-rob", t.qRob],
+          ["btn-back-1", t.btnBack1], ["btn-to-3", t.btnTo3],
+          ["t-s3-title", t.s3Title], ["t-s3-lead", t.s3Lead],
+          ["t-pred-sum", t.predSum], ["t-rec-sum", t.recSum], ["t-trace-sum", t.traceSum],
+          ["t-hash-sum", t.hashSum], ["t-hash-lbl", t.hashLbl], ["t-time-lbl", t.timeLbl],
+          ["btn-back-2", t.btnBack2], ["dl-md", t.dlMd], ["dl-json", t.dlJson], ["btn-print", t.btnPrint],
+          ["dlg-title", t.dlgTitle], ["close-glossary", t.closeDlg]
+        ];
+        for (const [id, val] of mapText) {
+          const el = document.getElementById(id);
+          if (el) el.textContent = val;
+        }
+        document.getElementById("g-p1").innerHTML = t.gp1;
+        document.getElementById("g-p2").innerHTML = t.gp2;
+        document.getElementById("g-p3").innerHTML = t.gp3;
+        document.getElementById("g-p4").innerHTML = t.gp4;
+        renderStudyTable();
+        recalcAll();
+      }
+
+      document.getElementById("lang-es").addEventListener("click", () => setLang("es"));
+      document.getElementById("lang-en").addEventListener("click", () => setLang("en"));
+
+      updateControlVisibility();
       renderStudyTable();
-    }
-    document.getElementById('lang-es').addEventListener('click', () => setLang('es'));
-    document.getElementById('lang-en').addEventListener('click', () => setLang('en'));
-
-    // Init
-    renderStudyTable();
-    recalcAll();
+      recalcAll();
+    })();
   </script>
 </body>
 </html>
