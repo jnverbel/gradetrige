@@ -93,7 +93,7 @@ All analyses are in `analysis/33-evaluadores-analisis.R`, fixed before any respo
 ## 6. Size
 
 - **Basis.** In Metapsy, 60 of 193 engine-defined waves changed (31%); the simulation assumes that rate. The rate under human ratings is unknown.
-- **Simulation.** `analysis/31-evaluadores-tamano.R`: 1000 data sets by 400 bootstrap replicates, results committed in 2fbb4ab (the simulation code is unchanged since a85e8d4), results in `analysis/resultados/evaluadores-tamano-{150,85}.csv`. The simulated raters agree among themselves with a weighted kappa of about 0.57. Power with the 150 session-2 packets:
+- **Simulation.** `analysis/31-evaluadores-tamano.R`: 1000 data sets by 400 bootstrap replicates, results committed in adc3147 (the simulation code is unchanged since e224f82), results in `analysis/resultados/evaluadores-tamano-{150,85}.csv`. The simulated raters agree among themselves with a weighted kappa of about 0.57. Power with the 150 session-2 packets:
 
 | Question | Scenario | Power |
 |---|---|---|
@@ -113,10 +113,10 @@ All analyses are in `analysis/33-evaluadores-analisis.R`, fixed before any respo
 
 ## 7. Order of work
 
-1. Write the sample and packet script; commit; publish the SHA-256 of the packets. Done: panel A in commit 2d05f62, panel B in 716ef70, record 8dccdcf.
+1. Write the sample and packet script; commit; publish the SHA-256 of the packets. Done: panel A in commit da9e4a5, panel B in 01c39be, record 4cfcf1b.
 2. Write the size simulation; commit. Done.
 3. Fix the analysis and the booklets. Done.
-   - The analysis is in `analysis/33-evaluadores-analisis.R` and the booklets in `analysis/32-evaluadores-cuadernillos.R`, with the corrections of three clean reviews in commits a85e8d4, 90cfd0e and 05d4aac; the booklets and the control are recorded in 11384ee.
+   - The analysis is in `analysis/33-evaluadores-analisis.R` and the booklets in `analysis/32-evaluadores-cuadernillos.R`, with the corrections of three clean reviews in commits e224f82, c229f8d and 7f2f636; the booklets and the control are recorded in 4c04c01.
    - A rehearsal on simulated responses runs end to end, including empty cells.
    - A control in which the consensus equals the engine (`--control`) gives an engine AUC of 0.80 with 45 of 150 changes, and no consensus change on the repeats, so the code measures what it claims. It is recorded in `analysis/resultados/evaluadores-control.txt`.
    - The input checks stop the run, with a message, on a forecast that is not a number from 0 to 100 and on a missing consensus row or column (checked by hand with deliberately bad files; that check is not recorded).

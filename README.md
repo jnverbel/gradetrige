@@ -208,8 +208,6 @@ R CMD build . && R CMD check --as-cran --no-manual gradetrige_*.tar.gz
   methodological manuscript draft (in English).
 - [`docs/2026-12-02-especificacion-transicion-y-blindaje.md`](docs/2026-12-02-especificacion-transicion-y-blindaje.md):
   clinical transition specification and methodological quality protocol.
-- [`docs/2026-12-02-evaluacion-y-blindaje-frente-a-revisores.md`](docs/2026-12-02-evaluacion-y-blindaje-frente-a-revisores.md):
-  pre-submission audit and reviewer-hardening plan (in Spanish).
 - [`docs/2026-12-02-guia-editores-3-minutos.md`](docs/2026-12-02-guia-editores-3-minutos.md):
   non-technical clinical and editorial quick-start guide (in Spanish).
 - [`docs/2026-12-02-piloto-retrospectivo-covid-nma.md`](docs/2026-12-02-piloto-retrospectivo-covid-nma.md):

@@ -101,3 +101,10 @@ Los datos descargados van a `analysis/data/`, ignorada por git: no se redistribu
   otra codificación.
 - Mismo remuestreo por revisión, 2000 réplicas y semilla 20261202. Necesita las salidas de
   `22-cochrane-motor.R` y las etiquetas ya abiertas.
+
+## Commits citados en los registros
+
+El historial público es una copia del repositorio de trabajo, sin un documento interno de planeación y con
+un correo del autor unificado. Las fechas y el resto del contenido no cambian, pero sí los identificadores
+de commit. Los registros de `resultados/` y `exploratorio/` conservan el identificador original de cada corrida;
+[`commits-equivalencias.csv`](commits-equivalencias.csv) da el correspondiente en este repositorio.

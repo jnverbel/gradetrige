@@ -15,8 +15,8 @@ Description: Combines pre-extraction deterministic numerical quadrature under
     and Illinois regula falsi across quadrature nodes, propagating updated
     confidence intervals, prediction intervals, heterogeneity statistics, and
     random-effects study weight shares without Monte Carlo simulation.
-URL: https://github.com/javier784/gradetrige
-BugReports: https://github.com/javier784/gradetrige/issues
+URL: https://github.com/jnverbel/gradetrige
+BugReports: https://github.com/jnverbel/gradetrige/issues
 License: MIT + file LICENSE
 Encoding: UTF-8
 Language: en-GB

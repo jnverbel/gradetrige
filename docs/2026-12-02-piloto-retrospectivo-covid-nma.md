@@ -1,6 +1,6 @@
 # Piloto Retrospectivo en Datos Abiertos: Iniciativa COVID-NMA (OMS / Cochrane)
 
-> **Estado (2-dic-2026): cifras pendientes de reproducción.** Ningún script versionado produce todavía estos resultados; no se citan ni se comparten hasta que `analysis/` los reproduzca. Ver `docs/2026-12-02-evaluacion-y-blindaje-frente-a-revisores.md`.
+> **Estado (2-dic-2026): cifras pendientes de reproducción.** Ningún script versionado produce todavía estos resultados; no se citan ni se comparten hasta que `analysis/` los reproduzca. Ver la [reproducción posterior](2026-12-02-reproduccion-validacion-retrospectiva.md).
 
 Fecha: 2 de diciembre de 2026  
 Versión evaluada: `gradetrige 0.1.0`  

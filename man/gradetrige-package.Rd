@@ -11,8 +11,8 @@ Combines pre-extraction deterministic numerical quadrature under restricted maxi
 \seealso{
 Useful links:
 \itemize{
-  \item \url{https://github.com/javier784/gradetrige}
-  \item Report bugs at \url{https://github.com/javier784/gradetrige/issues}
+  \item \url{https://github.com/jnverbel/gradetrige}
+  \item Report bugs at \url{https://github.com/jnverbel/gradetrige/issues}
 }
 
 }
