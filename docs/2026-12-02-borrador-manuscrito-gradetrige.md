@@ -12,6 +12,10 @@ format:
     tbl-cap-location: top
 ---
 
+Independent researcher, Colombia. ORCID 0009-0003-9770-4986. Correspondence: jnverbel@gmail.com
+
+Preprint, version 1, 7 December 2026. Not peer reviewed.
+
 ## Abstract
 
 **Background:** Pre-extraction updating signals for systematic reviews project whether new trials flip statistical significance, whereas GRADE conclusions combine effect magnitude against a minimal important difference (MID) with multi-domain certainty.
@@ -21,6 +25,8 @@ format:
 **Results:** Against rule-defined changes, the projection exceeded CI MID-crossing in three continuous cohorts (AUC differences +0.067 to +0.159) but not in binary COVID-19 mortality (+0.023, 95% CI −0.044 to +0.112). *BMJ* imprecision agreement was 95.9% (always rating down: 90.5%). In 138 held-out Cochrane outcomes (48 changes; 20 outcomes added after results for the first 118 were known), AUC was 0.611 (0.510 to 0.712). This missed the prespecified success criterion (lower bound above 0.60) and the 50-event minimum, and did not exceed CI-change projection (0.615) or the participant ratio (0.602). Calibration was poor (slope 0.080), and agreement with authors' updated certainty was 32.6% (linear κ 0.149).
 
 **Conclusions:** Projecting GRADE rules before extraction is feasible and anticipates the rules' own output better than threshold crossing in continuous outcomes. We found no evidence that it predicts human certainty changes better than simpler signals; prospective evaluation is needed before use.
+
+**Keywords:** GRADE; certainty of evidence; living systematic reviews; systematic review updating; meta-analysis; minimal important difference.
 
 ---
 
@@ -234,6 +240,12 @@ Accordingly, the projection should not be used to predict author behaviour in re
 ## 5. Declarations, Data, and Code Availability
 
 **Use of generative AI.** Generative AI assistants (Claude, Anthropic; Gemini, Google) were used in November and December 2026 to write and test code, execute analyses under the author's direction, and draft and edit text. `gemini-decision-1` (Google) was evaluated as a comparator in Section 3.3. The author directed the work, verified all code, data, results, and text, and takes full responsibility for them.
+
+**Funding.** This work received no specific grant from any funding agency, commercial or not-for-profit sectors.
+
+**Competing interests.** The author declares none.
+
+**Ethics.** The study used published aggregate data; no ethical approval was required.
 
 **Related work by the author.** Phase 1 reuses the deterministic quadrature grid and frozen priors of preprints [24, 25], documented in self-contained form in Appendix B.
 
