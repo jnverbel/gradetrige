@@ -36,5 +36,6 @@ parameterized Quarto template (\code{inst/templates/triage-report.qmd}). The
 generated document contains the executive traffic-light verdict, separated
 statistical prediction and non-automatic editorial recommendation,
 applicability alerts, deterministic rule trace, printable qualitative human
-checklist, and SHA-256 audit fingerprint.
+checklist, and SHA-256 audit fingerprint. Requires the Quarto CLI and the
+suggested packages \code{knitr} and \code{rmarkdown}, which Quarto uses to run R code.
 }

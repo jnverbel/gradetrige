@@ -78,7 +78,8 @@ trail:
   on macOS, `Rtools` on Windows, or `g++`/`clang++` on Linux).
 - Runtime package imports: `Rcpp`, `rlang`, `stats`, and `yaml`.
 - Optional packages (`Suggests`): `xml2` (for legacy `.rm5` XML files),
-  `jsonlite` (for JSON Summary-of-Findings imports), `metafor`, and `meta`.
+  `jsonlite` (for JSON Summary-of-Findings imports), `knitr` and `rmarkdown`
+  (with the Quarto CLI, for `render_triage_report()`), `metafor`, and `meta`.
 
 ```r
 # Local development installation from the repository root:
@@ -236,10 +237,16 @@ R CMD build . && R CMD check --as-cran --no-manual gradetrige_*.tar.gz
 - [`docs/2026-12-05-plan-confirmatorio-cochrane-tablas.md`](docs/2026-12-05-plan-confirmatorio-cochrane-tablas.md):
   confirmatory analysis plan and Amendment 1 (four-origin PDF extension) for
   the Cochrane Summary-of-Findings validation (in Spanish).
+- [`docs/2026-12-06-trabajos-competidores.md`](docs/2026-12-06-trabajos-competidores.md):
+  search for competing and related work, and how the project differs (in
+  Spanish).
 - [`docs/2026-12-05-evaluacion-objetivo-y-aporte-gradetrige.html`](docs/2026-12-05-evaluacion-objetivo-y-aporte-gradetrige.html):
-  interactive comparative evaluation of proposed goals versus empirical results
-  (in Spanish).
+  historical self-assessment of goals versus results, superseded by the
+  manuscript (in Spanish).
 
 ## License
 
-MIT. See `LICENSE`.
+MIT for the code. See `LICENSE`. The tables in `analysis/fuentes/bmj-lnma-*.csv`
+are adapted from Siemieniuk et al., *BMJ* 2020;370:m2980
+([doi](https://doi.org/10.1136/bmj.m2980)), and keep its licence,
+[CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/).

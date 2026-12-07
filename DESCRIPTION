@@ -23,7 +23,7 @@ Language: en-GB
 Depends: R (>= 4.2)
 Imports: Rcpp, rlang, stats, yaml
 LinkingTo: Rcpp
-Suggests: jsonlite, meta, metafor, spelling, testthat (>= 3.0.0), withr, xml2
+Suggests: jsonlite, knitr, meta, metafor, rmarkdown, spelling, testthat (>= 3.0.0), withr, xml2
 Config/testthat/edition: 3
 Config/roxygen2/version: 8.1.1
 Roxygen: list(markdown = TRUE)

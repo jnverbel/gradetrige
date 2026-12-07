@@ -182,6 +182,8 @@ console.log(JSON.stringify({ exact: dExact, mut_hksj: dMut1, mut_shrink: dMut2 }
 test_that("render_triage_report generates HTML, DOCX, and PDF via Quarto when installed", {
   skip_on_cran()
   skip_if(!nzchar(Sys.which("quarto")), "Quarto CLI not installed")
+  skip_if_not_installed("knitr")
+  skip_if_not_installed("rmarkdown")
 
   base <- analyse_meta(
     yi = c(-0.42, -0.10, -0.35, 0.05, -0.28),
@@ -192,6 +194,11 @@ test_that("render_triage_report generates HTML, DOCX, and PDF via Quarto when in
   prof <- grade_profile("low", risk_of_bias = -1L, imprecision = -1L,
                         baseline_risk = 0.15, mid_lower = -0.01, mid_upper = 0.01)
   surv <- surveil_outcome(base, n_new = 600, profile = prof, lang = "es")
+
+  with_mocked_bindings(
+    expect_error(render_triage_report(surv, tempfile(fileext = ".html")), "requires the R package.*rmarkdown"),
+    missing_report_packages = function() "rmarkdown"
+  )
 
   out_dir <- tempfile("gradetrige_qmd_test_")
   dir.create(out_dir, recursive = TRUE)

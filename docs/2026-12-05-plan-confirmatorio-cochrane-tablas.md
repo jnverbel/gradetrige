@@ -50,3 +50,11 @@ No se selecciona ninguna configuración en el conjunto confirmatorio. Se evalúa
 - **Extensión:** tras completar la descarga de los PDF de `pares-pdf` (1.516 versiones confirmatorias y 1.517 de desarrollo, 100 % descargadas sin errores), se integra el cuarto origen `pdf` (`analysis/lib-cochrane-casos-pdf.R`) en `analysis/21-cochrane-casos.R` aplicando las mismas reglas de emparejamiento de Revtriage (análisis binarios RR/OR verificados con al menos 3 estudios previos, retención >= 80 %, al menos 1 estudio nuevo, emparejamiento único sin empates y exclusión de pares ya cubiertos por los tres orígenes previos).
 - **Qué se mantiene fijo:** no se modifica ninguna regla del motor, ni los comparadores, ni las dos configuraciones fijas (`rd_1pct` primaria y `rr_075` secundaria, confirmadas de nuevo en desarrollo con 4 orígenes: 147 elegibles, 146 analizados, 63 eventos).
 - **Divulgación:** los 118 desenlaces de los tres orígenes previos ya fueron abiertos el 5 de diciembre; los casos del nuevo origen `pdf` en el conjunto confirmatorio no se han leído ni abierto antes de esta enmienda. Se informan tanto el conjunto combinado de cuatro orígenes como el desglose por origen (incluido el subconjunto `pdf` por separado).
+
+## 7. Nota de trazabilidad (agregada el 6 de diciembre de 2026, después de los resultados)
+
+Esta nota no cambia el plan; aclara qué se puede comprobar en el historial de git.
+
+- El plan (secciones 1 a 5) entró al repositorio en el commit `df510fc`, el mismo que contiene los resultados de los 118 desenlaces de tres orígenes. La enmienda (sección 6) entró en `2ecbda8`, junto con los resultados de los cuatro orígenes. El historial no prueba, por sí solo, que se escribieran antes.
+- La enmienda se decidió con los resultados de los primeros 118 desenlaces ya conocidos. Solo los 20 del origen `pdf` estaban sin abrir, según la propia enmienda.
+- Se llegó a 48 eventos, menos de los 50 exigidos: el resultado es descriptivo y las hipótesis H1 y H2 no se prueban. El límite inferior del AUC (0,510) tampoco alcanzó 0,60.

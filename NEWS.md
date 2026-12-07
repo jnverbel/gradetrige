@@ -35,6 +35,12 @@
 * Rule specifications written for schema 1.0.0 still load: the new keys are
   filled with the previous values and a warning lists them.
 
+## Bug fixes
+
+* `render_triage_report()` names the missing R package when `knitr` or
+  `rmarkdown` is not installed, instead of failing with an empty Quarto
+  message. Both packages are now in `Suggests`.
+
 ## Documentation
 
 * The engine is described as a deterministic operationalisation of the GRADE

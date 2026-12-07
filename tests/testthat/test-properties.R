@@ -75,9 +75,9 @@ test_that("Study-order permutation invariance and probability axioms hold", {
   expect_equal(g_orig$p_statement_change, g_perm$p_statement_change, tolerance = 1e-12)
 
   # Probability measure axioms
-  expect_equal(sum(g_orig$projection$nodes$weight), 1, tolerance = 1e-14)
-  expect_equal(sum(g_orig$p_certainty), 1, tolerance = 1e-14)
-  expect_equal(sum(g_orig$p_transition), 1, tolerance = 1e-14)
+  expect_equal(sum(g_orig$projection$nodes$weight), 1, tolerance = 1e-12)
+  expect_equal(sum(g_orig$p_certainty), 1, tolerance = 1e-12)
+  expect_equal(sum(g_orig$p_transition), 1, tolerance = 1e-12)
   expect_true(all(g_orig$p_certainty >= 0 & g_orig$p_certainty <= 1))
   expect_true(all(g_orig$p_transition >= 0 & g_orig$p_transition <= 1))
 

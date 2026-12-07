@@ -6,7 +6,8 @@
 #' generated document contains the executive traffic-light verdict, separated
 #' statistical prediction and non-automatic editorial recommendation,
 #' applicability alerts, deterministic rule trace, printable qualitative human
-#' checklist, and SHA-256 audit fingerprint.
+#' checklist, and SHA-256 audit fingerprint. Requires the Quarto CLI and the
+#' suggested packages `knitr` and `rmarkdown`, which Quarto uses to run R code.
 #'
 #' @param result A `"gradetrige_surveillance"` or `"gradetrige_audit"` object.
 #' @param output_file Path for the rendered output file. Its extension should
@@ -39,6 +40,15 @@ render_triage_report <- function(result,
   if (!nzchar(quarto_bin)) {
     stop(
       "Quarto CLI (`quarto`) was not found on PATH. Install Quarto (https://quarto.org) or use `export_editorial_bundle()` for a zero-dependency Markdown/JSON/CSV dossier.",
+      call. = FALSE
+    )
+  }
+
+  missing_pkgs <- missing_report_packages()
+  if (length(missing_pkgs) > 0L) {
+    stop(
+      sprintf("Rendering the report requires the R package(s) %s. Install them or use `export_editorial_bundle()` for a zero-dependency Markdown/JSON/CSV dossier.",
+              paste0("`", missing_pkgs, "`", collapse = " and ")),
       call. = FALSE
     )
   }
@@ -106,4 +116,10 @@ render_triage_report <- function(result,
     ),
     class = "gradetrige_report"
   ))
+}
+
+# Without `rmarkdown`, Quarto exits with status 1 and, under `--quiet`, no message.
+missing_report_packages <- function() {
+  pkgs <- c("knitr", "rmarkdown")
+  pkgs[!vapply(pkgs, requireNamespace, logical(1), quietly = TRUE)]
 }

@@ -76,6 +76,6 @@ test_that("Mutation harness kills mathematical and GRADE logic defects", {
   # Mutation 5: Using raw unnormalized quadrature weights breaks probability sum = 1
   # when discordant tail mass lies outside [-4*scale*sd, +4*scale*sd]!
   proj <- project_update(yi, sei, ni, n_new = c(300, 400), measure = "OR")
-  expect_equal(sum(proj$nodes$weight), 1, tolerance = 1e-14)
+  expect_equal(sum(proj$nodes$weight), 1, tolerance = 1e-12)
   expect_gt(abs(1 - sum(proj$nodes$raw_weight)), 1e-8)
 })

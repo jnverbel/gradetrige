@@ -93,3 +93,11 @@ Los datos descargados van a `analysis/data/`, ignorada por git: no se redistribu
   (añadidas el 2-dic tras la revisión, después de ver los resultados: análisis no prefijado).
 - Comparadores con la misma tabla: `p_statistical_ci_change`, razón de participantes nuevos y razón de
   estudios nuevos.
+
+### Certeza de partida en Cochrane (`34-cochrane-certeza-base.R`)
+- Análisis no prefijado: se agregó el 7 de diciembre, con los resultados confirmatorios ya conocidos.
+- Predictor: la certeza que los autores dieron en la versión anterior. La dirección (menor certeza, más
+  cambio) viene de Djulbegovic et al. 2022, no de estos datos. No se ajusta ningún modelo ni se prueba
+  otra codificación.
+- Mismo remuestreo por revisión, 2000 réplicas y semilla 20261202. Necesita las salidas de
+  `22-cochrane-motor.R` y las etiquetas ya abiertas.

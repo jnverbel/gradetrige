@@ -317,7 +317,7 @@
         <div class="kpi">
           <div class="kpi-label">Calificación global</div>
           <div class="kpi-value">8,6 / 10</div>
-          <div class="kpi-note">Blindado frente a revisores y escritorio</div>
+          <div class="kpi-note">Autoevaluación histórica; ver corrección abajo</div>
         </div>
         <div class="kpi">
           <div class="kpi-label">Objetivo inicial</div>
@@ -347,6 +347,7 @@
     <section id="resumen" class="panel active" role="tabpanel">
       <div class="card card-highlight">
         <h2>Veredicto directo</h2>
+        <p><strong>Informe histórico, corregido por el manuscrito del 6 de diciembre.</strong> Las calificaciones y la frase «blindado frente a revisores» ya no se sostienen: en Cochrane no se cumplió ningún criterio de éxito fijado, no hay ventaja demostrada sobre señales simples ni sobre <code>gemini-decision-1</code>, y la ganancia en cohortes continuas es coherencia con las propias reglas del motor.</p>
         <p><strong>¿Cumple su objetivo inicial? Sí en su núcleo técnico y en escenarios con umbral clínico explícito; parcialmente en revisiones binarias históricas de Cochrane.</strong> El proyecto se propuso construir un motor determinista, auditable y sin modelos de lenguaje capaz de anticipar antes de extraer datos cuándo nuevos ensayos cambiarán la certeza GRADE, superando al triage clásico por cruce del nulo.</p>
         <p>Hoy esa promesa está demostrada en dos frentes fuertes —aislando el aporte real de las compuertas GRADE más allá de cambiar el umbral a ±MID en tres cohortes continuas (+0,109 AUC en depresión, +0,159 en 15 condiciones de salud mental y +0,067 en 130 actualizaciones continuas Cochrane fuera de muestra) y reproduciendo reglas explícitas de imprecisión humana (BMJ LNMA: 95,9 % de acuerdo, especificidad 6/7 = 85,7 %, PABAK 0,919)—, mientras que la validación en tablas Cochrane (138 desenlaces binarios, 48 cambios confirmatorios frente a 50 previstos tras enmienda del origen <code>pdf</code>) delimita su frontera real: en revisiones binarias históricas juzgadas contra el nulo, el motor discrimina sobre el azar (AUC 0,611 con reglas por defecto; 0,648 con respaldo relativo 0,75), muestra estimación puntual favorable pero no significativa frente a <code>gemini-decision-1</code> (+0,060, IC 95 % −0,059 a +0,185), y <strong>empata con la proyección estadística de cambio del IC (0,615)</strong>. La auditoría del origen <code>pdf</code> confirmó integridad numérica (20/20 conteos válidos) y mostró que el 62,5 % de sus cambios humanos ocurrió sin cambio alguno en imprecisión ni inconsistencia (40,9 % en los 138 confirmatorios).</p>
       </div>
@@ -654,7 +655,7 @@
           <li><strong>Resuelve un hueco real de la literatura:</strong> conecta la proyección estadística pre-extracción (cuadratura REML/HKSJ) con las reglas modernas de Core GRADE 2/3 y Santesso 26 en software abierto, determinista y auditable.</li>
           <li><strong>Demuestra cuándo importa el enfoque GRADE:</strong> en revisiones con efectos lejos del nulo y un MID clínico explícito (Metapsy), el triage clásico por cruce del nulo falla (AUC 0,639, BSS −0,148) mientras <code>gradetrige</code> sube +0,210 en AUC y ahorra más de la mitad del trabajo de actualización.</li>
           <li><strong>Aporta evidencia empírica nueva sobre verdad humana y modelos de lenguaje:</strong> muestra con una validación de cuatro orígenes que (1) cuando el panel fija reglas explícitas (BMJ), el motor las reproduce al 95,9 %; (2) en Cochrane histórico el techo predictivo es estructural —en el cuarto origen <code>pdf</code> ni el cambio observado del IC superó AUC 0,510—; y (3) un cálculo determinista transparente supera a un modelo de lenguaje probabilístico (<code>gemini-decision-1</code>) con las mismas entradas (+0,060 a +0,070 AUC).</li>
-          <li><strong>Estándar alto de integridad metodológica:</strong> plan confirmatorio fijado antes de abrir etiquetas, resultados mixtos reportados sin maquillaje y código completamente abierto y verificado.</li>
+          <li><strong>Estándar alto de integridad metodológica:</strong> plan y enmienda documentados (la enmienda se hizo con 118 de los 138 desenlaces ya abiertos), resultados mixtos reportados sin maquillaje y código completamente abierto y verificado.</li>
         </ul>
       </div>
 
