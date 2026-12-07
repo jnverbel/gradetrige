@@ -1,0 +1,23 @@
+cff-version: 1.2.0
+message: "If you use gradetrige, please cite the software and the preprint below."
+type: software
+title: "gradetrige: Dual-Phase GRADE Surveillance for Systematic Reviews"
+version: "0.1.0"
+date-released: "2026-12-07"
+doi: "10.5281/zenodo.24933925"
+license: MIT
+repository-code: "https://github.com/jnverbel/gradetrige"
+authors:
+  - family-names: "Núñez"
+    given-names: "Javier"
+    orcid: "https://orcid.org/0009-0003-9770-4986"
+references:
+  - type: article
+    title: "Projecting GRADE Conclusion Changes Before Trial Extraction: Method, Internal Coherence, and Limits Against Human Ratings"
+    notes: "Preprint, not peer reviewed"
+    year: 2026
+    doi: "10.5281/zenodo.24933538"
+    authors:
+      - family-names: "Núñez"
+        given-names: "Javier"
+        orcid: "https://orcid.org/0009-0003-9770-4986"

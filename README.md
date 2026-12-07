@@ -2,6 +2,7 @@
 
 <!-- badges: start -->
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+[![Preprint](https://img.shields.io/badge/Preprint-10.5281%2Fzenodo.24933538-blue.svg)](https://doi.org/10.5281/zenodo.24933538)
 <!-- badges: end -->
 
 `gradetrige` implements **dual-phase evidence surveillance** for systematic
@@ -205,7 +206,7 @@ R CMD build . && R CMD check --as-cran --no-manual gradetrige_*.tar.gz
 ## Further Documentation
 
 - [`docs/2026-12-02-borrador-manuscrito-gradetrige.md`](docs/2026-12-02-borrador-manuscrito-gradetrige.md):
-  methodological manuscript draft (in English).
+  source text of the preprint (in English).
 - [`docs/2026-12-02-especificacion-transicion-y-blindaje.md`](docs/2026-12-02-especificacion-transicion-y-blindaje.md):
   clinical transition specification and methodological quality protocol.
 - [`docs/2026-12-02-guia-editores-3-minutos.md`](docs/2026-12-02-guia-editores-3-minutos.md):
@@ -241,6 +242,19 @@ R CMD build . && R CMD check --as-cran --no-manual gradetrige_*.tar.gz
 - [`docs/2026-12-05-evaluacion-objetivo-y-aporte-gradetrige.html`](docs/2026-12-05-evaluacion-objetivo-y-aporte-gradetrige.html):
   historical self-assessment of goals versus results, superseded by the
   manuscript (in Spanish).
+
+## Citation
+
+The method and its evaluation are described in a preprint (not peer reviewed;
+CC BY 4.0):
+
+> Núñez, J. (2026). *Projecting GRADE Conclusion Changes Before Trial
+> Extraction: Method, Internal Coherence, and Limits Against Human Ratings.*
+> Zenodo. <https://doi.org/10.5281/zenodo.24933538>
+
+The code of version 0.1.0, which accompanies the preprint, is archived at
+<https://doi.org/10.5281/zenodo.24933925>. `CITATION.cff` holds the citation
+metadata.
 
 ## License
 

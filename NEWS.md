@@ -1,4 +1,4 @@
-# gradetrige (development version)
+# gradetrige 0.1.0
 
 ## Behaviour changes
 
@@ -48,9 +48,9 @@
   described for what it does (dilution by the weight share of new studies,
   rounded to whole levels, inspired by CINeMA).
 
-# gradetrige 0.1.0
+## Package contents
 
-* Initial release of `gradetrige` for deterministic dual-phase GRADE evidence
+* First archived release of `gradetrige` for deterministic dual-phase GRADE evidence
   surveillance:
   * Global REML maximiser, Cochrane HKSJ decision tree, prediction intervals,
     and deterministic quadrature in C++ (`Rcpp`) with a pure-R fallback.
